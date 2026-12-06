@@ -13,14 +13,9 @@ security:
             - ROLE_SFS_CMS_ADMIN_MENUS_RW
             - ROLE_SFS_CMS_ADMIN_SITES_RO
             - ROLE_SFS_CMS_ADMIN_CONTENTS_TRANSLATOR
-            - ROLE_SFS_CMS_ADMIN_SECTIONS_RW
 
 parameters:
     sfs_cms.admin: "admin"
-
-asset_mapper:
-    paths:
-        - vendor/softspring/cms-bundle/assets/dist/
 
 sfs_cms:
     site:
