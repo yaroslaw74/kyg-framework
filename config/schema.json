@@ -4,12 +4,26 @@
     "$defs": {
         "types": {
             "array": {
-                "type": "array"
+                "anyOf": [
+                    {
+                        "type": "array"
+                    },
+                    {
+                        "$ref": "#/$defs/types/param"
+                    }
+                ]
             },
             "array_null": {
-                "type": [
-                    "array",
-                    "null"
+                "anyOf": [
+                    {
+                        "type": [
+                            "array",
+                            "null"
+                        ]
+                    },
+                    {
+                        "$ref": "#/$defs/types/param"
+                    }
                 ]
             },
             "boolean": {
@@ -82,19 +96,33 @@
                 ]
             },
             "object": {
-                "type": [
-                    "object",
-                    "array"
-                ],
-                "maxItems": 0
+                "anyOf": [
+                    {
+                        "type": [
+                            "object",
+                            "array"
+                        ],
+                        "maxItems": 0
+                    },
+                    {
+                        "$ref": "#/$defs/types/param"
+                    }
+                ]
             },
             "object_null": {
-                "type": [
-                    "object",
-                    "array",
-                    "null"
-                ],
-                "maxItems": 0
+                "anyOf": [
+                    {
+                        "type": [
+                            "object",
+                            "array",
+                            "null"
+                        ],
+                        "maxItems": 0
+                    },
+                    {
+                        "$ref": "#/$defs/types/param"
+                    }
+                ]
             },
             "param": {
                 "type": "string",
@@ -486,6 +514,14 @@
                                 "default": 0,
                                 "description": "Minimum age in seconds a package version must have to be considered when checking for updates (0 disables the check). Enabling it makes update checks download the full npm metadata document, which is larger than the abbreviated one."
                             },
+                            "github_token": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": null,
+                                "description": "GitHub token sent to the GitHub advisory API by \"importmap:audit\" to raise its rate limit. It needs no scope.",
+                                "examples": [
+                                    "%env(default::GITHUB_TOKEN)%"
+                                ]
+                            },
                             "precompress": {
                                 "anyOf": [
                                     {
@@ -707,6 +743,7 @@
                     "importmap_integrity_algorithms": [],
                     "vendor_dir": "%kernel.project_dir%/assets/vendor",
                     "minimum_release_age": 0,
+                    "github_token": null,
                     "precompress": {
                         "enabled": false,
                         "formats": [],
@@ -4784,35 +4821,14 @@
                                                             {
                                                                 "$ref": "#/$defs/types/object_null",
                                                                 "additionalProperties": {
-                                                                    "$ref": "#/$defs/types/object_null",
-                                                                    "properties": {
-                                                                        "code": {
-                                                                            "$ref": "#/$defs/types/integer"
-                                                                        },
-                                                                        "methods": {
-                                                                            "anyOf": [
-                                                                                {
-                                                                                    "$ref": "#/$defs/types/array_null",
-                                                                                    "items": {
-                                                                                        "$ref": "#/$defs/types/string_null"
-                                                                                    }
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "$ref": "#/$defs/types/object_null",
+                                                                            "properties": {
+                                                                                "code": {
+                                                                                    "$ref": "#/$defs/types/integer"
                                                                                 },
-                                                                                {
-                                                                                    "type": [
-                                                                                        "string"
-                                                                                    ]
-                                                                                }
-                                                                            ],
-                                                                            "description": "A list of HTTP methods that triggers a retry for this status code. When empty, all methods are retried."
-                                                                        }
-                                                                    },
-                                                                    "patternProperties": {
-                                                                        "^method$": {
-                                                                            "anyOf": [
-                                                                                {
-                                                                                    "$ref": "#/$defs/types/string_null"
-                                                                                },
-                                                                                {
+                                                                                "methods": {
                                                                                     "anyOf": [
                                                                                         {
                                                                                             "$ref": "#/$defs/types/array_null",
@@ -4828,10 +4844,55 @@
                                                                                     ],
                                                                                     "description": "A list of HTTP methods that triggers a retry for this status code. When empty, all methods are retried."
                                                                                 }
+                                                                            },
+                                                                            "patternProperties": {
+                                                                                "^method$": {
+                                                                                    "anyOf": [
+                                                                                        {
+                                                                                            "$ref": "#/$defs/types/string_null"
+                                                                                        },
+                                                                                        {
+                                                                                            "anyOf": [
+                                                                                                {
+                                                                                                    "$ref": "#/$defs/types/array_null",
+                                                                                                    "items": {
+                                                                                                        "$ref": "#/$defs/types/string_null"
+                                                                                                    }
+                                                                                                },
+                                                                                                {
+                                                                                                    "type": [
+                                                                                                        "string"
+                                                                                                    ]
+                                                                                                }
+                                                                                            ],
+                                                                                            "description": "A list of HTTP methods that triggers a retry for this status code. When empty, all methods are retried."
+                                                                                        }
+                                                                                    ]
+                                                                                }
+                                                                            },
+                                                                            "additionalProperties": false
+                                                                        },
+                                                                        {
+                                                                            "$ref": "#/$defs/types/array_null",
+                                                                            "items": {
+                                                                                "$ref": "#/$defs/types/string_null"
+                                                                            }
+                                                                        },
+                                                                        {
+                                                                            "type": [
+                                                                                "boolean"
                                                                             ]
                                                                         }
-                                                                    },
-                                                                    "additionalProperties": false
+                                                                    ]
+                                                                }
+                                                            },
+                                                            {
+                                                                "$ref": "#/$defs/types/array_null",
+                                                                "items": {
+                                                                    "type": [
+                                                                        "integer",
+                                                                        "string"
+                                                                    ]
                                                                 }
                                                             },
                                                             {
@@ -5159,35 +5220,14 @@
                                                                         {
                                                                             "$ref": "#/$defs/types/object_null",
                                                                             "additionalProperties": {
-                                                                                "$ref": "#/$defs/types/object_null",
-                                                                                "properties": {
-                                                                                    "code": {
-                                                                                        "$ref": "#/$defs/types/integer"
-                                                                                    },
-                                                                                    "methods": {
-                                                                                        "anyOf": [
-                                                                                            {
-                                                                                                "$ref": "#/$defs/types/array_null",
-                                                                                                "items": {
-                                                                                                    "$ref": "#/$defs/types/string_null"
-                                                                                                }
+                                                                                "anyOf": [
+                                                                                    {
+                                                                                        "$ref": "#/$defs/types/object_null",
+                                                                                        "properties": {
+                                                                                            "code": {
+                                                                                                "$ref": "#/$defs/types/integer"
                                                                                             },
-                                                                                            {
-                                                                                                "type": [
-                                                                                                    "string"
-                                                                                                ]
-                                                                                            }
-                                                                                        ],
-                                                                                        "description": "A list of HTTP methods that triggers a retry for this status code. When empty, all methods are retried."
-                                                                                    }
-                                                                                },
-                                                                                "patternProperties": {
-                                                                                    "^method$": {
-                                                                                        "anyOf": [
-                                                                                            {
-                                                                                                "$ref": "#/$defs/types/string_null"
-                                                                                            },
-                                                                                            {
+                                                                                            "methods": {
                                                                                                 "anyOf": [
                                                                                                     {
                                                                                                         "$ref": "#/$defs/types/array_null",
@@ -5203,10 +5243,55 @@
                                                                                                 ],
                                                                                                 "description": "A list of HTTP methods that triggers a retry for this status code. When empty, all methods are retried."
                                                                                             }
+                                                                                        },
+                                                                                        "patternProperties": {
+                                                                                            "^method$": {
+                                                                                                "anyOf": [
+                                                                                                    {
+                                                                                                        "$ref": "#/$defs/types/string_null"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "anyOf": [
+                                                                                                            {
+                                                                                                                "$ref": "#/$defs/types/array_null",
+                                                                                                                "items": {
+                                                                                                                    "$ref": "#/$defs/types/string_null"
+                                                                                                                }
+                                                                                                            },
+                                                                                                            {
+                                                                                                                "type": [
+                                                                                                                    "string"
+                                                                                                                ]
+                                                                                                            }
+                                                                                                        ],
+                                                                                                        "description": "A list of HTTP methods that triggers a retry for this status code. When empty, all methods are retried."
+                                                                                                    }
+                                                                                                ]
+                                                                                            }
+                                                                                        },
+                                                                                        "additionalProperties": false
+                                                                                    },
+                                                                                    {
+                                                                                        "$ref": "#/$defs/types/array_null",
+                                                                                        "items": {
+                                                                                            "$ref": "#/$defs/types/string_null"
+                                                                                        }
+                                                                                    },
+                                                                                    {
+                                                                                        "type": [
+                                                                                            "boolean"
                                                                                         ]
                                                                                     }
-                                                                                },
-                                                                                "additionalProperties": false
+                                                                                ]
+                                                                            }
+                                                                        },
+                                                                        {
+                                                                            "$ref": "#/$defs/types/array_null",
+                                                                            "items": {
+                                                                                "type": [
+                                                                                    "integer",
+                                                                                    "string"
+                                                                                ]
                                                                             }
                                                                         },
                                                                         {
@@ -8773,7 +8858,7 @@
                             "image_scale": null,
                             "low_resolution": false,
                             "use_silhouette": null,
-                            "use_start_image": true,
+                            "use_start_image": null,
                             "svg_color": "#000",
                             "monochrome": false,
                             "potrace": "potrace"
@@ -8790,7 +8875,7 @@
                     "logger": {
                         "$ref": "#/$defs/types/scalar",
                         "default": null,
-                        "description": "The logger service the bundle logs to. If not set, the bundle does not log."
+                        "description": "The logger service the bundle logs to. If not set, the bundle logs to the default logger of the application, on the \"pwa\" channel when MonologBundle is installed."
                     },
                     "manifest": {
                         "$ref": "#/$defs/types/variable",
@@ -8798,10 +8883,13 @@
                             "enabled": false,
                             "public_url": "/site.webmanifest",
                             "use_credentials": true,
+                            "localization_strategy": "files",
+                            "locale_directions": [],
                             "categories": [],
                             "display_override": [],
                             "scope_extensions": [],
                             "icons": [],
+                            "icons_localized": [],
                             "screenshots": [],
                             "file_handlers": [],
                             "protocol_handlers": [],
@@ -8814,7 +8902,7 @@
                     "path_type_reference": {
                         "$ref": "#/$defs/types/integer",
                         "default": 1,
-                        "description": "Deprecated since spomky-labs/phpwa 1.1.0: The \"path_type_reference\" configuration key is deprecated. Use the \"path_type_reference\" of URL nodes instead.\n\nThe path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information.",
+                        "description": "Deprecated since spomky-labs/pwa-bundle 1.1.0: The \"path_type_reference\" configuration key is deprecated. Use the \"path_type_reference\" of URL nodes instead.\n\nThe path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information.",
                         "examples": [
                             [
                                 1,
@@ -9014,6 +9102,263 @@
                                         "default": true,
                                         "description": "Whether the service worker should use the cache."
                                     },
+                                    "offline_fallback": {
+                                        "$ref": "#/$defs/types/object_null",
+                                        "properties": {
+                                            "cache_name": {
+                                                "$ref": "#/$defs/types/scalar",
+                                                "default": "offline",
+                                                "description": "The name of the offline cache.",
+                                                "examples": [
+                                                    [
+                                                        "offline",
+                                                        "fallback"
+                                                    ]
+                                                ]
+                                            },
+                                            "version": {
+                                                "$ref": "#/$defs/types/scalar",
+                                                "default": null,
+                                                "description": "The version of the offline fallbacks, written into the service worker. The fallbacks are cached when the worker installs, and browsers install a worker again only when its script changes. Change this value when a fallback changes but its URL does not: the worker is installed again and caches the fallbacks again, in the same cache.",
+                                                "examples": [
+                                                    [
+                                                        "1",
+                                                        "2025-01-15"
+                                                    ]
+                                                ]
+                                            },
+                                            "page": {
+                                                "anyOf": [
+                                                    {
+                                                        "$ref": "#/$defs/types/object_null",
+                                                        "properties": {
+                                                            "path": {
+                                                                "$ref": "#/$defs/types/scalar",
+                                                                "description": "The URL or route name.",
+                                                                "examples": [
+                                                                    [
+                                                                        "https://example.com",
+                                                                        "app_action_route",
+                                                                        "/do/action"
+                                                                    ]
+                                                                ]
+                                                            },
+                                                            "path_type_reference": {
+                                                                "$ref": "#/$defs/types/integer",
+                                                                "default": 1,
+                                                                "description": "The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information.",
+                                                                "examples": [
+                                                                    [
+                                                                        1,
+                                                                        0,
+                                                                        3,
+                                                                        2
+                                                                    ]
+                                                                ]
+                                                            },
+                                                            "params": {
+                                                                "$ref": "#/$defs/types/array_null",
+                                                                "items": {
+                                                                    "$ref": "#/$defs/types/variable"
+                                                                },
+                                                                "description": "The parameters of the action. Only used if the action is a route to a controller."
+                                                            }
+                                                        },
+                                                        "additionalProperties": false
+                                                    },
+                                                    {
+                                                        "type": [
+                                                            "string"
+                                                        ]
+                                                    }
+                                                ],
+                                                "description": "The URL of the offline page fallback."
+                                            },
+                                            "pages": {
+                                                "$ref": "#/$defs/types/array_null",
+                                                "items": {
+                                                    "$ref": "#/$defs/types/object_null",
+                                                    "properties": {
+                                                        "page": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "$ref": "#/$defs/types/object_null",
+                                                                    "properties": {
+                                                                        "path": {
+                                                                            "$ref": "#/$defs/types/scalar",
+                                                                            "description": "The URL or route name.",
+                                                                            "examples": [
+                                                                                [
+                                                                                    "https://example.com",
+                                                                                    "app_action_route",
+                                                                                    "/do/action"
+                                                                                ]
+                                                                            ]
+                                                                        },
+                                                                        "path_type_reference": {
+                                                                            "$ref": "#/$defs/types/integer",
+                                                                            "default": 1,
+                                                                            "description": "The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information.",
+                                                                            "examples": [
+                                                                                [
+                                                                                    1,
+                                                                                    0,
+                                                                                    3,
+                                                                                    2
+                                                                                ]
+                                                                            ]
+                                                                        },
+                                                                        "params": {
+                                                                            "$ref": "#/$defs/types/array_null",
+                                                                            "items": {
+                                                                                "$ref": "#/$defs/types/variable"
+                                                                            },
+                                                                            "description": "The parameters of the action. Only used if the action is a route to a controller."
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "path"
+                                                                    ],
+                                                                    "additionalProperties": false
+                                                                },
+                                                                {
+                                                                    "type": [
+                                                                        "string"
+                                                                    ]
+                                                                }
+                                                            ],
+                                                            "description": "The URL of the offline page, as for \"page\": a URL, a route name with its parameters, or an asset."
+                                                        },
+                                                        "match": {
+                                                            "$ref": "#/$defs/types/scalar",
+                                                            "description": "A JavaScript regular expression, written without delimiters or flags. It is given to \"new RegExp()\" and tested against the full URL of the failed navigation, e.g. \"https://example.com/fr/products?page=2\", so anchor it after the host to match a path prefix.",
+                                                            "examples": [
+                                                                [
+                                                                    "^https?://[^/]+/fr(/|$)",
+                                                                    "/de/"
+                                                                ]
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "page",
+                                                        "match"
+                                                    ],
+                                                    "additionalProperties": false
+                                                },
+                                                "description": "Offline pages chosen by the URL of the failed navigation, e.g. one per locale. All of them are cached when the worker installs. The first page whose \"match\" pattern matches the URL is served; \"page\" is served when none matches.",
+                                                "examples": [
+                                                    [
+                                                        {
+                                                            "page": {
+                                                                "path": "app_offline",
+                                                                "params": {
+                                                                    "_locale": "fr"
+                                                                }
+                                                            },
+                                                            "match": "^https?://[^/]+/fr(/|$)"
+                                                        }
+                                                    ]
+                                                ]
+                                            },
+                                            "image": {
+                                                "anyOf": [
+                                                    {
+                                                        "$ref": "#/$defs/types/object_null",
+                                                        "properties": {
+                                                            "path": {
+                                                                "$ref": "#/$defs/types/scalar",
+                                                                "description": "The URL or route name.",
+                                                                "examples": [
+                                                                    [
+                                                                        "https://example.com",
+                                                                        "app_action_route",
+                                                                        "/do/action"
+                                                                    ]
+                                                                ]
+                                                            },
+                                                            "path_type_reference": {
+                                                                "$ref": "#/$defs/types/integer",
+                                                                "default": 1,
+                                                                "description": "The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information.",
+                                                                "examples": [
+                                                                    [
+                                                                        1,
+                                                                        0,
+                                                                        3,
+                                                                        2
+                                                                    ]
+                                                                ]
+                                                            },
+                                                            "params": {
+                                                                "$ref": "#/$defs/types/array_null",
+                                                                "items": {
+                                                                    "$ref": "#/$defs/types/variable"
+                                                                },
+                                                                "description": "The parameters of the action. Only used if the action is a route to a controller."
+                                                            }
+                                                        },
+                                                        "additionalProperties": false
+                                                    },
+                                                    {
+                                                        "type": [
+                                                            "string"
+                                                        ]
+                                                    }
+                                                ],
+                                                "description": "The URL of the offline image fallback."
+                                            },
+                                            "font": {
+                                                "anyOf": [
+                                                    {
+                                                        "$ref": "#/$defs/types/object_null",
+                                                        "properties": {
+                                                            "path": {
+                                                                "$ref": "#/$defs/types/scalar",
+                                                                "description": "The URL or route name.",
+                                                                "examples": [
+                                                                    [
+                                                                        "https://example.com",
+                                                                        "app_action_route",
+                                                                        "/do/action"
+                                                                    ]
+                                                                ]
+                                                            },
+                                                            "path_type_reference": {
+                                                                "$ref": "#/$defs/types/integer",
+                                                                "default": 1,
+                                                                "description": "The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information.",
+                                                                "examples": [
+                                                                    [
+                                                                        1,
+                                                                        0,
+                                                                        3,
+                                                                        2
+                                                                    ]
+                                                                ]
+                                                            },
+                                                            "params": {
+                                                                "$ref": "#/$defs/types/array_null",
+                                                                "items": {
+                                                                    "$ref": "#/$defs/types/variable"
+                                                                },
+                                                                "description": "The parameters of the action. Only used if the action is a route to a controller."
+                                                            }
+                                                        },
+                                                        "additionalProperties": false
+                                                    },
+                                                    {
+                                                        "type": [
+                                                            "string"
+                                                        ]
+                                                    }
+                                                ],
+                                                "description": "The URL of the offline font fallback."
+                                            }
+                                        },
+                                        "additionalProperties": false,
+                                        "description": "The offline fallbacks: the page, image or font served when the network cannot be reached. They work with or without Workbox."
+                                    },
                                     "workbox": {
                                         "$ref": "#/$defs/types/variable",
                                         "default": {
@@ -9026,7 +9371,7 @@
                                                 "max_entries": null
                                             },
                                             "cache_manifest": true,
-                                            "version": "7.3.0",
+                                            "version": "7.4.1",
                                             "workbox_public_url": "/workbox",
                                             "idb_public_url": "/idb",
                                             "workbox_import_placeholder": "//WORKBOX_IMPORT_PLACEHOLDER",
@@ -9035,6 +9380,7 @@
                                             "widgets_placeholder": "//WIDGETS_PLACEHOLDER",
                                             "clear_cache": true,
                                             "navigation_preload": false,
+                                            "keep_deprecated_helpers": true,
                                             "image_cache": {
                                                 "enabled": true,
                                                 "cache_name": "images",
@@ -9105,7 +9451,7 @@
                                     "max_entries": null
                                 },
                                 "cache_manifest": true,
-                                "version": "7.3.0",
+                                "version": "7.4.1",
                                 "workbox_public_url": "/workbox",
                                 "idb_public_url": "/idb",
                                 "workbox_import_placeholder": "//WORKBOX_IMPORT_PLACEHOLDER",
@@ -9114,6 +9460,7 @@
                                 "widgets_placeholder": "//WIDGETS_PLACEHOLDER",
                                 "clear_cache": true,
                                 "navigation_preload": false,
+                                "keep_deprecated_helpers": true,
                                 "image_cache": {
                                     "enabled": true,
                                     "cache_name": "images",
@@ -9378,6 +9725,191 @@
                         },
                         "description": "Speculation Rules API configuration for prefetching and prerendering pages."
                     },
+                    "startup_images": {
+                        "$ref": "#/$defs/types/object_null",
+                        "properties": {
+                            "enabled": {
+                                "$ref": "#/$defs/types/boolean_null",
+                                "default": null,
+                                "description": "Whether startup images are generated. When omitted, they are generated whenever the favicons are enabled, unless \"favicons.use_start_image\" is false. Omitting it with the favicons enabled is deprecated since 1.6.0: the default becomes false in 2.0.0."
+                            },
+                            "template": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": null,
+                                "description": "The Twig template describing the image. When omitted, the source image is simply centered over the background color.",
+                                "examples": [
+                                    [
+                                        "pwa/startup_image.html.twig",
+                                        "@SpomkyLabsPwa/StartupImage/default.html.twig"
+                                    ]
+                                ]
+                            },
+                            "context": {
+                                "$ref": "#/$defs/types/object_null",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/variable"
+                                },
+                                "description": "Variables handed to the template, whatever the color scheme.",
+                                "examples": [
+                                    {
+                                        "subtitle": "Your daily companion"
+                                    }
+                                ]
+                            },
+                            "default": {
+                                "$ref": "#/$defs/types/object_null",
+                                "properties": {
+                                    "src": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": null,
+                                        "description": "The path to the image. Can be served by Asset Mapper, an absolute path or a Symfony UX Icon (if the bundle is installed). Falls back to the favicon of the same color scheme.",
+                                        "examples": [
+                                            [
+                                                "icon/logo.svg",
+                                                "/path/to/my/logo.png",
+                                                "logos:pwa"
+                                            ]
+                                        ]
+                                    },
+                                    "background_color": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": null,
+                                        "description": "The background color of the startup image. Falls back to the favicon one, then to the one declared in the Manifest section.",
+                                        "examples": [
+                                            [
+                                                "red",
+                                                "#f5ef06"
+                                            ]
+                                        ]
+                                    },
+                                    "border_radius": {
+                                        "$ref": "#/$defs/types/integer_null",
+                                        "minimum": 1,
+                                        "maximum": 50,
+                                        "default": null,
+                                        "description": "The border radius of the image. Ignored when a template is used."
+                                    },
+                                    "svg_attr": {
+                                        "$ref": "#/$defs/types/object_null",
+                                        "additionalProperties": {
+                                            "$ref": "#/$defs/types/variable"
+                                        },
+                                        "description": "Additional attributes to put to the SVG root."
+                                    },
+                                    "context": {
+                                        "$ref": "#/$defs/types/object_null",
+                                        "additionalProperties": {
+                                            "$ref": "#/$defs/types/variable"
+                                        },
+                                        "description": "Variables handed to the template for this color scheme only. Merged over the shared ones.",
+                                        "examples": [
+                                            {
+                                                "subtitle": "The dark side of the application"
+                                            }
+                                        ]
+                                    }
+                                },
+                                "additionalProperties": false,
+                                "default": {
+                                    "src": null,
+                                    "background_color": null,
+                                    "border_radius": null,
+                                    "svg_attr": [],
+                                    "context": []
+                                },
+                                "description": "The startup image parameters. When used with \"dark\", these become the light ones."
+                            },
+                            "dark": {
+                                "$ref": "#/$defs/types/object_null",
+                                "properties": {
+                                    "src": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": null,
+                                        "description": "The path to the image. Can be served by Asset Mapper, an absolute path or a Symfony UX Icon (if the bundle is installed). Falls back to the favicon of the same color scheme.",
+                                        "examples": [
+                                            [
+                                                "icon/logo.svg",
+                                                "/path/to/my/logo.png",
+                                                "logos:pwa"
+                                            ]
+                                        ]
+                                    },
+                                    "background_color": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": null,
+                                        "description": "The background color of the startup image. Falls back to the favicon one, then to the one declared in the Manifest section.",
+                                        "examples": [
+                                            [
+                                                "red",
+                                                "#f5ef06"
+                                            ]
+                                        ]
+                                    },
+                                    "border_radius": {
+                                        "$ref": "#/$defs/types/integer_null",
+                                        "minimum": 1,
+                                        "maximum": 50,
+                                        "default": null,
+                                        "description": "The border radius of the image. Ignored when a template is used."
+                                    },
+                                    "svg_attr": {
+                                        "$ref": "#/$defs/types/object_null",
+                                        "additionalProperties": {
+                                            "$ref": "#/$defs/types/variable"
+                                        },
+                                        "description": "Additional attributes to put to the SVG root."
+                                    },
+                                    "context": {
+                                        "$ref": "#/$defs/types/object_null",
+                                        "additionalProperties": {
+                                            "$ref": "#/$defs/types/variable"
+                                        },
+                                        "description": "Variables handed to the template for this color scheme only. Merged over the shared ones.",
+                                        "examples": [
+                                            {
+                                                "subtitle": "The dark side of the application"
+                                            }
+                                        ]
+                                    }
+                                },
+                                "additionalProperties": false,
+                                "default": {
+                                    "src": null,
+                                    "background_color": null,
+                                    "border_radius": null,
+                                    "svg_attr": [],
+                                    "context": []
+                                },
+                                "description": "The startup image parameters for the dark color scheme."
+                            }
+                        },
+                        "additionalProperties": false,
+                        "default": {
+                            "enabled": null,
+                            "template": null,
+                            "context": [],
+                            "default": {
+                                "src": null,
+                                "background_color": null,
+                                "border_radius": null,
+                                "svg_attr": [],
+                                "context": []
+                            },
+                            "dark": {
+                                "src": null,
+                                "background_color": null,
+                                "border_radius": null,
+                                "svg_attr": [],
+                                "context": []
+                            }
+                        },
+                        "description": "The images iOS shows while the application is starting up. One image is generated per device and orientation."
+                    },
+                    "translation_domain": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": "pwa",
+                        "description": "The translation domain of the translatable values: manifest members, background fetch messages and startup image templates."
+                    },
                     "web_client": {
                         "$ref": "#/$defs/types/scalar",
                         "default": null,
@@ -9543,6 +10075,14 @@
                                                     }
                                                 },
                                                 {
+                                                    "$ref": "#/$defs/types/array_null",
+                                                    "items": {
+                                                        "type": [
+                                                            "string"
+                                                        ]
+                                                    }
+                                                },
+                                                {
                                                     "type": [
                                                         "string"
                                                     ]
@@ -9647,6 +10187,14 @@
                                                     }
                                                 },
                                                 "additionalProperties": false
+                                            }
+                                        },
+                                        {
+                                            "$ref": "#/$defs/types/array_null",
+                                            "items": {
+                                                "type": [
+                                                    "string"
+                                                ]
                                             }
                                         },
                                         {
@@ -10761,6 +11309,14 @@
                                                             }
                                                         },
                                                         "additionalProperties": false
+                                                    }
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/types/array_null",
+                                                    "items": {
+                                                        "type": [
+                                                            "string"
+                                                        ]
                                                     }
                                                 },
                                                 {
@@ -13950,270 +14506,11 @@
                     "named_serializers": []
                 }
             },
-            "sfs_account": {
-                "$ref": "#/$defs/types/object_null",
-                "properties": {
-                    "class": {
-                        "$ref": "#/$defs/types/scalar",
-                        "default": "App\\Entity\\Account"
-                    },
-                    "admin": {
-                        "$ref": "#/$defs/types/boolean",
-                        "default": true
-                    },
-                    "entity_manager": {
-                        "$ref": "#/$defs/types/scalar",
-                        "default": "default"
-                    },
-                    "twig_app_var_name": {
-                        "$ref": "#/$defs/types/scalar",
-                        "default": "account"
-                    },
-                    "route_param_name": {
-                        "$ref": "#/$defs/types/scalar",
-                        "default": "_account"
-                    },
-                    "find_field_name": {
-                        "$ref": "#/$defs/types/scalar",
-                        "default": "id"
-                    },
-                    "membership_class": {
-                        "$ref": "#/$defs/types/scalar",
-                        "default": null
-                    },
-                    "filter": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/$defs/types/object_null",
-                                "properties": {
-                                    "enabled": {
-                                        "$ref": "#/$defs/types/boolean",
-                                        "default": true
-                                    }
-                                },
-                                "additionalProperties": false
-                            },
-                            {
-                                "type": [
-                                    "boolean"
-                                ]
-                            }
-                        ],
-                        "default": {
-                            "enabled": true
-                        }
-                    }
-                },
-                "additionalProperties": false
-            },
             "sfs_cms": {
                 "$ref": "#/$defs/types/variable"
             },
-            "sfs_cms_blog": {
-                "$ref": "#/$defs/types/object_null",
-                "properties": {
-                    "article": {
-                        "$ref": "#/$defs/types/object_null",
-                        "properties": {
-                            "class": {
-                                "$ref": "#/$defs/types/scalar",
-                                "default": "Softspring\\CmsBlogPlugin\\Entity\\ArticleContent"
-                            }
-                        },
-                        "additionalProperties": false,
-                        "default": {
-                            "class": "Softspring\\CmsBlogPlugin\\Entity\\ArticleContent"
-                        }
-                    },
-                    "author": {
-                        "$ref": "#/$defs/types/object_null",
-                        "properties": {
-                            "class": {
-                                "$ref": "#/$defs/types/scalar"
-                            }
-                        },
-                        "additionalProperties": false
-                    }
-                },
-                "additionalProperties": false
-            },
-            "sfs_cms_sections": {
-                "$ref": "#/$defs/types/object_null",
-                "properties": {
-                    "section": {
-                        "$ref": "#/$defs/types/object_null",
-                        "properties": {
-                            "class": {
-                                "$ref": "#/$defs/types/scalar",
-                                "default": "Softspring\\CmsSectionsPlugin\\Entity\\Section"
-                            },
-                            "version_class": {
-                                "$ref": "#/$defs/types/scalar",
-                                "default": "Softspring\\CmsSectionsPlugin\\Entity\\SectionVersion"
-                            },
-                            "find_field_name": {
-                                "$ref": "#/$defs/types/scalar",
-                                "default": "id"
-                            },
-                            "save_compiled": {
-                                "$ref": "#/$defs/types/boolean",
-                                "default": true
-                            },
-                            "autocompile_on_save": {
-                                "$ref": "#/$defs/types/boolean",
-                                "default": false
-                            },
-                            "autocompile_on_publish": {
-                                "$ref": "#/$defs/types/boolean",
-                                "default": true
-                            },
-                            "prefix_compiled": {
-                                "$ref": "#/$defs/types/scalar",
-                                "default": ""
-                            },
-                            "recompile": {
-                                "$ref": "#/$defs/types/boolean",
-                                "default": true
-                            }
-                        },
-                        "additionalProperties": false,
-                        "default": {
-                            "class": "Softspring\\CmsSectionsPlugin\\Entity\\Section",
-                            "version_class": "Softspring\\CmsSectionsPlugin\\Entity\\SectionVersion",
-                            "find_field_name": "id",
-                            "save_compiled": true,
-                            "autocompile_on_save": false,
-                            "autocompile_on_publish": true,
-                            "prefix_compiled": "",
-                            "recompile": true
-                        }
-                    }
-                },
-                "additionalProperties": false
-            },
-            "sfs_mailer": {
-                "$ref": "#/$defs/types/object_null",
-                "properties": {
-                    "entity_manager": {
-                        "$ref": "#/$defs/types/scalar",
-                        "default": "default"
-                    },
-                    "templates": {
-                        "$ref": "#/$defs/types/object_null",
-                        "additionalProperties": {
-                            "$ref": "#/$defs/types/object_null",
-                            "properties": {
-                                "template": {
-                                    "$ref": "#/$defs/types/scalar"
-                                },
-                                "subject_block": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": "subject"
-                                },
-                                "html_block": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": "html"
-                                },
-                                "text_block": {
-                                    "$ref": "#/$defs/types/scalar",
-                                    "default": "text"
-                                },
-                                "from_email": {
-                                    "$ref": "#/$defs/types/object_null",
-                                    "properties": {
-                                        "sender_name": {
-                                            "$ref": "#/$defs/types/scalar"
-                                        },
-                                        "address": {
-                                            "$ref": "#/$defs/types/scalar"
-                                        }
-                                    },
-                                    "additionalProperties": false
-                                },
-                                "example_context": {
-                                    "$ref": "#/$defs/types/array_null",
-                                    "items": {
-                                        "$ref": "#/$defs/types/variable"
-                                    }
-                                }
-                            },
-                            "additionalProperties": false
-                        }
-                    },
-                    "history": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/$defs/types/object_null",
-                                "properties": {
-                                    "enabled": {
-                                        "$ref": "#/$defs/types/boolean",
-                                        "default": false
-                                    },
-                                    "class": {
-                                        "$ref": "#/$defs/types/scalar",
-                                        "default": "Softspring\\MailerBundle\\Entity\\EmailHistory"
-                                    }
-                                },
-                                "additionalProperties": false
-                            },
-                            {
-                                "type": [
-                                    "boolean"
-                                ]
-                            }
-                        ],
-                        "default": {
-                            "enabled": false,
-                            "class": "Softspring\\MailerBundle\\Entity\\EmailHistory"
-                        }
-                    }
-                },
-                "additionalProperties": false
-            },
             "sfs_media": {
                 "$ref": "#/$defs/types/variable"
-            },
-            "sfs_translatable": {
-                "$ref": "#/$defs/types/object_null",
-                "properties": {
-                    "api": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/$defs/types/object_null",
-                                "properties": {
-                                    "enabled": {
-                                        "$ref": "#/$defs/types/boolean",
-                                        "default": false
-                                    },
-                                    "driver": {
-                                        "anyOf": [
-                                            {
-                                                "enum": [
-                                                    "google"
-                                                ]
-                                            },
-                                            {
-                                                "$ref": "#/$defs/types/param"
-                                            }
-                                        ],
-                                        "default": "google"
-                                    }
-                                },
-                                "additionalProperties": false
-                            },
-                            {
-                                "type": [
-                                    "boolean"
-                                ]
-                            }
-                        ],
-                        "default": {
-                            "enabled": false,
-                            "driver": "google"
-                        }
-                    }
-                },
-                "additionalProperties": false
             },
             "sfs_twig_extra": {
                 "$ref": "#/$defs/types/object_null",
@@ -19094,26 +19391,11 @@
         "serializer": {
             "$ref": "#/$defs/nodes/serializer"
         },
-        "sfs_account": {
-            "$ref": "#/$defs/nodes/sfs_account"
-        },
         "sfs_cms": {
             "$ref": "#/$defs/nodes/sfs_cms"
         },
-        "sfs_cms_blog": {
-            "$ref": "#/$defs/nodes/sfs_cms_blog"
-        },
-        "sfs_cms_sections": {
-            "$ref": "#/$defs/nodes/sfs_cms_sections"
-        },
-        "sfs_mailer": {
-            "$ref": "#/$defs/nodes/sfs_mailer"
-        },
         "sfs_media": {
             "$ref": "#/$defs/nodes/sfs_media"
-        },
-        "sfs_translatable": {
-            "$ref": "#/$defs/nodes/sfs_translatable"
         },
         "sfs_twig_extra": {
             "$ref": "#/$defs/nodes/sfs_twig_extra"
@@ -19310,26 +19592,11 @@
                     "$ref": "#/$defs/nodes/serializer"
                 },
                 "services": true,
-                "sfs_account": {
-                    "$ref": "#/$defs/nodes/sfs_account"
-                },
                 "sfs_cms": {
                     "$ref": "#/$defs/nodes/sfs_cms"
                 },
-                "sfs_cms_blog": {
-                    "$ref": "#/$defs/nodes/sfs_cms_blog"
-                },
-                "sfs_cms_sections": {
-                    "$ref": "#/$defs/nodes/sfs_cms_sections"
-                },
-                "sfs_mailer": {
-                    "$ref": "#/$defs/nodes/sfs_mailer"
-                },
                 "sfs_media": {
                     "$ref": "#/$defs/nodes/sfs_media"
-                },
-                "sfs_translatable": {
-                    "$ref": "#/$defs/nodes/sfs_translatable"
                 },
                 "sfs_twig_extra": {
                     "$ref": "#/$defs/nodes/sfs_twig_extra"
@@ -19532,26 +19799,11 @@
                     "$ref": "#/$defs/nodes/serializer"
                 },
                 "services": true,
-                "sfs_account": {
-                    "$ref": "#/$defs/nodes/sfs_account"
-                },
                 "sfs_cms": {
                     "$ref": "#/$defs/nodes/sfs_cms"
                 },
-                "sfs_cms_blog": {
-                    "$ref": "#/$defs/nodes/sfs_cms_blog"
-                },
-                "sfs_cms_sections": {
-                    "$ref": "#/$defs/nodes/sfs_cms_sections"
-                },
-                "sfs_mailer": {
-                    "$ref": "#/$defs/nodes/sfs_mailer"
-                },
                 "sfs_media": {
                     "$ref": "#/$defs/nodes/sfs_media"
-                },
-                "sfs_translatable": {
-                    "$ref": "#/$defs/nodes/sfs_translatable"
                 },
                 "sfs_twig_extra": {
                     "$ref": "#/$defs/nodes/sfs_twig_extra"
@@ -19735,26 +19987,11 @@
                 "serializer": {
                     "$ref": "#/$defs/nodes/serializer"
                 },
-                "sfs_account": {
-                    "$ref": "#/$defs/nodes/sfs_account"
-                },
                 "sfs_cms": {
                     "$ref": "#/$defs/nodes/sfs_cms"
                 },
-                "sfs_cms_blog": {
-                    "$ref": "#/$defs/nodes/sfs_cms_blog"
-                },
-                "sfs_cms_sections": {
-                    "$ref": "#/$defs/nodes/sfs_cms_sections"
-                },
-                "sfs_mailer": {
-                    "$ref": "#/$defs/nodes/sfs_mailer"
-                },
                 "sfs_media": {
                     "$ref": "#/$defs/nodes/sfs_media"
-                },
-                "sfs_translatable": {
-                    "$ref": "#/$defs/nodes/sfs_translatable"
                 },
                 "sfs_twig_extra": {
                     "$ref": "#/$defs/nodes/sfs_twig_extra"
