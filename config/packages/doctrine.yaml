@@ -20,20 +20,20 @@ doctrine:
         mappings:
             App:
                 dir: "%kernel.project_dir%/src/Entity"
-                prefix: App\Entity
+                prefix: 'App\Entity'
             gedmo_translatable:
                 type: attribute
-                prefix: Gedmo\Translatable\Entity
+                prefix: 'Gedmo\Translatable\Entity'
                 dir: "%kernel.project_dir%/vendor/gedmo/doctrine-extensions/src/Translatable/Entity"
                 is_bundle: false
             gedmo_translator:
                 type: attribute
-                prefix: Gedmo\Translator\Entity
+                prefix: 'Gedmo\Translator\Entity'
                 dir: "%kernel.project_dir%/vendor/gedmo/doctrine-extensions/src/Translator/Entity"
                 is_bundle: false
             gedmo_tree:
                 type: attribute
-                prefix: Gedmo\Tree\Entity
+                prefix: 'Gedmo\Tree\Entity'
                 dir: "%kernel.project_dir%/vendor/gedmo/doctrine-extensions/src/Tree/Entity"
                 is_bundle: false
         filters:
