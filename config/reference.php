@@ -773,6 +773,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         vault_directory?: scalar|Param|null, // Default: "%kernel.project_dir%/config/secrets/%kernel.runtime_environment%"
  *         local_dotenv_file?: scalar|Param|null, // Resolved at compile time // Default: "%kernel.project_dir%/.env.%kernel.environment%.local"
  *         decryption_env_var?: scalar|Param|null, // Resolved at compile time // Default: "base64:default::SYMFONY_DECRYPTION_SECRET"
+ *         algorithm?: "x25519"|"xwing"|Param, // The algorithm of new keys, "xwing" being post-quantum. Existing keys keep theirs until they are rotated. // Default: "x25519"
  *     },
  * }
  * @psalm-type ApiPlatformConfig = array{
