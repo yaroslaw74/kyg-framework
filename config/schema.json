@@ -4491,6 +4491,21 @@
                                     "decryption_env_var": {
                                         "$ref": "#/$defs/types/scalar",
                                         "default": "base64:default::SYMFONY_DECRYPTION_SECRET"
+                                    },
+                                    "algorithm": {
+                                        "anyOf": [
+                                            {
+                                                "enum": [
+                                                    "x25519",
+                                                    "xwing"
+                                                ]
+                                            },
+                                            {
+                                                "$ref": "#/$defs/types/param"
+                                            }
+                                        ],
+                                        "default": "x25519",
+                                        "description": "The algorithm of new keys, \"xwing\" being post-quantum. Existing keys keep theirs until they are rotated."
                                     }
                                 },
                                 "additionalProperties": false
@@ -4505,7 +4520,8 @@
                             "enabled": true,
                             "vault_directory": "%kernel.project_dir%/config/secrets/%kernel.runtime_environment%",
                             "local_dotenv_file": "%kernel.project_dir%/.env.%kernel.environment%.local",
-                            "decryption_env_var": "base64:default::SYMFONY_DECRYPTION_SECRET"
+                            "decryption_env_var": "base64:default::SYMFONY_DECRYPTION_SECRET",
+                            "algorithm": "x25519"
                         }
                     }
                 },
