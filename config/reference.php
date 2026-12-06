@@ -412,6 +412,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     importmap_integrity_algorithms?: list<"sha256"|"sha384"|"sha512"|Param>,
  *     vendor_dir?: scalar|Param|null, // The directory to store JavaScript vendors. // Default: "%kernel.project_dir%/assets/vendor"
  *     minimum_release_age?: int|Param, // Minimum age in seconds a package version must have to be considered when checking for updates (0 disables the check). Enabling it makes update checks download the full npm metadata document, which is larger than the abbreviated one. // Default: 0
+ *     github_token?: scalar|Param|null, // GitHub token sent to the GitHub advisory API by "importmap:audit" to raise its rate limit. It needs no scope. // Default: null
  *     precompress?: bool|array{ // Precompress assets with Brotli, Zstandard and gzip.
  *         enabled?: bool|Param, // Resolved at compile time // Default: false
  *         formats?: list<scalar|Param|null>,
@@ -773,6 +774,301 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         local_dotenv_file?: scalar|Param|null, // Resolved at compile time // Default: "%kernel.project_dir%/.env.%kernel.environment%.local"
  *         decryption_env_var?: scalar|Param|null, // Resolved at compile time // Default: "base64:default::SYMFONY_DECRYPTION_SECRET"
  *     },
+ * }
+ * @psalm-type ApiPlatformConfig = array{
+ *     title?: scalar|Param|null, // The title of the API. // Default: ""
+ *     description?: scalar|Param|null, // The description of the API. // Default: ""
+ *     version?: scalar|Param|null, // The version of the API. // Default: "0.0.0"
+ *     show_webby?: bool|Param, // If true, show Webby on the documentation page // Default: true
+ *     use_symfony_listeners?: bool|Param, // Uses Symfony event listeners instead of the ApiPlatform\Symfony\Controller\MainController. // Default: false
+ *     name_converter?: scalar|Param|null, // Specify a name converter to use. // Default: null
+ *     asset_package?: scalar|Param|null, // Specify an asset package name to use. // Default: null
+ *     path_segment_name_generator?: scalar|Param|null, // Specify a path name generator to use. // Default: "api_platform.metadata.path_segment_name_generator.underscore"
+ *     inflector?: scalar|Param|null, // Specify an inflector to use. // Default: "api_platform.metadata.inflector"
+ *     validator?: array{
+ *         serialize_payload_fields?: mixed, // Set to null to serialize all payload fields when a validation error is thrown, or set the fields you want to include explicitly. // Default: []
+ *     },
+ *     jsonapi?: array{
+ *         use_iri_as_id?: bool|Param, // Set to true to use IRIs instead of entity identifiers as the "id" field in JSON:API responses. Defaults to false, which uses the entity identifier and exposes the IRI as "links.self". // Default: false
+ *         allow_client_generated_id?: bool|Param, // Allow client-generated IDs on JSON:API POST per https://jsonapi.org/format/#crud-creating-client-ids. Off by default to prevent id spoofing on public endpoints. // Default: false
+ *     },
+ *     eager_loading?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         fetch_partial?: bool|Param, // Fetch only partial data according to serialization groups. If enabled, Doctrine ORM entities will not work as expected if any of the other fields are used. // Default: false
+ *         max_joins?: int|Param, // Max number of joined relations before EagerLoading throws a RuntimeException // Default: 30
+ *         force_eager?: bool|Param, // Force join on every relation. If disabled, it will only join relations having the EAGER fetch mode. // Default: true
+ *     },
+ *     handle_symfony_errors?: bool|Param, // Allows to handle symfony exceptions. // Default: false
+ *     enable_swagger?: bool|Param, // Enable the Swagger documentation and export. // Default: true
+ *     enable_json_streamer?: bool|Param, // Enable json streamer. // Default: false
+ *     enable_swagger_ui?: bool|Param, // Enable Swagger UI // Default: true
+ *     enable_re_doc?: bool|Param, // Enable ReDoc // Default: true
+ *     enable_scalar?: bool|Param, // Enable Scalar API Reference // Default: true
+ *     enable_entrypoint?: bool|Param, // Enable the entrypoint // Default: true
+ *     enable_docs?: bool|Param, // Enable the docs // Default: true
+ *     enable_head_request_optimization?: bool|Param, // Skip response body construction on HEAD requests so collections are not iterated. Disable to process HEAD identically to GET. // Default: true
+ *     enable_profiler?: bool|Param, // Enable the data collector and the WebProfilerBundle integration. // Default: true
+ *     enable_phpdoc_parser?: bool|Param, // Enable resource metadata collector using PHPStan PhpDocParser. // Default: true
+ *     collection?: array{
+ *         exists_parameter_name?: scalar|Param|null, // The name of the query parameter to filter on nullable field values. // Default: "exists"
+ *         order?: scalar|Param|null, // The default order of results. // Default: "ASC"
+ *         order_parameter_name?: scalar|Param|null, // The name of the query parameter to order results. // Default: "order"
+ *         order_nulls_comparison?: "nulls_smallest"|"nulls_largest"|"nulls_always_first"|"nulls_always_last"|Param|null, // The nulls comparison strategy. // Default: null
+ *         pagination?: bool|array{
+ *             enabled?: bool|Param, // Resolved at compile time // Default: true
+ *             page_parameter_name?: scalar|Param|null, // The default name of the parameter handling the page number. // Default: "page"
+ *             enabled_parameter_name?: scalar|Param|null, // The name of the query parameter to enable or disable pagination. // Default: "pagination"
+ *             items_per_page_parameter_name?: scalar|Param|null, // The name of the query parameter to set the number of items per page. // Default: "itemsPerPage"
+ *             partial_parameter_name?: scalar|Param|null, // The name of the query parameter to enable or disable partial pagination. // Default: "partial"
+ *         },
+ *     },
+ *     mapping?: array{
+ *         imports?: list<scalar|Param|null>,
+ *         paths?: list<scalar|Param|null>,
+ *     },
+ *     serializer?: array{
+ *         hydra_prefix?: bool|Param, // Use the "hydra:" prefix. // Default: false
+ *     },
+ *     doctrine?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     },
+ *     doctrine_mongodb_odm?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *     },
+ *     oauth?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *         clientId?: scalar|Param|null, // The oauth client id. // Default: ""
+ *         clientSecret?: scalar|Param|null, // The OAuth client secret. Never use this parameter in your production environment. It exposes crucial security information. This feature is intended for dev/test environments only. Enable "oauth.pkce" instead // Default: ""
+ *         pkce?: bool|Param, // Enable the oauth PKCE. // Default: false
+ *         type?: scalar|Param|null, // The oauth type. // Default: "oauth2"
+ *         flow?: scalar|Param|null, // The oauth flow grant type. // Default: "application"
+ *         tokenUrl?: scalar|Param|null, // The oauth token url. // Default: ""
+ *         authorizationUrl?: scalar|Param|null, // The oauth authentication url. // Default: ""
+ *         refreshUrl?: scalar|Param|null, // The oauth refresh url. // Default: ""
+ *         scopes?: list<scalar|Param|null>,
+ *     },
+ *     graphql?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         default_ide?: scalar|Param|null, // Default: "graphiql"
+ *         graphiql?: bool|array{
+ *             enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         },
+ *         introspection?: bool|array{
+ *             enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         },
+ *         max_query_depth?: int|Param, // Default: 20
+ *         max_query_complexity?: int|Param, // Default: 500
+ *         nesting_separator?: scalar|Param|null, // The separator to use to filter nested fields. // Default: "_"
+ *         collection?: array{
+ *             pagination?: bool|array{
+ *                 enabled?: bool|Param, // Resolved at compile time // Default: true
+ *             },
+ *         },
+ *     },
+ *     swagger?: array{
+ *         persist_authorization?: bool|Param, // Persist the SwaggerUI Authorization in the localStorage. // Default: false
+ *         with_credentials?: bool|Param, // Send credentials (cookies, authorization headers) on Swagger UI cross-origin requests (e.g. when running behind Cloudflare Access). // Default: false
+ *         versions?: list<scalar|Param|null>,
+ *         api_keys?: array<string, array{ // Default: []
+ *             name?: scalar|Param|null, // The name of the header or query parameter containing the api key.
+ *             type?: "query"|"header"|Param, // Whether the api key should be a query parameter or a header.
+ *         }>,
+ *         http_auth?: array<string, array{ // Default: []
+ *             scheme?: scalar|Param|null, // The OpenAPI HTTP auth scheme, for example "bearer"
+ *             bearerFormat?: scalar|Param|null, // The OpenAPI HTTP bearer format
+ *         }>,
+ *         swagger_ui_extra_configuration?: mixed, // To pass extra configuration to Swagger UI, like docExpansion or filter. // Default: []
+ *     },
+ *     http_cache?: array{
+ *         public?: bool|Param|null, // To make all responses public by default. // Default: null
+ *         invalidation?: bool|array{ // Enable the tags-based cache invalidation system.
+ *             enabled?: bool|Param, // Resolved at compile time // Default: false
+ *             urls?: list<scalar|Param|null>,
+ *             scoped_clients?: list<scalar|Param|null>,
+ *             max_header_length?: int|Param, // Max header length supported by the cache server. // Default: 7500
+ *             request_options?: mixed, // To pass options to the client charged with the request. // Default: []
+ *             purger?: scalar|Param|null, // Specify a purger to use (available values: "api_platform.http_cache.purger.varnish.ban", "api_platform.http_cache.purger.varnish.xkey", "api_platform.http_cache.purger.souin"). // Default: "api_platform.http_cache.purger.varnish"
+ *         },
+ *     },
+ *     mercure?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *         hub_url?: scalar|Param|null, // The URL sent in the Link HTTP header. If not set, will default to the URL for MercureBundle's default hub. // Default: null
+ *         include_type?: bool|Param, // Always include @type in updates (including delete ones). // Default: false
+ *     },
+ *     messenger?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     },
+ *     elasticsearch?: bool|array{
+ *         enabled?: bool|Param, // Default: false
+ *         hosts?: list<scalar|Param|null>,
+ *         ssl_ca_bundle?: scalar|Param|null, // Path to the SSL CA bundle file for Elasticsearch SSL verification. // Default: null
+ *         ssl_verification?: bool|Param, // Enable or disable SSL verification for Elasticsearch connections. // Default: true
+ *         client?: "elasticsearch"|"opensearch"|Param, // The search engine client to use: "elasticsearch" or "opensearch". // Default: "elasticsearch"
+ *     },
+ *     openapi?: array{
+ *         contact?: array{
+ *             name?: scalar|Param|null, // The identifying name of the contact person/organization. // Default: null
+ *             url?: scalar|Param|null, // The URL pointing to the contact information. MUST be in the format of a URL. // Default: null
+ *             email?: scalar|Param|null, // The email address of the contact person/organization. MUST be in the format of an email address. // Default: null
+ *         },
+ *         termsOfService?: scalar|Param|null, // A URL to the Terms of Service for the API. MUST be in the format of a URL. // Default: null
+ *         tags?: list<array{ // Default: []
+ *             name?: scalar|Param|null,
+ *             description?: scalar|Param|null, // Default: null
+ *         }>,
+ *         license?: array{
+ *             name?: scalar|Param|null, // The license name used for the API. // Default: null
+ *             url?: scalar|Param|null, // URL to the license used for the API. MUST be in the format of a URL. // Default: null
+ *             identifier?: scalar|Param|null, // An SPDX license expression for the API. The identifier field is mutually exclusive of the url field. // Default: null
+ *         },
+ *         swagger_ui_extra_configuration?: mixed, // To pass extra configuration to Swagger UI, like docExpansion or filter. // Default: []
+ *         scalar_extra_configuration?: mixed, // To pass extra configuration to Scalar API Reference, like theme or darkMode. // Default: []
+ *         overrideResponses?: bool|Param, // Whether API Platform adds automatic responses to the OpenAPI documentation. // Default: true
+ *         error_resource_class?: scalar|Param|null, // The class used to represent errors in the OpenAPI documentation. // Default: null
+ *         validation_error_resource_class?: scalar|Param|null, // The class used to represent validation errors in the OpenAPI documentation. // Default: null
+ *     },
+ *     maker?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         namespace_prefix?: scalar|Param|null, // Add a prefix to all maker generated classes. e.g set it to "Api" to set the maker namespace to "App\Api\" (if the maker.root_namespace config is App). e.g. App\Api\State\MyStateProcessor // Default: ""
+ *     },
+ *     mcp?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         format?: scalar|Param|null, // The serialization format used for MCP tool input/output. Must be a format registered in api_platform.formats (e.g. "jsonld", "json", "jsonapi"). // Default: "jsonld"
+ *     },
+ *     exception_to_status?: array<string, int|Param>,
+ *     formats?: array<string, array{ // Default: {"jsonld":{"mime_types":["application/ld+json"]}}
+ *         mime_types?: list<scalar|Param|null>,
+ *     }>,
+ *     patch_formats?: array<string, array{ // Default: {"json":{"mime_types":["application/merge-patch+json"]}}
+ *         mime_types?: list<scalar|Param|null>,
+ *     }>,
+ *     docs_formats?: array<string, array{ // Default: {"jsonld":{"mime_types":["application/ld+json"]},"jsonopenapi":{"mime_types":["application/vnd.openapi+json"]},"html":{"mime_types":["text/html"]},"yamlopenapi":{"mime_types":["application/vnd.openapi+yaml"]}}
+ *         mime_types?: list<scalar|Param|null>,
+ *     }>,
+ *     error_formats?: array<string, array{ // Default: {"jsonld":{"mime_types":["application/ld+json"]},"jsonproblem":{"mime_types":["application/problem+json"]},"json":{"mime_types":["application/problem+json","application/json"]}}
+ *         mime_types?: list<scalar|Param|null>,
+ *     }>,
+ *     jsonschema_formats?: list<scalar|Param|null>,
+ *     defaults?: array{
+ *         uri_template?: mixed,
+ *         short_name?: mixed,
+ *         description?: mixed,
+ *         types?: mixed,
+ *         operations?: mixed,
+ *         formats?: mixed,
+ *         input_formats?: mixed,
+ *         output_formats?: mixed,
+ *         uri_variables?: mixed,
+ *         route_prefix?: mixed,
+ *         defaults?: mixed,
+ *         requirements?: mixed,
+ *         options?: mixed,
+ *         stateless?: mixed,
+ *         sunset?: mixed,
+ *         accept_patch?: mixed,
+ *         status?: mixed,
+ *         host?: mixed,
+ *         schemes?: mixed,
+ *         condition?: mixed,
+ *         controller?: mixed,
+ *         class?: mixed,
+ *         url_generation_strategy?: mixed,
+ *         deprecation_reason?: mixed,
+ *         headers?: mixed,
+ *         cache_headers?: mixed,
+ *         normalization_context?: mixed,
+ *         denormalization_context?: mixed,
+ *         collect_denormalization_errors?: mixed,
+ *         hydra_context?: mixed,
+ *         jsonld_context?: mixed,
+ *         openapi?: mixed,
+ *         validation_context?: mixed,
+ *         filters?: mixed,
+ *         mercure?: mixed,
+ *         messenger?: mixed,
+ *         input?: mixed,
+ *         output?: mixed,
+ *         order?: mixed,
+ *         fetch_partial?: mixed,
+ *         force_eager?: mixed,
+ *         pagination_client_enabled?: mixed,
+ *         pagination_client_items_per_page?: mixed,
+ *         pagination_client_partial?: mixed,
+ *         pagination_via_cursor?: mixed,
+ *         pagination_enabled?: mixed,
+ *         pagination_fetch_join_collection?: mixed,
+ *         pagination_use_output_walkers?: mixed,
+ *         pagination_items_per_page?: mixed,
+ *         pagination_maximum_items_per_page?: mixed,
+ *         pagination_partial?: mixed,
+ *         pagination_type?: mixed,
+ *         security?: mixed,
+ *         security_message?: mixed,
+ *         security_post_denormalize?: mixed,
+ *         security_post_denormalize_message?: mixed,
+ *         security_post_validation?: mixed,
+ *         security_post_validation_message?: mixed,
+ *         composite_identifier?: mixed,
+ *         exception_to_status?: mixed,
+ *         query_parameter_validation_enabled?: mixed,
+ *         links?: mixed,
+ *         graph_ql_operations?: mixed,
+ *         provider?: mixed,
+ *         processor?: mixed,
+ *         state_options?: mixed,
+ *         rules?: mixed,
+ *         policy?: mixed,
+ *         middleware?: mixed,
+ *         parameters?: array<string, array{ // Default: []
+ *             class?: scalar|Param|null, // The parameter class for a named global parameter entry.
+ *             key?: mixed,
+ *             schema?: mixed,
+ *             open_api?: mixed,
+ *             provider?: mixed,
+ *             filter?: mixed,
+ *             property?: mixed,
+ *             description?: mixed,
+ *             properties?: mixed,
+ *             required?: mixed,
+ *             priority?: mixed,
+ *             hydra?: mixed,
+ *             constraints?: mixed,
+ *             security?: mixed,
+ *             security_message?: mixed,
+ *             extra_properties?: mixed,
+ *             filter_context?: mixed,
+ *             native_type?: mixed,
+ *             cast_to_array?: mixed,
+ *             cast_to_native_type?: mixed,
+ *             cast_fn?: mixed,
+ *             default?: mixed,
+ *             filter_class?: mixed,
+ *             operations?: mixed,
+ *             ...<string, mixed>
+ *         }>,
+ *         strict_query_parameter_validation?: mixed,
+ *         hide_hydra_operation?: mixed,
+ *         json_stream?: mixed,
+ *         throw_on_not_found?: mixed,
+ *         extra_properties?: mixed,
+ *         map?: mixed,
+ *         mcp?: mixed,
+ *         route_name?: mixed,
+ *         errors?: mixed,
+ *         read?: mixed,
+ *         deserialize?: mixed,
+ *         validate?: mixed,
+ *         write?: mixed,
+ *         serialize?: mixed,
+ *         content_negotiation?: mixed,
+ *         priority?: mixed,
+ *         route_priority?: mixed,
+ *         name?: mixed,
+ *         allow_create?: mixed,
+ *         item_uri_template?: mixed,
+ *         ...<string, mixed>
+ *     },
+ *     ...<string, mixed>
  * }
  * @psalm-type DoctrineConfig = array{
  *     dbal?: array{
@@ -1145,36 +1441,11 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         identity_generation_preferences?: array<string, scalar|Param|null>,
  *     },
  * }
- * @psalm-type DoctrineMigrationsConfig = array{
- *     enable_service_migrations?: bool|Param, // Whether to enable fetching migrations from the service container. // Default: false
- *     migrations_paths?: array<string, scalar|Param|null>,
- *     services?: array<string, scalar|Param|null>,
- *     factories?: array<string, scalar|Param|null>,
- *     storage?: array{ // Storage to use for migration status metadata.
- *         table_storage?: array{ // The default metadata storage, implemented as a table in the database.
- *             table_name?: scalar|Param|null, // Default: null
- *             version_column_name?: scalar|Param|null, // Default: null
- *             version_column_length?: scalar|Param|null, // Default: null
- *             executed_at_column_name?: scalar|Param|null, // Default: null
- *             execution_time_column_name?: scalar|Param|null, // Default: null
- *         },
- *     },
- *     migrations?: list<scalar|Param|null>,
- *     connection?: scalar|Param|null, // Connection name to use for the migrations database. // Default: null
- *     em?: scalar|Param|null, // Entity manager name to use for the migrations database (available when doctrine/orm is installed). // Default: null
- *     all_or_nothing?: scalar|Param|null, // Run all migrations in a transaction. // Default: false
- *     check_database_platform?: scalar|Param|null, // Adds an extra check in the generated migrations to allow execution only on the same platform as they were initially generated on. // Default: true
- *     custom_template?: scalar|Param|null, // Custom template path for generated migration classes. // Default: null
- *     organize_migrations?: scalar|Param|null, // Organize migrations mode. Possible values are: "BY_YEAR", "BY_YEAR_AND_MONTH", false // Default: false
- *     enable_profiler?: bool|Param, // Whether or not to enable the profiler collector to calculate and visualize migration status. This adds some queries overhead. // Default: false
- *     transactional?: bool|Param, // Whether or not to wrap migrations in a single transaction. // Default: true
- * }
- * @psalm-type DebugConfig = array{
- *     max_items?: int|Param, // Max number of displayed items past the first level, -1 means no limit. // Default: 2500
- *     min_depth?: int|Param, // Minimum tree depth to clone all the items, 1 is default. // Default: 1
- *     max_string_length?: int|Param, // Max length of displayed strings, -1 means no limit. // Default: -1
- *     dump_destination?: scalar|Param|null, // A stream URL where dumps should be written to. // Resolved at compile time // Default: null
- *     theme?: "dark"|"light"|Param, // Changes the color of the dump() output when rendered directly on the templating. "dark" (default) or "light". // Default: "dark"
+ * @psalm-type DamaDoctrineTestConfig = array{
+ *     enable_static_connection?: mixed, // Default: true
+ *     enable_static_meta_data_cache?: bool|Param, // Default: true
+ *     enable_static_query_cache?: bool|Param, // Default: true
+ *     connection_keys?: list<mixed>,
  * }
  * @psalm-type TwigConfig = array{
  *     form_themes?: list<scalar|Param|null>,
@@ -1209,76 +1480,47 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         html_to_text_converter?: scalar|Param|null, // A service implementing the "Symfony\Component\Mime\HtmlToTextConverter\HtmlToTextConverterInterface". // Resolved at compile time // Default: null
  *     },
  * }
- * @psalm-type WebProfilerConfig = array{
- *     toolbar?: bool|array{ // Profiler toolbar configuration
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         ajax_replace?: bool|Param, // Replace toolbar on AJAX requests // Default: false
- *     },
- *     intercept_redirects?: bool|Param, // Resolved at compile time // Default: false
- *     excluded_ajax_paths?: scalar|Param|null, // Default: "^/((index|app(_[\\w]+)?)\\.php/)?_wdt"
- * }
- * @psalm-type StimulusConfig = array{
- *     controller_paths?: list<scalar|Param|null>,
- *     controllers_json?: scalar|Param|null, // Default: "%kernel.project_dir%/assets/controllers.json"
- * }
- * @psalm-type TurboConfig = array{
- *     broadcast?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *         entity_template_prefixes?: list<scalar|Param|null>,
- *         doctrine_orm?: bool|array{ // Enable the Doctrine ORM integration
- *             enabled?: bool|Param, // Resolved at compile time // Default: true
- *         },
- *     },
- *     default_transport?: scalar|Param|null, // Default: "default"
- *     mercure?: array{
- *         ignore_cookie_domain_errors?: bool|Param, // Render nothing and log a warning, instead of failing, when the authorization cookie of a private stream source cannot be created because the page is served on another domain than the hub // Default: false
- *     },
- * }
- * @psalm-type TwigExtraConfig = array{
- *     cache?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *     },
- *     html?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *     },
- *     markdown?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *     },
- *     intl?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *     },
- *     cssinliner?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *     },
- *     inky?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *     },
- *     string?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *     },
- *     commonmark?: array{
- *         renderer?: array{ // Array of options for rendering HTML.
- *             block_separator?: scalar|Param|null,
- *             inner_separator?: scalar|Param|null,
- *             soft_break?: scalar|Param|null,
- *         },
- *         html_input?: "strip"|"allow"|"escape"|Param, // How to handle HTML input.
- *         allow_unsafe_links?: bool|Param, // Remove risky link and image URLs by setting this to false. // Default: true
- *         max_nesting_level?: int|Param, // The maximum nesting level for blocks. // Default: 9223372036854775807
- *         max_delimiters_per_line?: int|Param, // The maximum number of strong/emphasis delimiters per line. // Default: 9223372036854775807
- *         slug_normalizer?: array{ // Array of options for configuring how URL-safe slugs are created.
- *             instance?: mixed,
- *             max_length?: int|Param, // Default: 255
- *             unique?: mixed,
- *         },
- *         commonmark?: array{ // Array of options for configuring the CommonMark core extension.
- *             enable_em?: bool|Param, // Default: true
- *             enable_strong?: bool|Param, // Default: true
- *             use_asterisk?: bool|Param, // Default: true
- *             use_underscore?: bool|Param, // Default: true
- *             unordered_list_markers?: list<scalar|Param|null>,
- *         },
- *         ...<string, mixed>
+ * @psalm-type FosCkEditorConfig = array{
+ *     enable?: bool|Param, // Default: true
+ *     async?: bool|Param, // Default: false
+ *     auto_inline?: bool|Param, // Default: true
+ *     inline?: bool|Param, // Default: false
+ *     autoload?: bool|Param, // Default: true
+ *     jquery?: bool|Param, // Default: false
+ *     require_js?: bool|Param, // Default: false
+ *     input_sync?: bool|Param, // Default: false
+ *     base_path?: scalar|Param|null, // Default: "bundles/fosckeditor/"
+ *     js_path?: scalar|Param|null, // Default: "bundles/fosckeditor/ckeditor.js"
+ *     jquery_path?: scalar|Param|null, // Default: "bundles/fosckeditor/adapters/jquery.js"
+ *     default_config?: scalar|Param|null, // Default: null
+ *     configs?: array<string, array<string, mixed>>,
+ *     plugins?: array<string, array{ // Default: []
+ *         path?: scalar|Param|null,
+ *         filename?: scalar|Param|null,
+ *     }>,
+ *     styles?: array<string, list<array{ // Default: []
+ *         name?: scalar|Param|null,
+ *         type?: scalar|Param|null,
+ *         widget?: scalar|Param|null,
+ *         element?: mixed,
+ *         styles?: array<string, scalar|Param|null>,
+ *         attributes?: array<string, scalar|Param|null>,
+ *     }>>,
+ *     templates?: array<string, array{ // Default: []
+ *         imagesPath?: scalar|Param|null,
+ *         templates?: list<array{ // Default: []
+ *             title?: scalar|Param|null,
+ *             image?: scalar|Param|null,
+ *             description?: scalar|Param|null,
+ *             html?: scalar|Param|null,
+ *             template?: scalar|Param|null,
+ *             template_parameters?: array<string, scalar|Param|null>,
+ *         }>,
+ *     }>,
+ *     filebrowsers?: array<string, scalar|Param|null>,
+ *     toolbars?: array{
+ *         configs?: array<string, list<mixed>>,
+ *         items?: array<string, list<mixed>>,
  *     },
  * }
  * @psalm-type SecurityConfig = array{
@@ -1776,604 +2018,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     }>,
  *     role_hierarchy?: array<string, Param|string|list<scalar|Param|null>>,
  * }
- * @psalm-type MonologConfig = array{
- *     use_microseconds?: scalar|Param|null, // Default: true
- *     timezone?: string|Param, // The timezone used for the timestamp of every log record (e.g. "UTC" or "Europe/Paris"). Defaults to the PHP default timezone. // Default: null
- *     channels?: list<scalar|Param|null>,
- *     handlers?: array<string, array{ // Default: []
- *         type?: scalar|Param|null,
- *         id?: scalar|Param|null,
- *         enabled?: bool|Param, // Default: true
- *         priority?: scalar|Param|null, // Default: 0
- *         level?: scalar|Param|null, // Default: "DEBUG"
- *         bubble?: bool|Param, // Default: true
- *         interactive_only?: bool|Param, // Default: false
- *         app_name?: scalar|Param|null, // Default: null
- *         include_stacktraces?: bool|Param, // Default: false
- *         base_path?: scalar|Param|null, // Default: null
- *         process_psr_3_messages?: array{
- *             enabled?: bool|Param|null, // Default: null
- *             date_format?: scalar|Param|null,
- *             remove_used_context_fields?: bool|Param,
- *             ...<string, mixed>
- *         },
- *         path?: scalar|Param|null, // Default: "%kernel.logs_dir%/%kernel.environment%.log"
- *         file_permission?: scalar|Param|null, // Default: null
- *         use_locking?: bool|Param, // Default: false
- *         filename_format?: scalar|Param|null, // Default: "{filename}-{date}"
- *         date_format?: scalar|Param|null, // Default: "Y-m-d"
- *         ident?: scalar|Param|null, // Default: "php"
- *         logopts?: scalar|Param|null, // Default: 1
- *         facility?: scalar|Param|null, // Default: "user"
- *         max_files?: scalar|Param|null, // Default: 0
- *         action_level?: scalar|Param|null, // Default: "WARNING"
- *         activation_strategy?: scalar|Param|null, // Default: null
- *         stop_buffering?: bool|Param, // Default: true
- *         passthru_level?: scalar|Param|null, // Default: null
- *         excluded_http_codes?: list<array{ // Default: []
- *             code?: scalar|Param|null,
- *             urls?: list<scalar|Param|null>,
- *         }>,
- *         accepted_levels?: list<scalar|Param|null>,
- *         min_level?: scalar|Param|null, // Default: "DEBUG"
- *         max_level?: scalar|Param|null, // Default: "EMERGENCY"
- *         buffer_size?: scalar|Param|null, // Default: 0
- *         flush_on_overflow?: bool|Param, // Default: false
- *         handler?: scalar|Param|null,
- *         url?: scalar|Param|null,
- *         exchange?: scalar|Param|null,
- *         exchange_name?: scalar|Param|null, // Default: "log"
- *         channel?: scalar|Param|null, // Default: null
- *         bot_name?: scalar|Param|null, // Default: "Monolog"
- *         use_attachment?: scalar|Param|null, // Default: true
- *         use_short_attachment?: scalar|Param|null, // Default: false
- *         include_extra?: scalar|Param|null, // Default: false
- *         icon_emoji?: scalar|Param|null, // Default: null
- *         webhook_url?: scalar|Param|null,
- *         exclude_fields?: list<scalar|Param|null>,
- *         token?: scalar|Param|null,
- *         region?: scalar|Param|null,
- *         source?: scalar|Param|null,
- *         use_ssl?: bool|Param, // Default: true
- *         user?: mixed,
- *         title?: scalar|Param|null, // Default: null
- *         host?: scalar|Param|null, // Default: null
- *         port?: scalar|Param|null, // Default: 514
- *         rfc?: scalar|Param|null, // Default: 1
- *         config?: list<scalar|Param|null>,
- *         members?: list<scalar|Param|null>,
- *         connection_string?: scalar|Param|null,
- *         timeout?: scalar|Param|null,
- *         time?: scalar|Param|null, // Default: 60
- *         deduplication_level?: scalar|Param|null, // Default: 400
- *         store?: scalar|Param|null, // Default: null
- *         connection_timeout?: scalar|Param|null,
- *         persistent?: bool|Param,
- *         message_type?: scalar|Param|null, // Default: 0
- *         expand_newlines?: bool|Param, // Default: false
- *         parse_mode?: scalar|Param|null, // Default: null
- *         disable_webpage_preview?: bool|Param|null, // Default: null
- *         disable_notification?: bool|Param|null, // Default: null
- *         split_long_messages?: bool|Param, // Default: false
- *         delay_between_messages?: bool|Param, // Default: false
- *         topic?: int|Param, // Default: null
- *         factor?: int|Param, // Default: 1
- *         tags?: Param|string|list<scalar|Param|null>,
- *         console_formatter_options?: mixed, // Default: []
- *         formatter?: scalar|Param|null,
- *         nested?: bool|Param, // Default: false
- *         publisher?: Param|string|array{
- *             id?: scalar|Param|null,
- *             hostname?: scalar|Param|null,
- *             port?: scalar|Param|null, // Default: 12201
- *             chunk_size?: scalar|Param|null, // Default: 1420
- *             encoder?: "json"|"compressed_json"|Param,
- *         },
- *         mongodb?: Param|string|array{
- *             id?: scalar|Param|null, // ID of a MongoDB\Client service
- *             uri?: scalar|Param|null,
- *             username?: scalar|Param|null,
- *             password?: scalar|Param|null,
- *             database?: scalar|Param|null, // Default: "monolog"
- *             collection?: scalar|Param|null, // Default: "logs"
- *         },
- *         elasticsearch?: Param|string|array{
- *             id?: scalar|Param|null,
- *             hosts?: list<scalar|Param|null>,
- *             host?: scalar|Param|null,
- *             port?: scalar|Param|null, // Default: 9200
- *             transport?: scalar|Param|null, // Default: "Http"
- *             user?: scalar|Param|null, // Default: null
- *             password?: scalar|Param|null, // Default: null
- *         },
- *         index?: scalar|Param|null, // Default: "monolog"
- *         document_type?: scalar|Param|null, // Default: "logs"
- *         ignore_error?: scalar|Param|null, // Default: false
- *         redis?: Param|string|array{
- *             id?: scalar|Param|null,
- *             host?: scalar|Param|null,
- *             password?: scalar|Param|null, // Default: null
- *             port?: scalar|Param|null, // Default: 6379
- *             database?: scalar|Param|null, // Default: 0
- *             key_name?: scalar|Param|null, // Default: "monolog_redis"
- *         },
- *         predis?: Param|string|array{ // Deprecated: The "predis" option is deprecated and ignored, use the "redis" option to configure the Predis client.
- *             id?: scalar|Param|null,
- *             host?: scalar|Param|null,
- *         },
- *         from_email?: scalar|Param|null,
- *         to_email?: Param|string|list<scalar|Param|null>,
- *         subject?: scalar|Param|null,
- *         content_type?: scalar|Param|null, // Default: null
- *         headers?: list<scalar|Param|null>,
- *         parameters?: list<scalar|Param|null>,
- *         mailer?: scalar|Param|null, // Default: null
- *         email_prototype?: Param|string|array{
- *             id?: scalar|Param|null,
- *             method?: scalar|Param|null, // Default: null
- *         },
- *         verbosity_levels?: array{
- *             VERBOSITY_QUIET?: scalar|Param|null, // Default: "ERROR"
- *             VERBOSITY_NORMAL?: scalar|Param|null, // Default: "WARNING"
- *             VERBOSITY_VERBOSE?: scalar|Param|null, // Default: "NOTICE"
- *             VERBOSITY_VERY_VERBOSE?: scalar|Param|null, // Default: "INFO"
- *             VERBOSITY_DEBUG?: scalar|Param|null, // Default: "DEBUG"
- *         },
- *         channels?: Param|string|array{
- *             type?: scalar|Param|null,
- *             elements?: list<scalar|Param|null>,
- *             ...<string, mixed>
- *         },
- *     }>,
- * }
- * @psalm-type MakerConfig = array{
- *     root_namespace?: scalar|Param|null, // Default: "App"
- *     generate_final_classes?: bool|Param, // Default: true
- *     generate_final_entities?: bool|Param, // Default: false
- * }
- * @psalm-type SymfonycastsResetPasswordConfig = array{
- *     request_password_repository?: scalar|Param|null, // A class that implements ResetPasswordRequestRepositoryInterface - usually your ResetPasswordRequestRepository.
- *     lifetime?: int|Param, // The length of time in seconds that a password reset request is valid for after it is created. // Default: 3600
- *     throttle_limit?: int|Param, // Another password reset cannot be made faster than this throttle time in seconds. // Default: 3600
- *     enable_garbage_collection?: bool|Param, // Enable/Disable automatic garbage collection. // Default: true
- * }
- * @psalm-type SymfonycastsSassConfig = array{
- *     root_sass?: list<scalar|Param|null>,
- *     binary?: scalar|Param|null, // The Sass binary to use // Default: null
- *     search_for_binary?: scalar|Param|null, // Whether to search for the Sass binary in the system PATH // Default: true
- *     sass_options?: array{
- *         style?: "compressed"|"expanded"|Param, // The style of the generated CSS: compressed or expanded. // Default: "expanded"
- *         charset?: bool|Param, // Whether to include the charset declaration in the generated Sass.
- *         error_css?: bool|Param, // Emit a CSS file when an error occurs.
- *         source_map?: bool|Param, // Whether to generate source maps. // Default: true
- *         embed_sources?: bool|Param, // Embed source file contents in source maps.
- *         embed_source_map?: bool|Param, // Embed source map contents in CSS. // Default: "%kernel.debug%"
- *         load_path?: list<scalar|Param|null>,
- *         quiet?: bool|Param, // Don't print warnings.
- *         quiet_deps?: bool|Param, // Don't print compiler warnings from dependencies.
- *         stop_on_error?: bool|Param, // Don't compile more files once an error is encountered.
- *         trace?: bool|Param, // Print full Dart stack traces for exceptions.
- *     },
- *     embed_sourcemap?: bool|Param|null, // Deprecated: Option "embed_sourcemap" at "symfonycasts_sass.embed_sourcemap" is deprecated. Use "sass_options.embed_source_map" instead". // Default: null
- * }
- * @psalm-type SymfonycastsVerifyEmailConfig = array{
- *     lifetime?: int|Param, // The length of time in seconds that a signed URI is valid for after it is created. // Default: 3600
- * }
- * @psalm-type KocalBiomeJsConfig = array{
- *     binary_version?: scalar|Param|null, // Biome.js CLI version to download.
- * }
- * @psalm-type DoctrineDiagramConfig = array{
- *     er?: array{
- *         filename?: scalar|Param|null, // Default: "%kernel.project_dir%/er"
- *         size?: "mini"|"midi"|"maxi"|Param, // Default: "midi"
- *         theme?: scalar|Param|null, // Default: "_none_"
- *         connection?: scalar|Param|null, // Default: null
- *         include?: list<scalar|Param|null>,
- *         exclude?: list<scalar|Param|null>,
- *     },
- *     class?: array{
- *         filename?: scalar|Param|null, // Default: "%kernel.project_dir%/class"
- *         size?: "mini"|"midi"|"maxi"|Param, // Default: "midi"
- *         theme?: scalar|Param|null, // Default: "_none_"
- *         em?: scalar|Param|null, // Default: null
- *         include?: list<scalar|Param|null>,
- *         exclude?: list<scalar|Param|null>,
- *     },
- *     convert?: array{
- *         format?: "puml"|"png"|"svg"|Param, // Default: "svg"
- *         converter?: "auto"|"jar"|"server"|Param, // Default: "auto"
- *         jar?: scalar|Param|null, // Default: null
- *         server?: scalar|Param|null, // Default: "http://www.plantuml.com/plantuml"
- *     },
- * }
- * @psalm-type ZenstruckFoundryConfig = array{
- *     auto_refresh_proxies?: bool|Param|null, // Deprecated: Since 2.0 auto_refresh_proxies defaults to true and this configuration has no effect. // Whether to auto-refresh proxies by default (https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#auto-refresh) // Default: null
- *     enable_auto_refresh_with_lazy_objects?: bool|Param|null, // Enable auto-refresh using PHP 8.4 lazy objects (cannot be enabled if PHP < 8.4). // Default: null
- *     faker?: array{ // Configure the faker used by your factories.
- *         locale?: scalar|Param|null, // The default locale to use for faker. // Default: null
- *         seed?: scalar|Param|null, // Deprecated: The "faker.seed" configuration is deprecated and will be removed in 3.0. Use environment variable "FOUNDRY_FAKER_SEED" instead. // Random number generator seed to produce the same fake values every run. // Default: null
- *         manage_seed?: bool|Param, // Automatically manage faker seed to ensure consistent data between test runs. // Default: true
- *         service?: scalar|Param|null, // Service id for custom faker instance. // Default: null
- *     },
- *     instantiator?: array{ // Configure the default instantiator used by your object factories.
- *         use_constructor?: bool|Param, // Use the constructor to instantiate objects. // Default: true
- *         allow_extra_attributes?: bool|Param, // Whether or not to skip attributes that do not correspond to properties. // Default: false
- *         always_force_properties?: bool|Param, // Whether or not to skip setters and force set object properties (public/private/protected) directly. // Default: false
- *         service?: scalar|Param|null, // Service id of your custom instantiator. // Default: null
- *     },
- *     global_state?: list<scalar|Param|null>,
- *     persistence?: array{
- *         flush_once?: bool|Param, // Flush only once per call of `PersistentObjectFactory::create()` in userland. // Default: false
- *     },
- *     orm?: array{
- *         auto_persist?: bool|Param, // Deprecated: Since 2.4 auto_persist defaults to true and this configuration has no effect. // Automatically persist entities when created. // Default: true
- *         reset?: array{
- *             connections?: list<scalar|Param|null>,
- *             entity_managers?: list<scalar|Param|null>,
- *             mode?: null|\Zenstruck\Foundry\ORM\ResetDatabase\ResetDatabaseMode::SCHEMA|\Zenstruck\Foundry\ORM\ResetDatabase\ResetDatabaseMode::MIGRATE|\Zenstruck\Foundry\ORM\ResetDatabase\ResetDatabaseMode::AUTO|"schema"|"migrate"|"auto"|Param, // Reset mode to use with ResetDatabase trait ("auto" migrates if the app has migrations, otherwise resets the schema) // Default: null
- *             migrations?: array{
- *                 configurations?: list<scalar|Param|null>,
- *             },
- *         },
- *     },
- *     mongo?: array{
- *         auto_persist?: bool|Param, // Deprecated: Since 2.4 auto_persist defaults to true and this configuration has no effect. // Automatically persist documents when created. // Default: true
- *         reset?: array{
- *             document_managers?: list<scalar|Param|null>,
- *         },
- *     },
- *     make_factory?: array{
- *         default_namespace?: scalar|Param|null, // Default namespace where factories will be created by maker. // Default: "Factory"
- *         add_hints?: bool|Param, // Add "beginner" hints in the created factory. // Default: true
- *     },
- *     make_story?: array{
- *         default_namespace?: scalar|Param|null, // Default namespace where stories will be created by maker. // Default: "Story"
- *     },
- * }
- * @psalm-type ApiPlatformConfig = array{
- *     title?: scalar|Param|null, // The title of the API. // Default: ""
- *     description?: scalar|Param|null, // The description of the API. // Default: ""
- *     version?: scalar|Param|null, // The version of the API. // Default: "0.0.0"
- *     show_webby?: bool|Param, // If true, show Webby on the documentation page // Default: true
- *     use_symfony_listeners?: bool|Param, // Uses Symfony event listeners instead of the ApiPlatform\Symfony\Controller\MainController. // Default: false
- *     name_converter?: scalar|Param|null, // Specify a name converter to use. // Default: null
- *     asset_package?: scalar|Param|null, // Specify an asset package name to use. // Default: null
- *     path_segment_name_generator?: scalar|Param|null, // Specify a path name generator to use. // Default: "api_platform.metadata.path_segment_name_generator.underscore"
- *     inflector?: scalar|Param|null, // Specify an inflector to use. // Default: "api_platform.metadata.inflector"
- *     validator?: array{
- *         serialize_payload_fields?: mixed, // Set to null to serialize all payload fields when a validation error is thrown, or set the fields you want to include explicitly. // Default: []
- *     },
- *     jsonapi?: array{
- *         use_iri_as_id?: bool|Param, // Set to true to use IRIs instead of entity identifiers as the "id" field in JSON:API responses. Defaults to false, which uses the entity identifier and exposes the IRI as "links.self". // Default: false
- *         allow_client_generated_id?: bool|Param, // Allow client-generated IDs on JSON:API POST per https://jsonapi.org/format/#crud-creating-client-ids. Off by default to prevent id spoofing on public endpoints. // Default: false
- *     },
- *     eager_loading?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *         fetch_partial?: bool|Param, // Fetch only partial data according to serialization groups. If enabled, Doctrine ORM entities will not work as expected if any of the other fields are used. // Default: false
- *         max_joins?: int|Param, // Max number of joined relations before EagerLoading throws a RuntimeException // Default: 30
- *         force_eager?: bool|Param, // Force join on every relation. If disabled, it will only join relations having the EAGER fetch mode. // Default: true
- *     },
- *     handle_symfony_errors?: bool|Param, // Allows to handle symfony exceptions. // Default: false
- *     enable_swagger?: bool|Param, // Enable the Swagger documentation and export. // Default: true
- *     enable_json_streamer?: bool|Param, // Enable json streamer. // Default: false
- *     enable_swagger_ui?: bool|Param, // Enable Swagger UI // Default: true
- *     enable_re_doc?: bool|Param, // Enable ReDoc // Default: true
- *     enable_scalar?: bool|Param, // Enable Scalar API Reference // Default: true
- *     enable_entrypoint?: bool|Param, // Enable the entrypoint // Default: true
- *     enable_docs?: bool|Param, // Enable the docs // Default: true
- *     enable_head_request_optimization?: bool|Param, // Skip response body construction on HEAD requests so collections are not iterated. Disable to process HEAD identically to GET. // Default: true
- *     enable_profiler?: bool|Param, // Enable the data collector and the WebProfilerBundle integration. // Default: true
- *     enable_phpdoc_parser?: bool|Param, // Enable resource metadata collector using PHPStan PhpDocParser. // Default: true
- *     collection?: array{
- *         exists_parameter_name?: scalar|Param|null, // The name of the query parameter to filter on nullable field values. // Default: "exists"
- *         order?: scalar|Param|null, // The default order of results. // Default: "ASC"
- *         order_parameter_name?: scalar|Param|null, // The name of the query parameter to order results. // Default: "order"
- *         order_nulls_comparison?: "nulls_smallest"|"nulls_largest"|"nulls_always_first"|"nulls_always_last"|Param|null, // The nulls comparison strategy. // Default: null
- *         pagination?: bool|array{
- *             enabled?: bool|Param, // Resolved at compile time // Default: true
- *             page_parameter_name?: scalar|Param|null, // The default name of the parameter handling the page number. // Default: "page"
- *             enabled_parameter_name?: scalar|Param|null, // The name of the query parameter to enable or disable pagination. // Default: "pagination"
- *             items_per_page_parameter_name?: scalar|Param|null, // The name of the query parameter to set the number of items per page. // Default: "itemsPerPage"
- *             partial_parameter_name?: scalar|Param|null, // The name of the query parameter to enable or disable partial pagination. // Default: "partial"
- *         },
- *     },
- *     mapping?: array{
- *         imports?: list<scalar|Param|null>,
- *         paths?: list<scalar|Param|null>,
- *     },
- *     serializer?: array{
- *         hydra_prefix?: bool|Param, // Use the "hydra:" prefix. // Default: false
- *     },
- *     doctrine?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *     },
- *     doctrine_mongodb_odm?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *     },
- *     oauth?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         clientId?: scalar|Param|null, // The oauth client id. // Default: ""
- *         clientSecret?: scalar|Param|null, // The OAuth client secret. Never use this parameter in your production environment. It exposes crucial security information. This feature is intended for dev/test environments only. Enable "oauth.pkce" instead // Default: ""
- *         pkce?: bool|Param, // Enable the oauth PKCE. // Default: false
- *         type?: scalar|Param|null, // The oauth type. // Default: "oauth2"
- *         flow?: scalar|Param|null, // The oauth flow grant type. // Default: "application"
- *         tokenUrl?: scalar|Param|null, // The oauth token url. // Default: ""
- *         authorizationUrl?: scalar|Param|null, // The oauth authentication url. // Default: ""
- *         refreshUrl?: scalar|Param|null, // The oauth refresh url. // Default: ""
- *         scopes?: list<scalar|Param|null>,
- *     },
- *     graphql?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *         default_ide?: scalar|Param|null, // Default: "graphiql"
- *         graphiql?: bool|array{
- *             enabled?: bool|Param, // Resolved at compile time // Default: true
- *         },
- *         introspection?: bool|array{
- *             enabled?: bool|Param, // Resolved at compile time // Default: true
- *         },
- *         max_query_depth?: int|Param, // Default: 20
- *         max_query_complexity?: int|Param, // Default: 500
- *         nesting_separator?: scalar|Param|null, // The separator to use to filter nested fields. // Default: "_"
- *         collection?: array{
- *             pagination?: bool|array{
- *                 enabled?: bool|Param, // Resolved at compile time // Default: true
- *             },
- *         },
- *     },
- *     swagger?: array{
- *         persist_authorization?: bool|Param, // Persist the SwaggerUI Authorization in the localStorage. // Default: false
- *         with_credentials?: bool|Param, // Send credentials (cookies, authorization headers) on Swagger UI cross-origin requests (e.g. when running behind Cloudflare Access). // Default: false
- *         versions?: list<scalar|Param|null>,
- *         api_keys?: array<string, array{ // Default: []
- *             name?: scalar|Param|null, // The name of the header or query parameter containing the api key.
- *             type?: "query"|"header"|Param, // Whether the api key should be a query parameter or a header.
- *         }>,
- *         http_auth?: array<string, array{ // Default: []
- *             scheme?: scalar|Param|null, // The OpenAPI HTTP auth scheme, for example "bearer"
- *             bearerFormat?: scalar|Param|null, // The OpenAPI HTTP bearer format
- *         }>,
- *         swagger_ui_extra_configuration?: mixed, // To pass extra configuration to Swagger UI, like docExpansion or filter. // Default: []
- *     },
- *     http_cache?: array{
- *         public?: bool|Param|null, // To make all responses public by default. // Default: null
- *         invalidation?: bool|array{ // Enable the tags-based cache invalidation system.
- *             enabled?: bool|Param, // Resolved at compile time // Default: false
- *             urls?: list<scalar|Param|null>,
- *             scoped_clients?: list<scalar|Param|null>,
- *             max_header_length?: int|Param, // Max header length supported by the cache server. // Default: 7500
- *             request_options?: mixed, // To pass options to the client charged with the request. // Default: []
- *             purger?: scalar|Param|null, // Specify a purger to use (available values: "api_platform.http_cache.purger.varnish.ban", "api_platform.http_cache.purger.varnish.xkey", "api_platform.http_cache.purger.souin"). // Default: "api_platform.http_cache.purger.varnish"
- *         },
- *     },
- *     mercure?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         hub_url?: scalar|Param|null, // The URL sent in the Link HTTP header. If not set, will default to the URL for MercureBundle's default hub. // Default: null
- *         include_type?: bool|Param, // Always include @type in updates (including delete ones). // Default: false
- *     },
- *     messenger?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *     },
- *     elasticsearch?: bool|array{
- *         enabled?: bool|Param, // Default: false
- *         hosts?: list<scalar|Param|null>,
- *         ssl_ca_bundle?: scalar|Param|null, // Path to the SSL CA bundle file for Elasticsearch SSL verification. // Default: null
- *         ssl_verification?: bool|Param, // Enable or disable SSL verification for Elasticsearch connections. // Default: true
- *         client?: "elasticsearch"|"opensearch"|Param, // The search engine client to use: "elasticsearch" or "opensearch". // Default: "elasticsearch"
- *     },
- *     openapi?: array{
- *         contact?: array{
- *             name?: scalar|Param|null, // The identifying name of the contact person/organization. // Default: null
- *             url?: scalar|Param|null, // The URL pointing to the contact information. MUST be in the format of a URL. // Default: null
- *             email?: scalar|Param|null, // The email address of the contact person/organization. MUST be in the format of an email address. // Default: null
- *         },
- *         termsOfService?: scalar|Param|null, // A URL to the Terms of Service for the API. MUST be in the format of a URL. // Default: null
- *         tags?: list<array{ // Default: []
- *             name?: scalar|Param|null,
- *             description?: scalar|Param|null, // Default: null
- *         }>,
- *         license?: array{
- *             name?: scalar|Param|null, // The license name used for the API. // Default: null
- *             url?: scalar|Param|null, // URL to the license used for the API. MUST be in the format of a URL. // Default: null
- *             identifier?: scalar|Param|null, // An SPDX license expression for the API. The identifier field is mutually exclusive of the url field. // Default: null
- *         },
- *         swagger_ui_extra_configuration?: mixed, // To pass extra configuration to Swagger UI, like docExpansion or filter. // Default: []
- *         scalar_extra_configuration?: mixed, // To pass extra configuration to Scalar API Reference, like theme or darkMode. // Default: []
- *         overrideResponses?: bool|Param, // Whether API Platform adds automatic responses to the OpenAPI documentation. // Default: true
- *         error_resource_class?: scalar|Param|null, // The class used to represent errors in the OpenAPI documentation. // Default: null
- *         validation_error_resource_class?: scalar|Param|null, // The class used to represent validation errors in the OpenAPI documentation. // Default: null
- *     },
- *     maker?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *         namespace_prefix?: scalar|Param|null, // Add a prefix to all maker generated classes. e.g set it to "Api" to set the maker namespace to "App\Api\" (if the maker.root_namespace config is App). e.g. App\Api\State\MyStateProcessor // Default: ""
- *     },
- *     mcp?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *         format?: scalar|Param|null, // The serialization format used for MCP tool input/output. Must be a format registered in api_platform.formats (e.g. "jsonld", "json", "jsonapi"). // Default: "jsonld"
- *     },
- *     exception_to_status?: array<string, int|Param>,
- *     formats?: array<string, array{ // Default: {"jsonld":{"mime_types":["application/ld+json"]}}
- *         mime_types?: list<scalar|Param|null>,
- *     }>,
- *     patch_formats?: array<string, array{ // Default: {"json":{"mime_types":["application/merge-patch+json"]}}
- *         mime_types?: list<scalar|Param|null>,
- *     }>,
- *     docs_formats?: array<string, array{ // Default: {"jsonld":{"mime_types":["application/ld+json"]},"jsonopenapi":{"mime_types":["application/vnd.openapi+json"]},"html":{"mime_types":["text/html"]},"yamlopenapi":{"mime_types":["application/vnd.openapi+yaml"]}}
- *         mime_types?: list<scalar|Param|null>,
- *     }>,
- *     error_formats?: array<string, array{ // Default: {"jsonld":{"mime_types":["application/ld+json"]},"jsonproblem":{"mime_types":["application/problem+json"]},"json":{"mime_types":["application/problem+json","application/json"]}}
- *         mime_types?: list<scalar|Param|null>,
- *     }>,
- *     jsonschema_formats?: list<scalar|Param|null>,
- *     defaults?: array{
- *         uri_template?: mixed,
- *         short_name?: mixed,
- *         description?: mixed,
- *         types?: mixed,
- *         operations?: mixed,
- *         formats?: mixed,
- *         input_formats?: mixed,
- *         output_formats?: mixed,
- *         uri_variables?: mixed,
- *         route_prefix?: mixed,
- *         defaults?: mixed,
- *         requirements?: mixed,
- *         options?: mixed,
- *         stateless?: mixed,
- *         sunset?: mixed,
- *         accept_patch?: mixed,
- *         status?: mixed,
- *         host?: mixed,
- *         schemes?: mixed,
- *         condition?: mixed,
- *         controller?: mixed,
- *         class?: mixed,
- *         url_generation_strategy?: mixed,
- *         deprecation_reason?: mixed,
- *         headers?: mixed,
- *         cache_headers?: mixed,
- *         normalization_context?: mixed,
- *         denormalization_context?: mixed,
- *         collect_denormalization_errors?: mixed,
- *         hydra_context?: mixed,
- *         jsonld_context?: mixed,
- *         openapi?: mixed,
- *         validation_context?: mixed,
- *         filters?: mixed,
- *         mercure?: mixed,
- *         messenger?: mixed,
- *         input?: mixed,
- *         output?: mixed,
- *         order?: mixed,
- *         fetch_partial?: mixed,
- *         force_eager?: mixed,
- *         pagination_client_enabled?: mixed,
- *         pagination_client_items_per_page?: mixed,
- *         pagination_client_partial?: mixed,
- *         pagination_via_cursor?: mixed,
- *         pagination_enabled?: mixed,
- *         pagination_fetch_join_collection?: mixed,
- *         pagination_use_output_walkers?: mixed,
- *         pagination_items_per_page?: mixed,
- *         pagination_maximum_items_per_page?: mixed,
- *         pagination_partial?: mixed,
- *         pagination_type?: mixed,
- *         security?: mixed,
- *         security_message?: mixed,
- *         security_post_denormalize?: mixed,
- *         security_post_denormalize_message?: mixed,
- *         security_post_validation?: mixed,
- *         security_post_validation_message?: mixed,
- *         composite_identifier?: mixed,
- *         exception_to_status?: mixed,
- *         query_parameter_validation_enabled?: mixed,
- *         links?: mixed,
- *         graph_ql_operations?: mixed,
- *         provider?: mixed,
- *         processor?: mixed,
- *         state_options?: mixed,
- *         rules?: mixed,
- *         policy?: mixed,
- *         middleware?: mixed,
- *         parameters?: array<string, array{ // Default: []
- *             class?: scalar|Param|null, // The parameter class for a named global parameter entry.
- *             key?: mixed,
- *             schema?: mixed,
- *             open_api?: mixed,
- *             provider?: mixed,
- *             filter?: mixed,
- *             property?: mixed,
- *             description?: mixed,
- *             properties?: mixed,
- *             required?: mixed,
- *             priority?: mixed,
- *             hydra?: mixed,
- *             constraints?: mixed,
- *             security?: mixed,
- *             security_message?: mixed,
- *             extra_properties?: mixed,
- *             filter_context?: mixed,
- *             native_type?: mixed,
- *             cast_to_array?: mixed,
- *             cast_to_native_type?: mixed,
- *             cast_fn?: mixed,
- *             default?: mixed,
- *             filter_class?: mixed,
- *             operations?: mixed,
- *             ...<string, mixed>
- *         }>,
- *         strict_query_parameter_validation?: mixed,
- *         hide_hydra_operation?: mixed,
- *         json_stream?: mixed,
- *         throw_on_not_found?: mixed,
- *         extra_properties?: mixed,
- *         map?: mixed,
- *         mcp?: mixed,
- *         route_name?: mixed,
- *         errors?: mixed,
- *         read?: mixed,
- *         deserialize?: mixed,
- *         validate?: mixed,
- *         write?: mixed,
- *         serialize?: mixed,
- *         content_negotiation?: mixed,
- *         priority?: mixed,
- *         route_priority?: mixed,
- *         name?: mixed,
- *         allow_create?: mixed,
- *         item_uri_template?: mixed,
- *         ...<string, mixed>
- *     },
- *     ...<string, mixed>
- * }
- * @psalm-type DamaDoctrineTestConfig = array{
- *     enable_static_connection?: mixed, // Default: true
- *     enable_static_meta_data_cache?: bool|Param, // Default: true
- *     enable_static_query_cache?: bool|Param, // Default: true
- *     connection_keys?: list<mixed>,
- * }
- * @psalm-type FosCkEditorConfig = array{
- *     enable?: bool|Param, // Default: true
- *     async?: bool|Param, // Default: false
- *     auto_inline?: bool|Param, // Default: true
- *     inline?: bool|Param, // Default: false
- *     autoload?: bool|Param, // Default: true
- *     jquery?: bool|Param, // Default: false
- *     require_js?: bool|Param, // Default: false
- *     input_sync?: bool|Param, // Default: false
- *     base_path?: scalar|Param|null, // Default: "bundles/fosckeditor/"
- *     js_path?: scalar|Param|null, // Default: "bundles/fosckeditor/ckeditor.js"
- *     jquery_path?: scalar|Param|null, // Default: "bundles/fosckeditor/adapters/jquery.js"
- *     default_config?: scalar|Param|null, // Default: null
- *     configs?: array<string, array<string, mixed>>,
- *     plugins?: array<string, array{ // Default: []
- *         path?: scalar|Param|null,
- *         filename?: scalar|Param|null,
- *     }>,
- *     styles?: array<string, list<array{ // Default: []
- *         name?: scalar|Param|null,
- *         type?: scalar|Param|null,
- *         widget?: scalar|Param|null,
- *         element?: mixed,
- *         styles?: array<string, scalar|Param|null>,
- *         attributes?: array<string, scalar|Param|null>,
- *     }>>,
- *     templates?: array<string, array{ // Default: []
- *         imagesPath?: scalar|Param|null,
- *         templates?: list<array{ // Default: []
- *             title?: scalar|Param|null,
- *             image?: scalar|Param|null,
- *             description?: scalar|Param|null,
- *             html?: scalar|Param|null,
- *             template?: scalar|Param|null,
- *             template_parameters?: array<string, scalar|Param|null>,
- *         }>,
- *     }>,
- *     filebrowsers?: array<string, scalar|Param|null>,
- *     toolbars?: array{
- *         configs?: array<string, list<mixed>>,
- *         items?: array<string, list<mixed>>,
- *     },
- * }
  * @psalm-type HwiOauthConfig = array{
  *     firewall_names?: list<scalar|Param|null>,
  *     target_path_parameter?: scalar|Param|null, // Default: null
@@ -2408,6 +2052,30 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         options?: array<string, scalar|Param|null>,
  *         ...<string, mixed>
  *     }>,
+ * }
+ * @psalm-type DoctrineDiagramConfig = array{
+ *     er?: array{
+ *         filename?: scalar|Param|null, // Default: "%kernel.project_dir%/er"
+ *         size?: "mini"|"midi"|"maxi"|Param, // Default: "midi"
+ *         theme?: scalar|Param|null, // Default: "_none_"
+ *         connection?: scalar|Param|null, // Default: null
+ *         include?: list<scalar|Param|null>,
+ *         exclude?: list<scalar|Param|null>,
+ *     },
+ *     class?: array{
+ *         filename?: scalar|Param|null, // Default: "%kernel.project_dir%/class"
+ *         size?: "mini"|"midi"|"maxi"|Param, // Default: "midi"
+ *         theme?: scalar|Param|null, // Default: "_none_"
+ *         em?: scalar|Param|null, // Default: null
+ *         include?: list<scalar|Param|null>,
+ *         exclude?: list<scalar|Param|null>,
+ *     },
+ *     convert?: array{
+ *         format?: "puml"|"png"|"svg"|Param, // Default: "svg"
+ *         converter?: "auto"|"jar"|"server"|Param, // Default: "auto"
+ *         jar?: scalar|Param|null, // Default: null
+ *         server?: scalar|Param|null, // Default: "http://www.plantuml.com/plantuml"
+ *     },
  * }
  * @psalm-type JbtronicsSettingsConfig = array{
  *     search_paths?: list<scalar|Param|null>,
@@ -2466,6 +2134,9 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     page_limit?: scalar|Param|null, // Default: null
  *     convert_exception?: bool|Param, // Default: false
  *     remove_first_page_param?: bool|Param, // Default: false
+ * }
+ * @psalm-type KocalBiomeJsConfig = array{
+ *     binary_version?: scalar|Param|null, // Biome.js CLI version to download.
  * }
  * @psalm-type FlysystemConfig = array{
  *     storages?: array<string, array{ // Default: []
@@ -2696,6 +2367,61 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         skip_same_as_origin?: bool|Param,
  *     }>,
  * }
+ * @psalm-type TwigExtraConfig = array{
+ *     cache?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     },
+ *     html?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     },
+ *     markdown?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     },
+ *     intl?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *     },
+ *     cssinliner?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     },
+ *     inky?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     },
+ *     string?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     },
+ *     commonmark?: array{
+ *         renderer?: array{ // Array of options for rendering HTML.
+ *             block_separator?: scalar|Param|null,
+ *             inner_separator?: scalar|Param|null,
+ *             soft_break?: scalar|Param|null,
+ *         },
+ *         html_input?: "strip"|"allow"|"escape"|Param, // How to handle HTML input.
+ *         allow_unsafe_links?: bool|Param, // Remove risky link and image URLs by setting this to false. // Default: true
+ *         max_nesting_level?: int|Param, // The maximum nesting level for blocks. // Default: 9223372036854775807
+ *         max_delimiters_per_line?: int|Param, // The maximum number of strong/emphasis delimiters per line. // Default: 9223372036854775807
+ *         slug_normalizer?: array{ // Array of options for configuring how URL-safe slugs are created.
+ *             instance?: mixed,
+ *             max_length?: int|Param, // Default: 255
+ *             unique?: mixed,
+ *         },
+ *         commonmark?: array{ // Array of options for configuring the CommonMark core extension.
+ *             enable_em?: bool|Param, // Default: true
+ *             enable_strong?: bool|Param, // Default: true
+ *             use_asterisk?: bool|Param, // Default: true
+ *             use_underscore?: bool|Param, // Default: true
+ *             unordered_list_markers?: list<scalar|Param|null>,
+ *         },
+ *         ...<string, mixed>
+ *     },
+ * }
+ * @psalm-type WebProfilerConfig = array{
+ *     toolbar?: bool|array{ // Profiler toolbar configuration
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *         ajax_replace?: bool|Param, // Replace toolbar on AJAX requests // Default: false
+ *     },
+ *     intercept_redirects?: bool|Param, // Resolved at compile time // Default: false
+ *     excluded_ajax_paths?: scalar|Param|null, // Default: "^/((index|app(_[\\w]+)?)\\.php/)?_wdt"
+ * }
  * @psalm-type NowoTwigInspectorConfig = array{
  *     enabled_extensions?: list<scalar|Param|null>,
  *     excluded_templates?: list<scalar|Param|null>,
@@ -2742,558 +2468,87 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     default?: "404"|"mp"|"identicon"|"monsterid"|"wavatar"|"retro"|"robohash"|"mm"|Param, // Default: "mp"
  *     format?: "url"|"base64"|Param, // Default: "url"
  * }
+ * @psalm-type StimulusConfig = array{
+ *     controller_paths?: list<scalar|Param|null>,
+ *     controllers_json?: scalar|Param|null, // Default: "%kernel.project_dir%/assets/controllers.json"
+ * }
  * @psalm-type RekalogikaFileConfig = array{
  *     filesystems?: array<string, scalar|Param|null>,
  *     default_filesystem_directory?: scalar|Param|null, // The storage directory used by the default filesystem. // Default: "%kernel.project_dir%/var/storage/default"
  * }
- * @psalm-type SonataIntlConfig = array{
- *     locale?: scalar|Param|null, // Default: null
- *     timezone?: array{
- *         service?: scalar|Param|null,
- *         detectors?: list<scalar|Param|null>,
- *         default?: scalar|Param|null, // Default: "Asia/Muscat"
- *         locales?: array<string, scalar|Param|null>,
+ * @psalm-type SchebTwoFactorConfig = array{
+ *     persister?: scalar|Param|null, // Default: "scheb_two_factor.persister.doctrine"
+ *     model_manager_name?: scalar|Param|null, // Default: null
+ *     security_tokens?: list<scalar|Param|null>,
+ *     ip_whitelist?: list<scalar|Param|null>,
+ *     ip_whitelist_provider?: scalar|Param|null, // Default: "scheb_two_factor.default_ip_whitelist_provider"
+ *     two_factor_token_factory?: scalar|Param|null, // Default: "scheb_two_factor.default_token_factory"
+ *     two_factor_provider_decider?: scalar|Param|null, // Default: "scheb_two_factor.default_provider_decider"
+ *     two_factor_condition?: scalar|Param|null, // Default: null
+ *     code_reuse_cache?: scalar|Param|null, // Default: null
+ *     code_reuse_cache_duration?: int|Param, // Default: 60
+ *     code_reuse_default_handler?: scalar|Param|null, // Default: null
+ *     trusted_device?: bool|array{
+ *         enabled?: scalar|Param|null, // Default: false
+ *         manager?: scalar|Param|null, // Default: "scheb_two_factor.default_trusted_device_manager"
+ *         lifetime?: int|Param, // Default: 5184000
+ *         extend_lifetime?: bool|Param, // Default: false
+ *         key?: scalar|Param|null, // Default: null
+ *         cookie_name?: scalar|Param|null, // Default: "trusted_device"
+ *         cookie_secure?: true|false|"auto"|Param, // Default: "auto"
+ *         cookie_domain?: scalar|Param|null, // Default: null
+ *         cookie_path?: scalar|Param|null, // Default: "/"
+ *         cookie_same_site?: scalar|Param|null, // Default: "lax"
+ *     },
+ *     backup_codes?: bool|array{
+ *         enabled?: scalar|Param|null, // Default: false
+ *         manager?: scalar|Param|null, // Default: "scheb_two_factor.default_backup_code_manager"
+ *     },
+ *     email?: bool|array{
+ *         enabled?: scalar|Param|null, // Default: false
+ *         mailer?: scalar|Param|null, // Default: null
+ *         code_generator?: scalar|Param|null, // Default: "scheb_two_factor.security.email.default_code_generator"
+ *         form_renderer?: scalar|Param|null, // Default: null
+ *         sender_email?: scalar|Param|null, // Default: null
+ *         sender_name?: scalar|Param|null, // Default: null
+ *         template?: scalar|Param|null, // Default: "@SchebTwoFactor/Authentication/form.html.twig"
+ *         digits?: int|Param, // Default: 4
+ *     },
+ *     google?: bool|array{
+ *         enabled?: scalar|Param|null, // Default: false
+ *         form_renderer?: scalar|Param|null, // Default: null
+ *         issuer?: scalar|Param|null, // Default: null
+ *         server_name?: scalar|Param|null, // Default: null
+ *         template?: scalar|Param|null, // Default: "@SchebTwoFactor/Authentication/form.html.twig"
+ *         digits?: int|Param, // Default: 6
+ *         leeway?: int|Param, // Default: 0
+ *     },
+ *     totp?: bool|array{
+ *         enabled?: scalar|Param|null, // Default: false
+ *         form_renderer?: scalar|Param|null, // Default: null
+ *         issuer?: scalar|Param|null, // Default: null
+ *         server_name?: scalar|Param|null, // Default: null
+ *         leeway?: int|Param, // Default: 0
+ *         parameters?: list<scalar|Param|null>,
+ *         template?: scalar|Param|null, // Default: "@SchebTwoFactor/Authentication/form.html.twig"
  *     },
  * }
- * @psalm-type IgnitionConfig = array{
- *     application_path?: scalar|Param|null, // When setting the application path, Ignition will trim the given value from all paths. This will make the error page look cleaner. // Default: ""
- *     dark_mode?: bool|Param, // By default, Ignition uses a nice white based theme. If this is too bright for your eyes, you can use dark mode. // Default: false
- *     should_display_exception?: bool|Param, // Avoid rendering Ignition, for example in production environments. // Default: "%kernel.debug%"
- *     force_html_response?: bool|Param, // When true, Ignition always renders HTML errors regardless of request format. When false, non-HTML requests (e.g. JSON) are handled by Symfony. // Default: false
- *     openai_key?: scalar|Param|null, // if you want AI solutions to your app's errors. // Default: ""
- * }
- * @psalm-type PwaConfig = array{
- *     asset_compiler?: bool|Param, // When true, the assets will be compiled when the command "asset-map:compile" is run. // Default: true
- *     early_hints?: bool|array{ // Early Hints (HTTP 103) configuration. Requires a compatible server (FrankenPHP, Caddy).
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         preload_manifest?: bool|Param, // Preload the PWA manifest file. // Default: true
- *         preload_serviceworker?: bool|Param, // Preload the service worker script. Disabled by default as SW registration is usually deferred. // Default: false
- *         preconnect_workbox_cdn?: bool|Param, // Preconnect to Workbox CDN when using CDN mode. // Default: true
- *     },
- *     favicons?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         default?: array{ // The favicon source and parameters. When used with "dark", this favicon will become the light version.
- *             src?: scalar|Param|null, // The path to the icon. Can be served by Asset Mapper, an absolute path or a Symfony UX Icon (if the bundle is installed).
- *             background_color?: scalar|Param|null, // The background color of the application. If this value is not defined and that of the Manifest section is, the value of the latter will be used. // Default: null
- *             border_radius?: int|Param, // The border radius of the icon. // Default: null
- *             image_scale?: int|Param, // The scale of the icon. // Default: null
- *             svg_attr?: array<string, mixed>,
- *         },
- *         dark?: array{ // The favicon source and parameters for the dark theme. Should only be used with "default".
- *             src?: scalar|Param|null, // The path to the icon. Can be served by Asset Mapper, an absolute path or a Symfony UX Icon (if the bundle is installed).
- *             background_color?: scalar|Param|null, // The background color of the application. If this value is not defined and that of the Manifest section is, the value of the latter will be used. // Default: null
- *             border_radius?: int|Param, // The border radius of the icon. // Default: null
- *             image_scale?: int|Param, // The scale of the icon. // Default: null
- *             svg_attr?: array<string, mixed>,
- *         },
- *         src?: scalar|Param|null, // Deprecated: The "src" configuration key is deprecated. Use the "default.src" configuration key instead. // The source of the favicon. Shall be a SVG or large PNG. // Default: null
- *         src_dark?: scalar|Param|null, // Deprecated: The "src_dark" configuration key is deprecated. Use the "dark.src" configuration key instead. // The source of the favicon in dark mode. Shall be a SVG or large PNG. // Default: null
- *         background_color?: scalar|Param|null, // Deprecated: The "background_color" configuration key is deprecated. Use the "default.background_color" configuration key instead. // The background color of the icon. // Default: null
- *         background_color_dark?: scalar|Param|null, // Deprecated: The "background_color_dark" configuration key is deprecated. Use the "dark.background_color" configuration key instead. // The background color of the icon in dark mode. // Default: null
- *         safari_pinned_tab_color?: scalar|Param|null, // The color of the Safari pinned tab. Requires "use_silhouette" to be set to "true". // Default: null
- *         tile_color?: scalar|Param|null, // The color of the tile for Windows 8+. // Default: null
- *         border_radius?: int|Param, // Deprecated: The "border_radius" configuration key is deprecated. Use the "default.border_radius" or "dark.border_radius" configuration key instead. // The border radius of the icon. // Default: null
- *         image_scale?: int|Param, // Deprecated: The "image_scale" configuration key is deprecated. Use the "default.image_scale" or "dark.image_scale" configuration key instead. // The scale of the icon. // Default: null
- *         low_resolution?: bool|Param, // Include low resolution icons. // Default: false
- *         use_silhouette?: bool|Param|null, // Use only the silhouette of the icon. Applicable for macOS Safari and Windows 8+. Requires potrace to be installed. // Default: null
- *         use_start_image?: bool|Param, // Use the icon as a start image for the iOS splash screen. // Default: true
- *         svg_color?: scalar|Param|null, // When the asset is a SVG file, replaces the currentColor attribute with this color. // Default: "#000"
- *         monochrome?: bool|Param, // Use a monochrome icon. // Default: false
- *         potrace?: scalar|Param|null, // The path to the potrace binary. // Default: "potrace"
- *         ...<string, mixed>
- *     },
- *     image_processor?: scalar|Param|null, // The image processor to use to generate the icons of different sizes. // Default: null
- *     logger?: scalar|Param|null, // The logger service the bundle logs to. If not set, the bundle does not log. // Default: null
- *     manifest?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         public_url?: scalar|Param|null, // The public URL of the manifest file. // Default: "/site.webmanifest"
- *         use_credentials?: bool|Param, // Indicates whether the manifest should be fetched with credentials. // Default: true
- *         background_color?: scalar|Param|null, // The background color of the application. It should match the background-color CSS property in the sites stylesheet for a smooth transition between launching the web application and loading the site's content.
- *         categories?: list<scalar|Param|null>,
- *         description?: scalar|Param|null, // The description of the application.
- *         display?: scalar|Param|null, // The display mode of the application.
- *         display_override?: list<scalar|Param|null>,
- *         id?: scalar|Param|null, // A string that represents the identity of the web application.
- *         orientation?: scalar|Param|null, // The orientation of the application.
- *         dir?: scalar|Param|null, // The direction of the application.
- *         lang?: scalar|Param|null, // The language of the application.
- *         name?: scalar|Param|null, // The name of the application.
- *         short_name?: scalar|Param|null, // The short name of the application.
- *         scope?: scalar|Param|null, // The scope of the application.
- *         start_url?: Param|string|array{ // The start URL of the application.
- *             path?: scalar|Param|null, // The URL or route name.
- *             path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
- *             params?: list<mixed>,
- *         },
- *         theme_color?: scalar|Param|null, // The theme color of the application. If a dark theme color is specified, the theme color will be used for the light theme.
- *         dark_theme_color?: scalar|Param|null, // The dark theme color of the application.
- *         edge_side_panel?: array{ // Specifies whether or not your app supports the side panel view in Microsoft Edge.
- *             preferred_width?: int|Param, // Specifies the preferred width of the side panel view in Microsoft Edge.
- *         },
- *         iarc_rating_id?: scalar|Param|null, // Specifies the International Age Rating Coalition (IARC) rating ID for the app. See https://www.globalratings.com/how-iarc-works.aspx for more information.
- *         scope_extensions?: list<array{ // Default: []
- *             type?: scalar|Param|null, // Specifies the type of scope extension. This is currently always origin (default), but future extensions may add other types. // Default: "origin"
- *             origin?: scalar|Param|null, // Specifies the origin pattern to associate with.
- *         }>,
- *         handle_links?: scalar|Param|null, // Specifies the default link handling for the web app.
- *         note_taking?: array{ // The note-taking capabilities of the application.
- *             note_taking_url?: Param|string|array{ // The URL to the note-taking service.
- *                 path?: scalar|Param|null, // The URL or route name.
- *                 path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
- *                 params?: list<mixed>,
- *             },
- *         },
- *         icons?: list<Param|string|array{ // Default: []
- *             src?: scalar|Param|null, // The path to the icon. Can be served by Asset Mapper, an absolute path or a Symfony UX Icon (if the bundle is installed).
- *             sizes?: list<int|Param>,
- *             background_color?: scalar|Param|null, // The background color of the application. If this value is not defined and that of the Manifest section is, the value of the latter will be used. // Default: null
- *             border_radius?: int|Param, // The border radius of the icon. // Default: null
- *             image_scale?: int|Param, // The scale of the icon. // Default: null
- *             type?: scalar|Param|null, // The icon mime type.
- *             format?: scalar|Param|null, // The icon format. When set, the "type" option is ignored and the image will be converted.
- *             purpose?: scalar|Param|null, // The purpose of the icon.
- *             svg_attr?: array<string, mixed>,
- *         }>,
- *         screenshots?: list<Param|string|array{ // Default: []
- *             src?: scalar|Param|null, // The path to the screenshot. Can be served by Asset Mapper.
- *             height?: scalar|Param|null, // Default: null
- *             width?: scalar|Param|null, // Default: null
- *             form_factor?: scalar|Param|null, // The form factor of the screenshot. Will guess the form factor if not set.
- *             label?: scalar|Param|null, // The label of the screenshot.
- *             platform?: scalar|Param|null, // The platform of the screenshot.
- *             format?: scalar|Param|null, // The format of the screenshot. Will convert the file if set.
- *             reference?: scalar|Param|null, // The URL of the screenshot. Only for reference and not used by the bundle. // Default: null
- *         }>,
- *         file_handlers?: list<array{ // Default: []
- *             action?: Param|string|array{ // The action to take.
- *                 path?: scalar|Param|null, // The URL or route name.
- *                 path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
- *                 params?: list<mixed>,
- *             },
- *             accept?: array<string, list<scalar|Param|null>>,
- *         }>,
- *         launch_handler?: array{ // The launch handler of the application.
- *             client_mode?: list<scalar|Param|null>,
- *         },
- *         protocol_handlers?: list<array{ // Default: []
- *             protocol?: scalar|Param|null, // The protocol of the handler.
- *             placeholder?: scalar|Param|null, // The placeholder of the handler. Will be replaced by "xxx=%s". // Default: null
- *             url?: Param|string|array{ // The URL of the handler.
- *                 path?: scalar|Param|null, // The URL or route name.
- *                 path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
- *                 params?: list<mixed>,
- *             },
- *         }>,
- *         prefer_related_applications?: bool|Param, // prefer related native applications (instead of this application) // Default: false
- *         related_applications?: list<array{ // Default: []
- *             platform?: scalar|Param|null, // The platform of the application.
- *             url?: Param|string|array{ // The URL of the application.
- *                 path?: scalar|Param|null, // The URL or route name.
- *                 path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
- *                 params?: list<mixed>,
- *             },
- *             id?: scalar|Param|null, // The ID of the application.
- *         }>,
- *         shortcuts?: list<array{ // Default: []
- *             name?: scalar|Param|null, // The name of the shortcut.
- *             short_name?: scalar|Param|null, // The short name of the shortcut.
- *             description?: scalar|Param|null, // The description of the shortcut.
- *             url?: Param|string|array{ // The URL of the shortcut.
- *                 path?: scalar|Param|null, // The URL or route name.
- *                 path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
- *                 params?: list<mixed>,
- *             },
- *             icons?: list<Param|string|array{ // Default: []
- *                 src?: scalar|Param|null, // The path to the icon. Can be served by Asset Mapper, an absolute path or a Symfony UX Icon (if the bundle is installed).
- *                 sizes?: list<int|Param>,
- *                 background_color?: scalar|Param|null, // The background color of the application. If this value is not defined and that of the Manifest section is, the value of the latter will be used. // Default: null
- *                 border_radius?: int|Param, // The border radius of the icon. // Default: null
- *                 image_scale?: int|Param, // The scale of the icon. // Default: null
- *                 type?: scalar|Param|null, // The icon mime type.
- *                 format?: scalar|Param|null, // The icon format. When set, the "type" option is ignored and the image will be converted.
- *                 purpose?: scalar|Param|null, // The purpose of the icon.
- *                 svg_attr?: array<string, mixed>,
- *             }>,
- *             ...<string, mixed>
- *         }>,
- *         share_target?: array{ // The share target of the application.
- *             action?: Param|string|array{ // The action of the share target.
- *                 path?: scalar|Param|null, // The URL or route name.
- *                 path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
- *                 params?: list<mixed>,
- *             },
- *             method?: scalar|Param|null, // The method of the share target.
- *             enctype?: scalar|Param|null, // The enctype of the share target. Ignored if method is GET.
- *             params?: array{ // The parameters of the share target.
- *                 title?: scalar|Param|null, // The title of the share target.
- *                 text?: scalar|Param|null, // The text of the share target.
- *                 url?: scalar|Param|null, // The URL of the share target.
- *                 files?: list<array{ // Default: []
- *                     name?: scalar|Param|null, // The name of the file parameter.
- *                     accept?: list<scalar|Param|null>,
- *                 }>,
- *             },
- *         },
- *         widgets?: list<array{ // Default: []
- *             name?: scalar|Param|null, // The title of the widget, presented to users.
- *             short_name?: scalar|Param|null, // An alternative short version of the name.
- *             description?: scalar|Param|null, // The description of the widget.
- *             icons?: list<Param|string|array{ // Default: []
- *                 src?: scalar|Param|null, // The path to the icon. Can be served by Asset Mapper, an absolute path or a Symfony UX Icon (if the bundle is installed).
- *                 sizes?: list<int|Param>,
- *                 background_color?: scalar|Param|null, // The background color of the application. If this value is not defined and that of the Manifest section is, the value of the latter will be used. // Default: null
- *                 border_radius?: int|Param, // The border radius of the icon. // Default: null
- *                 image_scale?: int|Param, // The scale of the icon. // Default: null
- *                 type?: scalar|Param|null, // The icon mime type.
- *                 format?: scalar|Param|null, // The icon format. When set, the "type" option is ignored and the image will be converted.
- *                 purpose?: scalar|Param|null, // The purpose of the icon.
- *                 svg_attr?: array<string, mixed>,
- *             }>,
- *             screenshots?: list<Param|string|array{ // Default: []
- *                 src?: scalar|Param|null, // The path to the screenshot. Can be served by Asset Mapper.
- *                 height?: scalar|Param|null, // Default: null
- *                 width?: scalar|Param|null, // Default: null
- *                 form_factor?: scalar|Param|null, // The form factor of the screenshot. Will guess the form factor if not set.
- *                 label?: scalar|Param|null, // The label of the screenshot.
- *                 platform?: scalar|Param|null, // The platform of the screenshot.
- *                 format?: scalar|Param|null, // The format of the screenshot. Will convert the file if set.
- *                 reference?: scalar|Param|null, // The URL of the screenshot. Only for reference and not used by the bundle. // Default: null
- *             }>,
- *             tag?: scalar|Param|null, // A string used to reference the widget in the PWA service worker.
- *             template?: scalar|Param|null, // The template to use to display the widget in the operating system widgets dashboard. Note: this property is currently only informational and not used. See ms_ac_template below.
- *             ms_ac_template?: Param|string|array{ // The URL of the custom Adaptive Cards template to use to display the widget in the operating system widgets dashboard.
- *                 path?: scalar|Param|null, // The URL or route name.
- *                 path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
- *                 params?: list<mixed>,
- *             },
- *             data?: Param|string|array{ // The URL where the data to fill the template with can be found. If present, this URL is required to return valid JSON.
- *                 path?: scalar|Param|null, // The URL or route name.
- *                 path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
- *                 params?: list<mixed>,
- *             },
- *             type?: scalar|Param|null, // The MIME type for the widget data.
- *             auth?: bool|Param, // A boolean indicating if the widget requires authentication.
- *             update?: int|Param, // The frequency, in seconds, at which the widget will be updated. Code in your service worker must perform the updating; the widget is not updated automatically. See Access widget instances at runtime.
- *             multiple?: bool|Param, // A boolean indicating whether to allow multiple instances of the widget. Defaults to true. // Default: true
- *         }>,
- *         ...<string, mixed>
- *     },
- *     path_type_reference?: int|Param, // Deprecated: The "path_type_reference" configuration key is deprecated. Use the "path_type_reference" of URL nodes instead. // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
- *     resource_hints?: bool|array{ // Resource Hints configuration for preconnect, dns-prefetch, and preload.
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         auto_preconnect?: bool|Param, // Automatically add preconnect hints for detected external origins (Workbox CDN, Google Fonts). // Default: true
- *         preconnect?: list<scalar|Param|null>,
- *         dns_prefetch?: list<scalar|Param|null>,
- *         preload?: list<array{ // Default: []
- *             href?: scalar|Param|null, // The URL or path to preload.
- *             as?: "script"|"style"|"font"|"image"|"fetch"|"document"|"audio"|"video"|"track"|"worker"|Param, // The resource type.
- *             type?: scalar|Param|null, // The MIME type of the resource. // Default: null
- *             crossorigin?: "anonymous"|"use-credentials"|Param, // The crossorigin attribute value. Required for fonts. // Default: null
- *             fetchpriority?: "high"|"low"|"auto"|Param, // The fetch priority hint. // Default: null
- *             media?: scalar|Param|null, // Media query for responsive preloading. // Default: null
- *         }>,
- *     },
- *     serviceworker?: Param|bool|string|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         src?: scalar|Param|null, // The path to the service worker source file. Can be served by Asset Mapper.
- *         dest?: scalar|Param|null, // The public URL to the service worker. // Default: "/sw.js"
- *         skip_waiting?: bool|Param, // Whether to skip waiting for the service worker to be activated. // Default: false
- *         scope?: scalar|Param|null, // The scope of the service worker. // Default: "/"
- *         use_cache?: bool|Param, // Whether the service worker should use the cache. // Default: true
- *         workbox?: bool|array{ // The configuration of the workbox.
- *             enabled?: bool|Param, // Resolved at compile time // Default: true
- *             use_cdn?: bool|Param, // Deprecated: The "use_cdn" option is deprecated and will be removed in 2.0.0. use "config.use_cdn" instead. // Whether to use the local workbox or the CDN. // Default: false
- *             google_fonts?: bool|array{
- *                 enabled?: bool|Param, // Resolved at compile time // Default: true
- *                 cache_prefix?: scalar|Param|null, // The cache prefix for the Google fonts. // Default: null
- *                 max_age?: scalar|Param|null, // The maximum age of the Google fonts cache (in seconds). // Default: null
- *                 max_entries?: int|Param, // The maximum number of entries in the Google fonts cache. // Default: null
- *             },
- *             cache_manifest?: bool|Param, // Whether to cache the manifest file. // Default: true
- *             version?: scalar|Param|null, // Deprecated: The "version" option is deprecated and will be removed in 2.0.0. use "config.version" instead. // The version of workbox. When using local files, the version shall be "7.0.0." // Default: "7.3.0"
- *             workbox_public_url?: scalar|Param|null, // Deprecated: The "workbox_public_url" option is deprecated and will be removed in 2.0.0. use "config.workbox_public_url" instead. // The public path to the local workbox. Only used if use_cdn is false. // Default: "/workbox"
- *             idb_public_url?: scalar|Param|null, // The public path to the local IndexDB. Only used if use_cdn is false. // Default: "/idb"
- *             workbox_import_placeholder?: scalar|Param|null, // Deprecated: The "workbox_import_placeholder" option is deprecated and will be removed in 2.0.0. No replacement. // The placeholder for the workbox import. Will be replaced by the workbox import. // Default: "//WORKBOX_IMPORT_PLACEHOLDER"
- *             standard_rules_placeholder?: scalar|Param|null, // Deprecated: The "standard_rules_placeholder" option is deprecated and will be removed in 2.0.0. No replacement. // The placeholder for the standard rules. Will be replaced by caching strategies. // Default: "//STANDARD_RULES_PLACEHOLDER"
- *             offline_fallback_placeholder?: scalar|Param|null, // Deprecated: The "offline_fallback_placeholder" option is deprecated and will be removed in 2.0.0. No replacement. // The placeholder for the offline fallback. Will be replaced by the URL. // Default: "//OFFLINE_FALLBACK_PLACEHOLDER"
- *             widgets_placeholder?: scalar|Param|null, // Deprecated: The "widgets_placeholder" option is deprecated and will be removed in 2.0.0. No replacement. // The placeholder for the widgets. Will be replaced by the widgets management events. // Default: "//WIDGETS_PLACEHOLDER"
- *             clear_cache?: bool|Param, // Whether to clear the cache during the service worker activation. // Default: true
- *             navigation_preload?: bool|Param, // Whether to enable navigation preload. This speeds up navigation requests by making the network request in parallel with service worker boot-up. Note: Do not enable if you are precaching HTML pages (e.g., with offline_fallback or warm_cache_urls), as it would be redundant. // Default: false
- *             config?: array{
- *                 debug?: bool|Param, // Controls workbox debug logging. Set to false to disable debug mode and logging. // Default: true
- *                 version?: scalar|Param|null, // The version of workbox. When using local files, the version shall be "7.0.0." // Default: "7.3.0"
- *                 use_cdn?: bool|Param, // Whether to use the local workbox or the CDN. // Default: false
- *                 workbox_public_url?: scalar|Param|null, // The public path to the local workbox. Only used if use_cdn is false. // Default: "/workbox"
- *             },
- *             offline_fallback?: array{
- *                 cache_name?: scalar|Param|null, // The name of the offline cache. // Default: "offline"
- *                 page?: Param|string|array{ // The URL of the offline page fallback.
- *                     path?: scalar|Param|null, // The URL or route name.
- *                     path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
- *                     params?: list<mixed>,
- *                 },
- *                 image?: Param|string|array{ // The URL of the offline image fallback.
- *                     path?: scalar|Param|null, // The URL or route name.
- *                     path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
- *                     params?: list<mixed>,
- *                 },
- *                 font?: Param|string|array{ // The URL of the offline font fallback.
- *                     path?: scalar|Param|null, // The URL or route name.
- *                     path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
- *                     params?: list<mixed>,
- *                 },
- *             },
- *             image_cache?: bool|array{
- *                 enabled?: bool|Param, // Resolved at compile time // Default: true
- *                 cache_name?: scalar|Param|null, // The name of the image cache. // Default: "images"
- *                 regex?: scalar|Param|null, // The regex to match the images. // Default: "/\\.(ico|png|jpe?g|gif|svg|webp|bmp)$/"
- *                 max_entries?: int|Param, // The maximum number of entries in the image cache. // Default: 60
- *                 max_age?: scalar|Param|null, // The maximum number of seconds before the image cache is invalidated. // Default: 31536000
- *             },
- *             asset_cache?: bool|array{
- *                 enabled?: bool|Param, // Resolved at compile time // Default: true
- *                 cache_name?: scalar|Param|null, // The name of the asset cache. // Default: "assets"
- *                 regex?: scalar|Param|null, // The regex to match the assets. // Default: "/\\.(css|js|json|xml|txt|map|ico|png|jpe?g|gif|svg|webp|bmp)$/"
- *                 max_age?: scalar|Param|null, // The maximum number of seconds before the asset cache is invalidated. // Default: 31536000
- *             },
- *             font_cache?: bool|array{
- *                 enabled?: bool|Param, // Resolved at compile time // Default: true
- *                 cache_name?: scalar|Param|null, // The name of the font cache. // Default: "fonts"
- *                 regex?: scalar|Param|null, // The regex to match the fonts. // Default: "/\\.(ttf|eot|otf|woff2)$/"
- *                 max_entries?: int|Param, // The maximum number of entries in the image cache. // Default: 60
- *                 max_age?: int|Param, // The maximum number of seconds before the font cache is invalidated. // Default: 31536000
- *             },
- *             resource_caches?: list<array{ // Default: []
- *                 match_callback?: scalar|Param|null, // The regex or callback function to match the URLs.
- *                 cache_name?: scalar|Param|null, // The name of the page cache.
- *                 network_timeout?: int|Param, // The network timeout in seconds before cache is called (for "NetworkFirst" and "NetworkOnly" strategies). // Default: 3
- *                 strategy?: scalar|Param|null, // The caching strategy. Only "NetworkFirst", "CacheFirst" and "StaleWhileRevalidate" are supported. StaleWhileRevalidate provides instant page loads with background updates. // Default: "StaleWhileRevalidate"
- *                 max_entries?: scalar|Param|null, // The maximum number of entries in the cache (for "CacheFirst" and "NetworkFirst" strategy only). // Default: null
- *                 max_age?: scalar|Param|null, // The maximum number of seconds before the cache is invalidated (for "CacheFirst" and "NetWorkFirst" strategy only). // Default: null
- *                 broadcast?: bool|Param, // Whether to broadcast the cache update events (for "StaleWhileRevalidate" strategy only). Enables client notification when content is updated. // Default: true
- *                 range_requests?: bool|Param, // Whether to support range requests (for "CacheFirst" strategy only). // Default: false
- *                 cacheable_response_headers?: list<scalar|Param|null>,
- *                 cacheable_response_statuses?: list<int|Param>,
- *                 broadcast_headers?: bool|list<scalar|Param|null>,
- *                 preload_urls?: list<Param|string|array{ // Default: []
- *                     path?: scalar|Param|null, // The URL of the shortcut.
- *                     params?: list<mixed>,
- *                 }>,
- *             }>,
- *             background_sync?: list<array{ // Default: []
- *                 queue_name?: scalar|Param|null, // The name of the queue.
- *                 match_callback?: scalar|Param|null, // The regex or callback function to match the URLs.
- *                 error_on_4xx?: bool|Param, // Whether to retry the request on 4xx errors. // Default: true
- *                 error_on_5xx?: bool|Param, // Whether to retry the request on 5xx errors. // Default: true
- *                 expected_status_codes?: list<int|Param>,
- *                 expect_redirect?: bool|Param, // Whether to expect a redirect (JS response type should be "opaqueredirect" or the "redirected" property is "true"). // Default: false
- *                 method?: scalar|Param|null, // The HTTP method. // Default: "POST"
- *                 broadcast_channel?: scalar|Param|null, // The broadcast channel. Set null to disable. // Default: null
- *                 max_retention_time?: int|Param, // The maximum retention time in minutes. // Default: 1440
- *                 force_sync_fallback?: bool|Param, // If `true`, instead of attempting to use background sync events, always attempt to replay queued request at service worker startup. Most folks will not need this, unless you explicitly target a runtime like Electron that exposes the interfaces for background sync, but does not have a working implementation. // Default: false
- *             }>,
- *             background_fetch?: bool|array{
- *                 enabled?: bool|Param, // Resolved at compile time // Default: false
- *                 db_name?: scalar|Param|null, // The IndexDB name where downloads are stored // Default: "bgfetch-completed"
- *                 progress_url?: Param|string|array{ // The URL of the progress page.
- *                     path?: scalar|Param|null, // The URL or route name.
- *                     path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
- *                     params?: list<mixed>,
- *                 },
- *                 success_url?: Param|string|array{ // The URL of the success page.
- *                     path?: scalar|Param|null, // The URL or route name.
- *                     path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
- *                     params?: list<mixed>,
- *                 },
- *                 success_message?: scalar|Param|null, // The message to display on success. This message is translated. // Default: null
- *                 failure_message?: scalar|Param|null, // The message to display on success. This message is translated. // Default: null
- *             },
- *             image_cache_name?: scalar|Param|null, // Deprecated: The "image_cache_name" option is deprecated and will be removed in 2.0.0. Please use "pwa.serviceworker.workbox.image_cache.cache_name" instead. // The name of the image cache. // Default: "images"
- *             font_cache_name?: scalar|Param|null, // Deprecated: The "font_cache_name" option is deprecated and will be removed in 2.0.0. Please use "pwa.serviceworker.workbox.font_cache.cache_name" instead. // The name of the font cache. // Default: "fonts"
- *             page_cache_name?: scalar|Param|null, // Deprecated: The "page_cache_name" option is deprecated and will be removed in 2.0.0. Please use "pwa.serviceworker.workbox.resource_caches[].cache_name" instead. // The name of the page cache. // Default: "pages"
- *             asset_cache_name?: scalar|Param|null, // Deprecated: The "asset_cache_name" option is deprecated and will be removed in 2.0.0. Please use "pwa.serviceworker.workbox.asset_cache.cache_name" instead. // The name of the asset cache. // Default: "assets"
- *             page_fallback?: Param|string|array{ // The URL of the offline page fallback.
- *                 path?: scalar|Param|null, // The URL or route name.
- *                 path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
- *                 params?: list<mixed>,
- *             },
- *             image_fallback?: Param|string|array{ // The URL of the offline image fallback.
- *                 path?: scalar|Param|null, // The URL or route name.
- *                 path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
- *                 params?: list<mixed>,
- *             },
- *             font_fallback?: Param|string|array{ // The URL of the offline font fallback.
- *                 path?: scalar|Param|null, // The URL or route name.
- *                 path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
- *                 params?: list<mixed>,
- *             },
- *             image_regex?: scalar|Param|null, // Deprecated: The "image_regex" option is deprecated and will be removed in 2.0.0. Please use "pwa.serviceworker.workbox.image_cache.regex" instead. // The regex to match the images. // Default: "/\\.(ico|png|jpe?g|gif|svg|webp|bmp)$/"
- *             static_regex?: scalar|Param|null, // Deprecated: The "static_regex" option is deprecated and will be removed in 2.0.0. Please use "pwa.serviceworker.workbox.asset_cache.regex" instead. // The regex to match the static files. // Default: "/\\.(css|js|json|xml|txt|map)$/"
- *             font_regex?: scalar|Param|null, // Deprecated: The "font_regex" option is deprecated and will be removed in 2.0.0. Please use "pwa.serviceworker.workbox.font_cache.regex" instead. // The regex to match the static files. // Default: "/\\.(ttf|eot|otf|woff2)$/"
- *             max_image_cache_entries?: int|Param, // Deprecated: The "max_image_cache_entries" option is deprecated and will be removed in 2.0.0. Please use "pwa.serviceworker.workbox.image_cache.max_entries" instead. // The maximum number of entries in the image cache. // Default: 60
- *             max_image_age?: int|Param, // Deprecated: The "max_image_age" option is deprecated and will be removed in 2.0.0. Please use "pwa.serviceworker.workbox.image_cache.max_age" instead. // The maximum number of seconds before the image cache is invalidated. // Default: 31536000
- *             max_font_cache_entries?: int|Param, // Deprecated: The "max_font_cache_entries" option is deprecated and will be removed in 2.0.0. Please use "pwa.serviceworker.workbox.font_cache.max_entries" instead. // The maximum number of entries in the font cache. // Default: 30
- *             max_font_age?: int|Param, // Deprecated: The "max_font_age" option is deprecated and will be removed in 2.0.0. Please use "pwa.serviceworker.workbox.font_cache.max_age" instead. // The maximum number of seconds before the font cache is invalidated. // Default: 31536000
- *             network_timeout_seconds?: int|Param, // Deprecated: The "network_timeout_seconds" option is deprecated and will be removed in 2.0.0. Please use "pwa.serviceworker.workbox.resource_caches[].network_timeout" instead. // The network timeout in seconds before cache is called (for warm cache URLs only). // Default: 3
- *             warm_cache_urls?: list<Param|string|array{ // Default: []
- *                 path?: scalar|Param|null, // The URL of the shortcut.
- *                 params?: list<mixed>,
- *             }>,
- *             ...<string, mixed>
- *         },
- *     },
- *     speculation_rules?: bool|array{ // Speculation Rules API configuration for prefetching and prerendering pages.
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         prefetch?: list<array{ // Default: []
- *             source?: "list"|"document"|Param, // The source type: "list" for explicit URLs, "document" for link matching. // Default: "document"
- *             urls?: list<Param|string|array{ // Default: []
- *                 path?: scalar|Param|null, // The URL path or route name.
- *                 params?: list<mixed>,
- *             }>,
- *             selector_matches?: scalar|Param|null, // For "document" source: CSS selector to match links. // Default: null
- *             href_matches?: scalar|Param|null, // For "document" source: URL pattern to match href attributes. // Default: null
- *             eagerness?: "immediate"|"eager"|"moderate"|"conservative"|Param, // Eagerness level: "immediate" (viewport), "eager" (hover 200ms), "moderate" (hover 100ms), "conservative" (mousedown/touchstart). // Default: "moderate"
- *             referrer_policy?: scalar|Param|null, // Referrer policy for the speculative request. // Default: null
- *         }>,
- *         prerender?: list<array{ // Default: []
- *             source?: "list"|"document"|Param, // The source type: "list" for explicit URLs, "document" for link matching. // Default: "document"
- *             urls?: list<Param|string|array{ // Default: []
- *                 path?: scalar|Param|null, // The URL path or route name.
- *                 params?: list<mixed>,
- *             }>,
- *             selector_matches?: scalar|Param|null, // For "document" source: CSS selector to match links. // Default: null
- *             href_matches?: scalar|Param|null, // For "document" source: URL pattern to match href attributes. // Default: null
- *             eagerness?: "immediate"|"eager"|"moderate"|"conservative"|Param, // Eagerness level. For prerender, "conservative" is recommended. // Default: "conservative"
- *             referrer_policy?: scalar|Param|null, // Referrer policy for the speculative request. // Default: null
- *         }>,
- *     },
- *     web_client?: scalar|Param|null, // The Panther Client for generating screenshots. If not set, the default client will be used. // Default: null
- *     user_agent?: scalar|Param|null, // The user agent to use when generating screenshots. When this user agent is detected, the Symfony profiler and debug toolbar will be automatically disabled to ensure screenshots look like production. // Default: "PWAScreenshotBot"
- * }
- * @psalm-type StofDoctrineExtensionsConfig = array{
- *     orm?: array<string, array{ // Default: []
- *         translatable?: scalar|Param|null, // Default: false
- *         timestampable?: scalar|Param|null, // Default: false
- *         blameable?: scalar|Param|null, // Default: false
- *         sluggable?: scalar|Param|null, // Default: false
- *         tree?: scalar|Param|null, // Default: false
- *         loggable?: scalar|Param|null, // Default: false
- *         ip_traceable?: scalar|Param|null, // Default: false
- *         sortable?: scalar|Param|null, // Default: false
- *         softdeleteable?: scalar|Param|null, // Default: false
- *         uploadable?: scalar|Param|null, // Default: false
- *         reference_integrity?: scalar|Param|null, // Default: false
- *     }>,
- *     mongodb?: array<string, array{ // Default: []
- *         translatable?: scalar|Param|null, // Default: false
- *         timestampable?: scalar|Param|null, // Default: false
- *         blameable?: scalar|Param|null, // Default: false
- *         sluggable?: scalar|Param|null, // Default: false
- *         tree?: scalar|Param|null, // Default: false
- *         loggable?: scalar|Param|null, // Default: false
- *         ip_traceable?: scalar|Param|null, // Default: false
- *         sortable?: scalar|Param|null, // Default: false
- *         softdeleteable?: scalar|Param|null, // Default: false
- *         uploadable?: scalar|Param|null, // Default: false
- *         reference_integrity?: scalar|Param|null, // Default: false
- *     }>,
- *     class?: array{
- *         translatable?: scalar|Param|null, // Default: "Gedmo\\Translatable\\TranslatableListener"
- *         timestampable?: scalar|Param|null, // Default: "Gedmo\\Timestampable\\TimestampableListener"
- *         blameable?: scalar|Param|null, // Default: "Gedmo\\Blameable\\BlameableListener"
- *         sluggable?: scalar|Param|null, // Default: "Gedmo\\Sluggable\\SluggableListener"
- *         tree?: scalar|Param|null, // Default: "Gedmo\\Tree\\TreeListener"
- *         loggable?: scalar|Param|null, // Default: "Gedmo\\Loggable\\LoggableListener"
- *         sortable?: scalar|Param|null, // Default: "Gedmo\\Sortable\\SortableListener"
- *         softdeleteable?: scalar|Param|null, // Default: "Gedmo\\SoftDeleteable\\SoftDeleteableListener"
- *         uploadable?: scalar|Param|null, // Default: "Gedmo\\Uploadable\\UploadableListener"
- *         reference_integrity?: scalar|Param|null, // Default: "Gedmo\\ReferenceIntegrity\\ReferenceIntegrityListener"
- *     },
- *     softdeleteable?: array{
- *         handle_post_flush_event?: bool|Param, // Default: false
- *     },
- *     uploadable?: array{
- *         default_file_path?: scalar|Param|null, // Default: null
- *         mime_type_guesser_class?: scalar|Param|null, // Default: "Stof\\DoctrineExtensionsBundle\\Uploadable\\MimeTypeGuesserAdapter"
- *         default_file_info_class?: scalar|Param|null, // Default: "Stof\\DoctrineExtensionsBundle\\Uploadable\\UploadedFileInfo"
- *         validate_writable_directory?: bool|Param, // Default: true
- *     },
- *     default_locale?: scalar|Param|null, // Default: "en"
- *     translation_fallback?: bool|Param, // Default: false
- *     persist_default_translation?: bool|Param, // Default: false
- *     skip_translation_on_load?: bool|Param, // Default: false
- *     metadata_cache_pool?: scalar|Param|null, // Default: null
- * }
- * @psalm-type CropperjsConfig = array{
- *     driver?: "gd"|"imagick"|"vips"|Param, // The Intervention Image driver used for server-side cropping. // Default: "gd"
- *     driver_service?: scalar|Param|null, // Service id of a custom Intervention\Image\Interfaces\DriverInterface. When set, it takes precedence over "driver". // Default: null
- * }
- * @psalm-type UxMapConfig = array{
- *     renderer?: scalar|Param|null, // Default: null
- *     google_maps?: array{
- *         default_map_id?: scalar|Param|null, // Default: null
- *     },
- * }
- * @psalm-type UxIconsConfig = array{
- *     icon_dir?: scalar|Param|null, // The local directory where icons are stored. // Default: "%kernel.project_dir%/assets/icons"
- *     default_icon_attributes?: array<string, scalar|Param|null>,
- *     icon_sets?: array<string, array{ // the icon set prefix (e.g. "acme") // Default: []
- *         path?: scalar|Param|null, // The local icon set directory path. (cannot be used with 'alias')
- *         alias?: scalar|Param|null, // The remote icon set identifier. (cannot be used with 'path')
- *         icon_attributes?: array<string, scalar|Param|null>,
- *         suffixes?: array<string, array{ // The suffix name (e.g. "solid", "20-solid") // Default: []
- *             icon_attributes?: array<string, scalar|Param|null>,
- *         }>,
- *     }>,
- *     aliases?: array<string, string|Param>,
- *     iconify?: bool|array{ // Configuration for the remote icon service.
+ * @psalm-type SensiolabsMinifyConfig = array{
+ *     asset_mapper?: bool|array{ // AssetMapper compiler settings
  *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *         on_demand?: bool|Param, // Whether to download icons "on demand". // Default: true
- *         auto_lock?: bool|Param, // Persist "on demand" icons to the local icon directory (see "icon_dir"). Recommended in dev only. Requires "on_demand" to be enabled. // Default: false
- *         endpoint?: scalar|Param|null, // The endpoint for the Iconify icons API. // Default: "https://api.iconify.design"
+ *         types?: array{ // Asset types to minify
+ *             css?: bool|Param, // Default: true
+ *             js?: bool|Param, // Default: true
+ *         },
+ *         ignore_paths?: list<scalar|Param|null>,
+ *         ignore_vendor?: bool|Param, // Exclude vendor assets from minification // Default: true
  *     },
- *     ignore_not_found?: bool|Param, // Ignore error when an icon is not found. Set to 'true' to fail silently. // Default: false
- * }
- * @psalm-type UxInspectorConfig = array{
- *     enabled?: bool|Param, // Enable the inspector. It stays off when kernel.debug is false. // Default: true
- *     pull_tab?: bool|Param, // Display a small pull tab on the right edge of the screen to open the Inspector. // Default: true
- *     exclude_paths?: list<scalar|Param|null>,
- *     ignore_selectors?: list<scalar|Param|null>,
- * }
- * @psalm-type TwigComponentConfig = array{
- *     defaults?: array<string, Param|string|array{ // Default: []
- *         template_directory?: scalar|Param|null, // Default: "components"
- *         name_prefix?: scalar|Param|null, // Default: ""
- *     }>,
- *     anonymous_template_directory?: scalar|Param|null, // Defaults to `components`
- *     profiler?: bool|array{ // Enables the profiler for Twig Component
- *         enabled?: bool|Param, // Default: "%kernel.debug%"
- *         collect_components?: bool|Param, // Collect components instances // Default: true
+ *     minify?: array{ // Minify settings
+ *         local_binary?: scalar|Param|null, // Path to the local binary (use "auto" for automatic detection) // Default: false
+ *         download_binary?: bool|Param, // Download the binary from GitHub (defaults to "true" in debug mode) // Default: "%kernel.debug%"
+ *         download_directory?: scalar|Param|null, // Directory to store the downloaded binary // Default: "%kernel.project_dir%/var/minify"
+ *         version?: scalar|Param|null, // Minify version to download (null for latest) // Default: null
  *     },
- * }
- * @psalm-type LiveComponentConfig = array{
- *     secret?: scalar|Param|null, // The secret used to compute fingerprints and checksums // Default: "%kernel.secret%"
- *     fetch_credentials?: "same-origin"|"include"|"omit"|Param, // The default fetch credentials mode for all Live Components ('same-origin', 'include', 'omit') // Default: "same-origin"
- * }
- * @psalm-type UxToolkitConfig = array{
- *     components?: array{ // Where "ux:install" installs the Twig components of recipes.
- *         dir?: scalar|Param|null, // The directory TwigComponent loads anonymous components from, relative to the project directory. It must match your configuration: the Twig "default_path" followed by the TwigComponent "anonymous_template_directory". // Default: "templates/components"
- *         subdirectory?: scalar|Param|null, // A subdirectory of "dir" to install the components in. Their names get it as a prefix, which the installer adds to the copied files, e.g. "<twig:ui:Button>" for "ui". // Default: null
- *     },
- *     controllers?: array{ // Where "ux:install" installs the Stimulus controllers of recipes.
- *         dir?: scalar|Param|null, // The directory your Stimulus setup loads controllers from, relative to the project directory. It must match your configuration: an entry of "stimulus.controller_paths" with AssetMapper, the "controllersDir" option with Reprise, or the directory passed to "require.context()" with Webpack Encore. // Default: "assets/controllers"
- *         subdirectory?: scalar|Param|null, // A subdirectory of "dir" to install the controllers in. Their identifiers get it as a prefix, which the installer adds to the copied files, e.g. "ui--dialog" for "ui". // Default: null
- *     },
- *     preview?: bool|array{ // Wires the preview assets of kits into AssetMapper, Tailwind and the importmap.
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         kits?: list<scalar|Param|null>,
- *     },
- * }
- * @psalm-type EasyLogConfig = array{
- *     log_path?: scalar|Param|null, // Path where readable log file will be located // Default: "%kernel.logs_dir%/%kernel.environment%-readable.log"
- *     max_line_length?: int|Param, // Max line length in log file // Default: 120
- *     prefix_length?: int|Param, // Prefix length in log file // Default: 2
- *     ignored_routes?: list<scalar|Param|null>,
  * }
  * @psalm-type SfsTranslatableConfig = array{
  *     api?: bool|array{
@@ -3685,78 +2940,911 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         class?: scalar|Param|null,
  *     },
  * }
- * @psalm-type SensiolabsMinifyConfig = array{
- *     asset_mapper?: bool|array{ // AssetMapper compiler settings
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *         types?: array{ // Asset types to minify
- *             css?: bool|Param, // Default: true
- *             js?: bool|Param, // Default: true
+ * @psalm-type DoctrineMigrationsConfig = array{
+ *     enable_service_migrations?: bool|Param, // Whether to enable fetching migrations from the service container. // Default: false
+ *     migrations_paths?: array<string, scalar|Param|null>,
+ *     services?: array<string, scalar|Param|null>,
+ *     factories?: array<string, scalar|Param|null>,
+ *     storage?: array{ // Storage to use for migration status metadata.
+ *         table_storage?: array{ // The default metadata storage, implemented as a table in the database.
+ *             table_name?: scalar|Param|null, // Default: null
+ *             version_column_name?: scalar|Param|null, // Default: null
+ *             version_column_length?: scalar|Param|null, // Default: null
+ *             executed_at_column_name?: scalar|Param|null, // Default: null
+ *             execution_time_column_name?: scalar|Param|null, // Default: null
  *         },
- *         ignore_paths?: list<scalar|Param|null>,
- *         ignore_vendor?: bool|Param, // Exclude vendor assets from minification // Default: true
  *     },
- *     minify?: array{ // Minify settings
- *         local_binary?: scalar|Param|null, // Path to the local binary (use "auto" for automatic detection) // Default: false
- *         download_binary?: bool|Param, // Download the binary from GitHub (defaults to "true" in debug mode) // Default: "%kernel.debug%"
- *         download_directory?: scalar|Param|null, // Directory to store the downloaded binary // Default: "%kernel.project_dir%/var/minify"
- *         version?: scalar|Param|null, // Minify version to download (null for latest) // Default: null
+ *     migrations?: list<scalar|Param|null>,
+ *     connection?: scalar|Param|null, // Connection name to use for the migrations database. // Default: null
+ *     em?: scalar|Param|null, // Entity manager name to use for the migrations database (available when doctrine/orm is installed). // Default: null
+ *     all_or_nothing?: scalar|Param|null, // Run all migrations in a transaction. // Default: false
+ *     check_database_platform?: scalar|Param|null, // Adds an extra check in the generated migrations to allow execution only on the same platform as they were initially generated on. // Default: true
+ *     custom_template?: scalar|Param|null, // Custom template path for generated migration classes. // Default: null
+ *     organize_migrations?: scalar|Param|null, // Organize migrations mode. Possible values are: "BY_YEAR", "BY_YEAR_AND_MONTH", false // Default: false
+ *     enable_profiler?: bool|Param, // Whether or not to enable the profiler collector to calculate and visualize migration status. This adds some queries overhead. // Default: false
+ *     transactional?: bool|Param, // Whether or not to wrap migrations in a single transaction. // Default: true
+ * }
+ * @psalm-type SonataIntlConfig = array{
+ *     locale?: scalar|Param|null, // Default: null
+ *     timezone?: array{
+ *         service?: scalar|Param|null,
+ *         detectors?: list<scalar|Param|null>,
+ *         default?: scalar|Param|null, // Default: "Asia/Muscat"
+ *         locales?: array<string, scalar|Param|null>,
  *     },
  * }
- * @psalm-type SchebTwoFactorConfig = array{
- *     persister?: scalar|Param|null, // Default: "scheb_two_factor.persister.doctrine"
- *     model_manager_name?: scalar|Param|null, // Default: null
- *     security_tokens?: list<scalar|Param|null>,
- *     ip_whitelist?: list<scalar|Param|null>,
- *     ip_whitelist_provider?: scalar|Param|null, // Default: "scheb_two_factor.default_ip_whitelist_provider"
- *     two_factor_token_factory?: scalar|Param|null, // Default: "scheb_two_factor.default_token_factory"
- *     two_factor_provider_decider?: scalar|Param|null, // Default: "scheb_two_factor.default_provider_decider"
- *     two_factor_condition?: scalar|Param|null, // Default: null
- *     code_reuse_cache?: scalar|Param|null, // Default: null
- *     code_reuse_cache_duration?: int|Param, // Default: 60
- *     code_reuse_default_handler?: scalar|Param|null, // Default: null
- *     trusted_device?: bool|array{
- *         enabled?: scalar|Param|null, // Default: false
- *         manager?: scalar|Param|null, // Default: "scheb_two_factor.default_trusted_device_manager"
- *         lifetime?: int|Param, // Default: 5184000
- *         extend_lifetime?: bool|Param, // Default: false
- *         key?: scalar|Param|null, // Default: null
- *         cookie_name?: scalar|Param|null, // Default: "trusted_device"
- *         cookie_secure?: true|false|"auto"|Param, // Default: "auto"
- *         cookie_domain?: scalar|Param|null, // Default: null
- *         cookie_path?: scalar|Param|null, // Default: "/"
- *         cookie_same_site?: scalar|Param|null, // Default: "lax"
+ * @psalm-type IgnitionConfig = array{
+ *     application_path?: scalar|Param|null, // When setting the application path, Ignition will trim the given value from all paths. This will make the error page look cleaner. // Default: ""
+ *     dark_mode?: bool|Param, // By default, Ignition uses a nice white based theme. If this is too bright for your eyes, you can use dark mode. // Default: false
+ *     should_display_exception?: bool|Param, // Avoid rendering Ignition, for example in production environments. // Default: "%kernel.debug%"
+ *     force_html_response?: bool|Param, // When true, Ignition always renders HTML errors regardless of request format. When false, non-HTML requests (e.g. JSON) are handled by Symfony. // Default: false
+ *     openai_key?: scalar|Param|null, // if you want AI solutions to your app's errors. // Default: ""
+ * }
+ * @psalm-type PwaConfig = array{
+ *     asset_compiler?: bool|Param, // When true, the assets will be compiled when the command "asset-map:compile" is run. // Default: true
+ *     early_hints?: bool|array{ // Early Hints (HTTP 103) configuration. Requires a compatible server (FrankenPHP, Caddy).
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *         preload_manifest?: bool|Param, // Preload the PWA manifest file. // Default: true
+ *         preload_serviceworker?: bool|Param, // Preload the service worker script. Disabled by default as SW registration is usually deferred. // Default: false
+ *         preconnect_workbox_cdn?: bool|Param, // Preconnect to Workbox CDN when using CDN mode. // Default: true
  *     },
- *     backup_codes?: bool|array{
- *         enabled?: scalar|Param|null, // Default: false
- *         manager?: scalar|Param|null, // Default: "scheb_two_factor.default_backup_code_manager"
+ *     favicons?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *         default?: array{ // The favicon source and parameters. When used with "dark", this favicon will become the light version.
+ *             src?: scalar|Param|null, // The path to the icon. Can be served by Asset Mapper, an absolute path or a Symfony UX Icon (if the bundle is installed).
+ *             background_color?: scalar|Param|null, // The background color of the application. If this value is not defined and that of the Manifest section is, the value of the latter will be used. // Default: null
+ *             border_radius?: int|Param, // The border radius of the icon. // Default: null
+ *             image_scale?: int|Param, // The scale of the icon. // Default: null
+ *             svg_attr?: array<string, mixed>,
+ *         },
+ *         dark?: array{ // The favicon source and parameters for the dark theme. Should only be used with "default".
+ *             src?: scalar|Param|null, // The path to the icon. Can be served by Asset Mapper, an absolute path or a Symfony UX Icon (if the bundle is installed).
+ *             background_color?: scalar|Param|null, // The background color of the application. If this value is not defined and that of the Manifest section is, the value of the latter will be used. // Default: null
+ *             border_radius?: int|Param, // The border radius of the icon. // Default: null
+ *             image_scale?: int|Param, // The scale of the icon. // Default: null
+ *             svg_attr?: array<string, mixed>,
+ *         },
+ *         apple_touch_icon?: array{ // The apple-touch-icon parameters, when they shall differ from the other favicons: iOS shows this icon on the home screen and fills its transparent areas with black. Applies to the icon of every color scheme; a value left out is taken from the favicon of that color scheme.
+ *             src?: scalar|Param|null, // The path to the icon. Can be served by Asset Mapper, an absolute path or a Symfony UX Icon (if the bundle is installed). Falls back to the favicon of the color scheme the icon is generated for. // Default: null
+ *             background_color?: scalar|Param|null, // The background color of the icon. Falls back to the favicon one, then to the one declared in the Manifest section. // Default: null
+ *             border_radius?: int|Param, // The border radius of the icon. Falls back to the favicon one. // Default: null
+ *             image_scale?: int|Param, // The scale of the icon. Falls back to the favicon one. // Default: null
+ *         },
+ *         src?: scalar|Param|null, // Deprecated: The "src" configuration key is deprecated. Use the "default.src" configuration key instead. // The source of the favicon. Shall be a SVG or large PNG. // Default: null
+ *         src_dark?: scalar|Param|null, // Deprecated: The "src_dark" configuration key is deprecated. Use the "dark.src" configuration key instead. // The source of the favicon in dark mode. Shall be a SVG or large PNG. // Default: null
+ *         background_color?: scalar|Param|null, // Deprecated: The "background_color" configuration key is deprecated. Use the "default.background_color" configuration key instead. // The background color of the icon. // Default: null
+ *         background_color_dark?: scalar|Param|null, // Deprecated: The "background_color_dark" configuration key is deprecated. Use the "dark.background_color" configuration key instead. // The background color of the icon in dark mode. // Default: null
+ *         safari_pinned_tab_color?: scalar|Param|null, // The color of the Safari pinned tab. Requires "use_silhouette" to be set to "true". // Default: null
+ *         tile_color?: scalar|Param|null, // The color of the tile for Windows 8+. // Default: null
+ *         border_radius?: int|Param, // Deprecated: The "border_radius" configuration key is deprecated. Use the "default.border_radius" or "dark.border_radius" configuration key instead. // The border radius of the icon. // Default: null
+ *         image_scale?: int|Param, // Deprecated: The "image_scale" configuration key is deprecated. Use the "default.image_scale" or "dark.image_scale" configuration key instead. // The scale of the icon. // Default: null
+ *         low_resolution?: bool|Param, // Include low resolution icons. // Default: false
+ *         use_silhouette?: bool|Param|null, // Use only the silhouette of the icon. Applicable for macOS Safari and Windows 8+. Requires potrace to be installed. // Default: null
+ *         use_start_image?: bool|Param|null, // Deprecated: The "pwa.favicons.use_start_image.use_start_image" option is deprecated and will be removed in 2.0.0. Use the "pwa.startup_images.enabled" option instead. // Use the icon as a start image for the iOS splash screen. Considered true when omitted. // Default: null
+ *         svg_color?: scalar|Param|null, // When the asset is a SVG file, replaces the currentColor attribute with this color. // Default: "#000"
+ *         monochrome?: bool|Param, // Use a monochrome icon. // Default: false
+ *         potrace?: scalar|Param|null, // The path to the potrace binary. // Default: "potrace"
+ *         ...<string, mixed>
  *     },
- *     email?: bool|array{
- *         enabled?: scalar|Param|null, // Default: false
- *         mailer?: scalar|Param|null, // Default: null
- *         code_generator?: scalar|Param|null, // Default: "scheb_two_factor.security.email.default_code_generator"
- *         form_renderer?: scalar|Param|null, // Default: null
- *         sender_email?: scalar|Param|null, // Default: null
- *         sender_name?: scalar|Param|null, // Default: null
- *         template?: scalar|Param|null, // Default: "@SchebTwoFactor/Authentication/form.html.twig"
- *         digits?: int|Param, // Default: 4
+ *     image_processor?: scalar|Param|null, // The image processor to use to generate the icons of different sizes. // Default: null
+ *     logger?: scalar|Param|null, // The logger service the bundle logs to. If not set, the bundle logs to the default logger of the application, on the "pwa" channel when MonologBundle is installed. // Default: null
+ *     manifest?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *         public_url?: scalar|Param|null, // The public URL of the manifest file. // Default: "/site.webmanifest"
+ *         use_credentials?: bool|Param, // Indicates whether the manifest should be fetched with credentials. // Default: true
+ *         localization_strategy?: "files"|"inline"|"both"|Param, // How the translations of the manifest members are delivered. "files" compiles one manifest per enabled locale and requires the "{locale}" placeholder in the public URL. "inline" compiles a single, locale agnostic manifest carrying every translation in the "*_localized" members. "both" compiles one manifest per locale, each of them also carrying the "*_localized" members. // Default: "files"
+ *         locale_directions?: array<string, "ltr"|"rtl"|"auto"|Param>,
+ *         background_color?: scalar|Param|null, // The background color of the application. It should match the background-color CSS property in the sites stylesheet for a smooth transition between launching the web application and loading the site's content.
+ *         categories?: list<scalar|Param|null>,
+ *         description?: scalar|Param|null, // The description of the application.
+ *         display?: scalar|Param|null, // The display mode of the application.
+ *         display_override?: list<scalar|Param|null>,
+ *         id?: scalar|Param|null, // A string that represents the identity of the web application.
+ *         orientation?: scalar|Param|null, // The orientation of the application.
+ *         dir?: scalar|Param|null, // The direction of the application.
+ *         lang?: scalar|Param|null, // The language of the application.
+ *         name?: scalar|Param|null, // The name of the application.
+ *         short_name?: scalar|Param|null, // The short name of the application.
+ *         scope?: scalar|Param|null, // The scope of the application.
+ *         start_url?: Param|string|array{ // The start URL of the application.
+ *             path?: scalar|Param|null, // The URL or route name.
+ *             path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
+ *             params?: list<mixed>,
+ *         },
+ *         theme_color?: scalar|Param|null, // The theme color of the application. If a dark theme color is specified, the theme color will be used for the light theme.
+ *         dark_theme_color?: scalar|Param|null, // The dark theme color of the application.
+ *         edge_side_panel?: array{ // Specifies whether or not your app supports the side panel view in Microsoft Edge.
+ *             preferred_width?: int|Param, // Specifies the preferred width of the side panel view in Microsoft Edge.
+ *         },
+ *         iarc_rating_id?: scalar|Param|null, // Specifies the International Age Rating Coalition (IARC) rating ID for the app. See https://www.globalratings.com/how-iarc-works.aspx for more information.
+ *         scope_extensions?: list<array{ // Default: []
+ *             type?: scalar|Param|null, // Specifies the type of scope extension. This is currently always origin (default), but future extensions may add other types. // Default: "origin"
+ *             origin?: scalar|Param|null, // Specifies the origin pattern to associate with.
+ *         }>,
+ *         handle_links?: scalar|Param|null, // Specifies the default link handling for the web app.
+ *         note_taking?: array{ // The note-taking capabilities of the application.
+ *             note_taking_url?: Param|string|array{ // The URL to the note-taking service.
+ *                 path?: scalar|Param|null, // The URL or route name.
+ *                 path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
+ *                 params?: list<mixed>,
+ *             },
+ *         },
+ *         icons?: list<Param|string|array{ // Default: []
+ *             src?: scalar|Param|null, // The path to the icon. Can be served by Asset Mapper, an absolute path or a Symfony UX Icon (if the bundle is installed).
+ *             sizes?: list<int|Param>,
+ *             background_color?: scalar|Param|null, // The background color of the application. If this value is not defined and that of the Manifest section is, the value of the latter will be used. // Default: null
+ *             border_radius?: int|Param, // The border radius of the icon. // Default: null
+ *             image_scale?: int|Param, // The scale of the icon. // Default: null
+ *             type?: scalar|Param|null, // The icon mime type.
+ *             format?: scalar|Param|null, // The icon format. When set, the "type" option is ignored and the image will be converted.
+ *             purpose?: scalar|Param|null, // The purpose of the icon.
+ *             svg_attr?: array<string, mixed>,
+ *         }>,
+ *         icons_localized?: array<string, list<Param|string|array{ // Default: []
+ *             src?: scalar|Param|null, // The path to the icon. Can be served by Asset Mapper, an absolute path or a Symfony UX Icon (if the bundle is installed).
+ *             sizes?: list<int|Param>,
+ *             background_color?: scalar|Param|null, // The background color of the application. If this value is not defined and that of the Manifest section is, the value of the latter will be used. // Default: null
+ *             border_radius?: int|Param, // The border radius of the icon. // Default: null
+ *             image_scale?: int|Param, // The scale of the icon. // Default: null
+ *             type?: scalar|Param|null, // The icon mime type.
+ *             format?: scalar|Param|null, // The icon format. When set, the "type" option is ignored and the image will be converted.
+ *             purpose?: scalar|Param|null, // The purpose of the icon.
+ *             svg_attr?: array<string, mixed>,
+ *         }>>,
+ *         screenshots?: list<Param|string|array{ // Default: []
+ *             src?: scalar|Param|null, // The path to the screenshot. Can be served by Asset Mapper.
+ *             height?: scalar|Param|null, // Default: null
+ *             width?: scalar|Param|null, // Default: null
+ *             form_factor?: scalar|Param|null, // The form factor of the screenshot. Will guess the form factor if not set.
+ *             label?: scalar|Param|null, // The label of the screenshot.
+ *             platform?: scalar|Param|null, // The platform of the screenshot.
+ *             format?: scalar|Param|null, // The format of the screenshot. Will convert the file if set.
+ *             reference?: scalar|Param|null, // The URL of the screenshot. Only for reference and not used by the bundle. // Default: null
+ *         }>,
+ *         file_handlers?: list<array{ // Default: []
+ *             action?: Param|string|array{ // The action to take.
+ *                 path?: scalar|Param|null, // The URL or route name.
+ *                 path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
+ *                 params?: list<mixed>,
+ *             },
+ *             accept?: array<string, list<scalar|Param|null>>,
+ *         }>,
+ *         launch_handler?: array{ // The launch handler of the application.
+ *             client_mode?: list<scalar|Param|null>,
+ *         },
+ *         protocol_handlers?: list<array{ // Default: []
+ *             protocol?: scalar|Param|null, // The protocol of the handler.
+ *             placeholder?: scalar|Param|null, // The placeholder of the handler. Will be replaced by "xxx=%s". // Default: null
+ *             url?: Param|string|array{ // The URL of the handler.
+ *                 path?: scalar|Param|null, // The URL or route name.
+ *                 path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
+ *                 params?: list<mixed>,
+ *             },
+ *         }>,
+ *         prefer_related_applications?: bool|Param, // prefer related native applications (instead of this application) // Default: false
+ *         related_applications?: list<array{ // Default: []
+ *             platform?: scalar|Param|null, // The platform of the application.
+ *             url?: Param|string|array{ // The URL of the application.
+ *                 path?: scalar|Param|null, // The URL or route name.
+ *                 path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
+ *                 params?: list<mixed>,
+ *             },
+ *             id?: scalar|Param|null, // The ID of the application.
+ *         }>,
+ *         shortcuts?: list<array{ // Default: []
+ *             name?: scalar|Param|null, // The name of the shortcut.
+ *             short_name?: scalar|Param|null, // The short name of the shortcut.
+ *             description?: scalar|Param|null, // The description of the shortcut.
+ *             url?: Param|string|array{ // The URL of the shortcut.
+ *                 path?: scalar|Param|null, // The URL or route name.
+ *                 path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
+ *                 params?: list<mixed>,
+ *             },
+ *             icons?: list<Param|string|array{ // Default: []
+ *                 src?: scalar|Param|null, // The path to the icon. Can be served by Asset Mapper, an absolute path or a Symfony UX Icon (if the bundle is installed).
+ *                 sizes?: list<int|Param>,
+ *                 background_color?: scalar|Param|null, // The background color of the application. If this value is not defined and that of the Manifest section is, the value of the latter will be used. // Default: null
+ *                 border_radius?: int|Param, // The border radius of the icon. // Default: null
+ *                 image_scale?: int|Param, // The scale of the icon. // Default: null
+ *                 type?: scalar|Param|null, // The icon mime type.
+ *                 format?: scalar|Param|null, // The icon format. When set, the "type" option is ignored and the image will be converted.
+ *                 purpose?: scalar|Param|null, // The purpose of the icon.
+ *                 svg_attr?: array<string, mixed>,
+ *             }>,
+ *             icons_localized?: array<string, list<Param|string|array{ // Default: []
+ *                 src?: scalar|Param|null, // The path to the icon. Can be served by Asset Mapper, an absolute path or a Symfony UX Icon (if the bundle is installed).
+ *                 sizes?: list<int|Param>,
+ *                 background_color?: scalar|Param|null, // The background color of the application. If this value is not defined and that of the Manifest section is, the value of the latter will be used. // Default: null
+ *                 border_radius?: int|Param, // The border radius of the icon. // Default: null
+ *                 image_scale?: int|Param, // The scale of the icon. // Default: null
+ *                 type?: scalar|Param|null, // The icon mime type.
+ *                 format?: scalar|Param|null, // The icon format. When set, the "type" option is ignored and the image will be converted.
+ *                 purpose?: scalar|Param|null, // The purpose of the icon.
+ *                 svg_attr?: array<string, mixed>,
+ *             }>>,
+ *             ...<string, mixed>
+ *         }>,
+ *         share_target?: array{ // The share target of the application.
+ *             action?: Param|string|array{ // The action of the share target.
+ *                 path?: scalar|Param|null, // The URL or route name.
+ *                 path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
+ *                 params?: list<mixed>,
+ *             },
+ *             method?: scalar|Param|null, // The method of the share target.
+ *             enctype?: scalar|Param|null, // The enctype of the share target. Ignored if method is GET.
+ *             params?: array{ // The parameters of the share target.
+ *                 title?: scalar|Param|null, // The title of the share target.
+ *                 text?: scalar|Param|null, // The text of the share target.
+ *                 url?: scalar|Param|null, // The URL of the share target.
+ *                 files?: list<array{ // Default: []
+ *                     name?: scalar|Param|null, // The name of the file parameter.
+ *                     accept?: list<scalar|Param|null>,
+ *                 }>,
+ *             },
+ *         },
+ *         widgets?: list<array{ // Default: []
+ *             name?: scalar|Param|null, // The title of the widget, presented to users.
+ *             short_name?: scalar|Param|null, // An alternative short version of the name.
+ *             description?: scalar|Param|null, // The description of the widget.
+ *             icons?: list<Param|string|array{ // Default: []
+ *                 src?: scalar|Param|null, // The path to the icon. Can be served by Asset Mapper, an absolute path or a Symfony UX Icon (if the bundle is installed).
+ *                 sizes?: list<int|Param>,
+ *                 background_color?: scalar|Param|null, // The background color of the application. If this value is not defined and that of the Manifest section is, the value of the latter will be used. // Default: null
+ *                 border_radius?: int|Param, // The border radius of the icon. // Default: null
+ *                 image_scale?: int|Param, // The scale of the icon. // Default: null
+ *                 type?: scalar|Param|null, // The icon mime type.
+ *                 format?: scalar|Param|null, // The icon format. When set, the "type" option is ignored and the image will be converted.
+ *                 purpose?: scalar|Param|null, // The purpose of the icon.
+ *                 svg_attr?: array<string, mixed>,
+ *             }>,
+ *             screenshots?: list<Param|string|array{ // Default: []
+ *                 src?: scalar|Param|null, // The path to the screenshot. Can be served by Asset Mapper.
+ *                 height?: scalar|Param|null, // Default: null
+ *                 width?: scalar|Param|null, // Default: null
+ *                 form_factor?: scalar|Param|null, // The form factor of the screenshot. Will guess the form factor if not set.
+ *                 label?: scalar|Param|null, // The label of the screenshot.
+ *                 platform?: scalar|Param|null, // The platform of the screenshot.
+ *                 format?: scalar|Param|null, // The format of the screenshot. Will convert the file if set.
+ *                 reference?: scalar|Param|null, // The URL of the screenshot. Only for reference and not used by the bundle. // Default: null
+ *             }>,
+ *             tag?: scalar|Param|null, // A string used to reference the widget in the PWA service worker.
+ *             template?: scalar|Param|null, // The template to use to display the widget in the operating system widgets dashboard. Note: this property is currently only informational and not used. See ms_ac_template below.
+ *             ms_ac_template?: Param|string|array{ // The URL of the custom Adaptive Cards template to use to display the widget in the operating system widgets dashboard.
+ *                 path?: scalar|Param|null, // The URL or route name.
+ *                 path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
+ *                 params?: list<mixed>,
+ *             },
+ *             data?: Param|string|array{ // The URL where the data to fill the template with can be found. If present, this URL is required to return valid JSON.
+ *                 path?: scalar|Param|null, // The URL or route name.
+ *                 path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
+ *                 params?: list<mixed>,
+ *             },
+ *             type?: scalar|Param|null, // The MIME type for the widget data.
+ *             auth?: bool|Param, // A boolean indicating if the widget requires authentication.
+ *             update?: int|Param, // The frequency, in seconds, at which the widget will be updated. Code in your service worker must perform the updating; the widget is not updated automatically. See Access widget instances at runtime.
+ *             multiple?: bool|Param, // A boolean indicating whether to allow multiple instances of the widget. Defaults to true. // Default: true
+ *         }>,
+ *         ...<string, mixed>
  *     },
- *     google?: bool|array{
- *         enabled?: scalar|Param|null, // Default: false
- *         form_renderer?: scalar|Param|null, // Default: null
- *         issuer?: scalar|Param|null, // Default: null
- *         server_name?: scalar|Param|null, // Default: null
- *         template?: scalar|Param|null, // Default: "@SchebTwoFactor/Authentication/form.html.twig"
- *         digits?: int|Param, // Default: 6
- *         leeway?: int|Param, // Default: 0
+ *     path_type_reference?: int|Param, // Deprecated: The "path_type_reference" configuration key is deprecated. Use the "path_type_reference" of URL nodes instead. // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
+ *     resource_hints?: bool|array{ // Resource Hints configuration for preconnect, dns-prefetch, and preload.
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *         auto_preconnect?: bool|Param, // Automatically add preconnect hints for detected external origins (Workbox CDN, Google Fonts). // Default: true
+ *         preconnect?: list<scalar|Param|null>,
+ *         dns_prefetch?: list<scalar|Param|null>,
+ *         preload?: list<array{ // Default: []
+ *             href?: scalar|Param|null, // The URL or path to preload.
+ *             as?: "script"|"style"|"font"|"image"|"fetch"|"document"|"audio"|"video"|"track"|"worker"|Param, // The resource type.
+ *             type?: scalar|Param|null, // The MIME type of the resource. // Default: null
+ *             crossorigin?: "anonymous"|"use-credentials"|Param, // The crossorigin attribute value. Required for fonts. // Default: null
+ *             fetchpriority?: "high"|"low"|"auto"|Param, // The fetch priority hint. // Default: null
+ *             media?: scalar|Param|null, // Media query for responsive preloading. // Default: null
+ *         }>,
  *     },
- *     totp?: bool|array{
- *         enabled?: scalar|Param|null, // Default: false
- *         form_renderer?: scalar|Param|null, // Default: null
- *         issuer?: scalar|Param|null, // Default: null
- *         server_name?: scalar|Param|null, // Default: null
- *         leeway?: int|Param, // Default: 0
+ *     serviceworker?: Param|bool|string|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *         src?: scalar|Param|null, // The path to the service worker source file. Can be served by Asset Mapper.
+ *         dest?: scalar|Param|null, // The public URL to the service worker. // Default: "/sw.js"
+ *         skip_waiting?: bool|Param, // Whether to skip waiting for the service worker to be activated. // Default: false
+ *         scope?: scalar|Param|null, // The scope of the service worker. // Default: "/"
+ *         use_cache?: bool|Param, // Whether the service worker should use the cache. // Default: true
+ *         offline_fallback?: array{ // The offline fallbacks: the page, image or font served when the network cannot be reached. They work with or without Workbox.
+ *             cache_name?: scalar|Param|null, // The name of the offline cache. // Default: "offline"
+ *             version?: scalar|Param|null, // The version of the offline fallbacks, written into the service worker. The fallbacks are cached when the worker installs, and browsers install a worker again only when its script changes. Change this value when a fallback changes but its URL does not: the worker is installed again and caches the fallbacks again, in the same cache. // Default: null
+ *             page?: Param|string|array{ // The URL of the offline page fallback.
+ *                 path?: scalar|Param|null, // The URL or route name.
+ *                 path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
+ *                 params?: list<mixed>,
+ *             },
+ *             pages?: list<array{ // Default: []
+ *                 page?: Param|string|array{ // The URL of the offline page, as for "page": a URL, a route name with its parameters, or an asset.
+ *                     path?: scalar|Param|null, // The URL or route name.
+ *                     path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
+ *                     params?: list<mixed>,
+ *                 },
+ *                 match?: scalar|Param|null, // A JavaScript regular expression, written without delimiters or flags. It is given to "new RegExp()" and tested against the full URL of the failed navigation, e.g. "https://example.com/fr/products?page=2", so anchor it after the host to match a path prefix.
+ *             }>,
+ *             image?: Param|string|array{ // The URL of the offline image fallback.
+ *                 path?: scalar|Param|null, // The URL or route name.
+ *                 path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
+ *                 params?: list<mixed>,
+ *             },
+ *             font?: Param|string|array{ // The URL of the offline font fallback.
+ *                 path?: scalar|Param|null, // The URL or route name.
+ *                 path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
+ *                 params?: list<mixed>,
+ *             },
+ *         },
+ *         workbox?: bool|array{ // The configuration of the workbox.
+ *             enabled?: bool|Param, // Resolved at compile time // Default: true
+ *             use_cdn?: bool|Param, // Deprecated: The "pwa.serviceworker.workbox.use_cdn.use_cdn" option is deprecated and will be removed in 2.0.0. The bundle serves the Workbox version it ships from your own application. // Whether to use the local workbox or the CDN. Deprecated: the bundled files are the supported ones. // Default: false
+ *             google_fonts?: bool|array{
+ *                 enabled?: bool|Param, // Resolved at compile time // Default: true
+ *                 cache_prefix?: scalar|Param|null, // The cache prefix for the Google fonts. // Default: null
+ *                 max_age?: scalar|Param|null, // The maximum age of the Google fonts cache (in seconds). // Default: null
+ *                 max_entries?: int|Param, // The maximum number of entries in the Google fonts cache. // Default: null
+ *             },
+ *             cache_manifest?: bool|Param, // Whether to cache the manifest file. // Default: true
+ *             version?: scalar|Param|null, // Deprecated: The "pwa.serviceworker.workbox.version.version" option is deprecated and will be removed in 2.0.0. The bundle generates a service worker for the Workbox version it ships, and ships the only one it supports. // The version of workbox. Deprecated: the bundle ships "7.4.1" and generates code for it. // Default: "7.4.1"
+ *             workbox_public_url?: scalar|Param|null, // Deprecated: The "workbox_public_url" option is deprecated and will be removed in 2.0.0. use "config.workbox_public_url" instead. // The public path to the local workbox. Only used if use_cdn is false. // Default: "/workbox"
+ *             idb_public_url?: scalar|Param|null, // The public path to the local IndexDB. Only used if use_cdn is false. // Default: "/idb"
+ *             workbox_import_placeholder?: scalar|Param|null, // Deprecated: The "workbox_import_placeholder" option is deprecated and will be removed in 2.0.0. No replacement. // The placeholder for the workbox import. Will be replaced by the workbox import. // Default: "//WORKBOX_IMPORT_PLACEHOLDER"
+ *             standard_rules_placeholder?: scalar|Param|null, // Deprecated: The "standard_rules_placeholder" option is deprecated and will be removed in 2.0.0. No replacement. // The placeholder for the standard rules. Will be replaced by caching strategies. // Default: "//STANDARD_RULES_PLACEHOLDER"
+ *             offline_fallback_placeholder?: scalar|Param|null, // Deprecated: The "offline_fallback_placeholder" option is deprecated and will be removed in 2.0.0. No replacement. // The placeholder for the offline fallback. Will be replaced by the URL. // Default: "//OFFLINE_FALLBACK_PLACEHOLDER"
+ *             widgets_placeholder?: scalar|Param|null, // Deprecated: The "widgets_placeholder" option is deprecated and will be removed in 2.0.0. No replacement. // The placeholder for the widgets. Will be replaced by the widgets management events. // Default: "//WIDGETS_PLACEHOLDER"
+ *             clear_cache?: bool|Param, // Whether to clear the cache during the service worker activation. // Default: true
+ *             navigation_preload?: bool|Param, // Whether to enable navigation preload. This speeds up navigation requests by making the network request in parallel with service worker boot-up. Note: Do not enable if you are precaching HTML pages (e.g., with offline_fallback or warm_cache_urls), as it would be redundant. // Default: false
+ *             keep_deprecated_helpers?: bool|Param, // Whether to emit the deprecated service worker helpers (registerCacheFirst, registerMessageTask, registerPushTask, registerNotificationAction, registerPeriodicSyncTask, registerBackgroundFetchTask, openBackgroundFetchDatabase, structuredPushNotificationSupport, simplePushNotificationSupport and notifyPeriodicSyncClients) and to import the idb library, which only they use. They are deprecated since 1.6.0 and will be removed in 2.0.0: replace them with plain "self.addEventListener()" calls in your own service worker source, then set this option to false. // Default: true
+ *             config?: array{
+ *                 debug?: bool|Param, // Controls workbox debug logging. Set to false to disable debug mode and logging. // Default: true
+ *                 version?: scalar|Param|null, // Deprecated: The "pwa.serviceworker.workbox.config.version.version" option is deprecated and will be removed in 2.0.0. The bundle generates a service worker for the Workbox version it ships, and ships the only one it supports. // The version of workbox. Deprecated: the bundle ships "7.4.1" and generates code for it. // Default: "7.4.1"
+ *                 use_cdn?: bool|Param, // Deprecated: The "pwa.serviceworker.workbox.config.use_cdn.use_cdn" option is deprecated and will be removed in 2.0.0. The bundle serves the Workbox version it ships from your own application. // Whether to use the local workbox or the CDN. Deprecated: the bundled files are the supported ones. // Default: false
+ *                 workbox_public_url?: scalar|Param|null, // The public path to the local workbox. Only used if use_cdn is false. // Default: "/workbox"
+ *             },
+ *             offline_fallback?: array{ // Deprecated: The "pwa.serviceworker.workbox.offline_fallback.offline_fallback" option is deprecated and will be removed in 2.0.0. Move it to "pwa.serviceworker.offline_fallback": it takes the same options, and the offline fallbacks work there with or without Workbox. // Deprecated: moved to "pwa.serviceworker.offline_fallback", which takes the same options and works with or without Workbox.
+ *                 cache_name?: scalar|Param|null, // The name of the offline cache. // Default: "offline"
+ *                 version?: scalar|Param|null, // The version of the offline fallbacks, written into the service worker. The fallbacks are cached when the worker installs, and browsers install a worker again only when its script changes. Change this value when a fallback changes but its URL does not: the worker is installed again and caches the fallbacks again, in the same cache. // Default: null
+ *                 page?: Param|string|array{ // The URL of the offline page fallback.
+ *                     path?: scalar|Param|null, // The URL or route name.
+ *                     path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
+ *                     params?: list<mixed>,
+ *                 },
+ *                 pages?: list<array{ // Default: []
+ *                     page?: Param|string|array{ // The URL of the offline page, as for "page": a URL, a route name with its parameters, or an asset.
+ *                         path?: scalar|Param|null, // The URL or route name.
+ *                         path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
+ *                         params?: list<mixed>,
+ *                     },
+ *                     match?: scalar|Param|null, // A JavaScript regular expression, written without delimiters or flags. It is given to "new RegExp()" and tested against the full URL of the failed navigation, e.g. "https://example.com/fr/products?page=2", so anchor it after the host to match a path prefix.
+ *                 }>,
+ *                 image?: Param|string|array{ // The URL of the offline image fallback.
+ *                     path?: scalar|Param|null, // The URL or route name.
+ *                     path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
+ *                     params?: list<mixed>,
+ *                 },
+ *                 font?: Param|string|array{ // The URL of the offline font fallback.
+ *                     path?: scalar|Param|null, // The URL or route name.
+ *                     path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
+ *                     params?: list<mixed>,
+ *                 },
+ *             },
+ *             image_cache?: bool|array{
+ *                 enabled?: bool|Param, // Resolved at compile time // Default: true
+ *                 cache_name?: scalar|Param|null, // The name of the image cache. // Default: "images"
+ *                 regex?: scalar|Param|null, // The regex to match the images. // Default: "/\\.(ico|png|jpe?g|gif|svg|webp|bmp)$/"
+ *                 max_entries?: int|Param, // The maximum number of entries in the image cache. // Default: 60
+ *                 max_age?: scalar|Param|null, // The maximum number of seconds before the image cache is invalidated. // Default: 31536000
+ *             },
+ *             asset_cache?: bool|array{
+ *                 enabled?: bool|Param, // Resolved at compile time // Default: true
+ *                 cache_name?: scalar|Param|null, // The name of the asset cache. // Default: "assets"
+ *                 regex?: scalar|Param|null, // The regex to match the assets. // Default: "/\\.(css|js|json|xml|txt|map|ico|png|jpe?g|gif|svg|webp|bmp)$/"
+ *                 max_age?: scalar|Param|null, // The maximum number of seconds before the asset cache is invalidated. // Default: 31536000
+ *             },
+ *             font_cache?: bool|array{
+ *                 enabled?: bool|Param, // Resolved at compile time // Default: true
+ *                 cache_name?: scalar|Param|null, // The name of the font cache. // Default: "fonts"
+ *                 regex?: scalar|Param|null, // The regex to match the fonts. // Default: "/\\.(ttf|eot|otf|woff2)$/"
+ *                 max_entries?: int|Param, // The maximum number of entries in the image cache. // Default: 60
+ *                 max_age?: int|Param, // The maximum number of seconds before the font cache is invalidated. // Default: 31536000
+ *             },
+ *             resource_caches?: list<array{ // Default: []
+ *                 match_callback?: scalar|Param|null, // The regex or callback function to match the URLs.
+ *                 cache_name?: scalar|Param|null, // The name of the page cache.
+ *                 network_timeout?: int|Param, // The network timeout in seconds before cache is called (for "NetworkFirst" and "NetworkOnly" strategies). // Default: 3
+ *                 strategy?: scalar|Param|null, // The caching strategy. Only "NetworkFirst", "CacheFirst" and "StaleWhileRevalidate" are supported. StaleWhileRevalidate provides instant page loads with background updates. // Default: "StaleWhileRevalidate"
+ *                 max_entries?: scalar|Param|null, // The maximum number of entries in the cache (for "CacheFirst" and "NetworkFirst" strategy only). // Default: null
+ *                 max_age?: scalar|Param|null, // The maximum number of seconds before the cache is invalidated (for "CacheFirst" and "NetWorkFirst" strategy only). // Default: null
+ *                 broadcast?: bool|Param, // Whether to broadcast the cache update events (for "StaleWhileRevalidate" strategy only). Enables client notification when content is updated. // Default: true
+ *                 range_requests?: bool|Param, // Whether to support range requests (for "CacheFirst" strategy only). // Default: false
+ *                 cacheable_response_headers?: list<scalar|Param|null>,
+ *                 cacheable_response_statuses?: list<int|Param>,
+ *                 broadcast_headers?: bool|list<scalar|Param|null>,
+ *                 preload_urls?: list<Param|string|array{ // Default: []
+ *                     path?: scalar|Param|null, // The URL of the shortcut.
+ *                     params?: list<mixed>,
+ *                 }>,
+ *             }>,
+ *             background_sync?: list<array{ // Default: []
+ *                 queue_name?: scalar|Param|null, // The name of the queue.
+ *                 match_callback?: scalar|Param|null, // The regex or callback function to match the URLs.
+ *                 error_on_4xx?: bool|Param, // Whether to retry the request on 4xx errors. // Default: true
+ *                 error_on_5xx?: bool|Param, // Whether to retry the request on 5xx errors. // Default: true
+ *                 expected_status_codes?: list<int|Param>,
+ *                 expect_redirect?: bool|Param, // Whether to expect a redirect (JS response type should be "opaqueredirect" or the "redirected" property is "true"). // Default: false
+ *                 method?: scalar|Param|null, // The HTTP method. // Default: "POST"
+ *                 broadcast_channel?: scalar|Param|null, // The broadcast channel. Set null to disable. // Default: null
+ *                 max_retention_time?: int|Param, // The maximum retention time in minutes. // Default: 1440
+ *                 force_sync_fallback?: bool|Param, // If `true`, instead of attempting to use background sync events, always attempt to replay queued request at service worker startup. Most folks will not need this, unless you explicitly target a runtime like Electron that exposes the interfaces for background sync, but does not have a working implementation. // Default: false
+ *             }>,
+ *             background_fetch?: bool|array{ // Deprecated: The "background_fetch" option is deprecated and will be removed in 2.0.0. It imposes an IndexedDB schema and a client/service worker protocol that no application reuses as-is. Handle the "backgroundfetchsuccess" event in your own service worker source instead.
+ *                 enabled?: bool|Param, // Resolved at compile time // Default: false
+ *                 db_name?: scalar|Param|null, // The IndexDB name where downloads are stored // Default: "bgfetch-completed"
+ *                 progress_url?: Param|string|array{ // The URL of the progress page.
+ *                     path?: scalar|Param|null, // The URL or route name.
+ *                     path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
+ *                     params?: list<mixed>,
+ *                 },
+ *                 success_url?: Param|string|array{ // The URL of the success page.
+ *                     path?: scalar|Param|null, // The URL or route name.
+ *                     path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
+ *                     params?: list<mixed>,
+ *                 },
+ *                 success_message?: scalar|Param|null, // The message to display on success. This message is translated. // Default: null
+ *                 failure_message?: scalar|Param|null, // The message to display on success. This message is translated. // Default: null
+ *             },
+ *             image_cache_name?: scalar|Param|null, // Deprecated: The "image_cache_name" option is deprecated and will be removed in 2.0.0. Please use "pwa.serviceworker.workbox.image_cache.cache_name" instead. // The name of the image cache. // Default: "images"
+ *             font_cache_name?: scalar|Param|null, // Deprecated: The "font_cache_name" option is deprecated and will be removed in 2.0.0. Please use "pwa.serviceworker.workbox.font_cache.cache_name" instead. // The name of the font cache. // Default: "fonts"
+ *             page_cache_name?: scalar|Param|null, // Deprecated: The "page_cache_name" option is deprecated and will be removed in 2.0.0. Please use "pwa.serviceworker.workbox.resource_caches[].cache_name" instead. // The name of the page cache. // Default: "pages"
+ *             asset_cache_name?: scalar|Param|null, // Deprecated: The "asset_cache_name" option is deprecated and will be removed in 2.0.0. Please use "pwa.serviceworker.workbox.asset_cache.cache_name" instead. // The name of the asset cache. // Default: "assets"
+ *             page_fallback?: Param|string|array{ // The URL of the offline page fallback.
+ *                 path?: scalar|Param|null, // The URL or route name.
+ *                 path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
+ *                 params?: list<mixed>,
+ *             },
+ *             image_fallback?: Param|string|array{ // The URL of the offline image fallback.
+ *                 path?: scalar|Param|null, // The URL or route name.
+ *                 path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
+ *                 params?: list<mixed>,
+ *             },
+ *             font_fallback?: Param|string|array{ // The URL of the offline font fallback.
+ *                 path?: scalar|Param|null, // The URL or route name.
+ *                 path_type_reference?: int|Param, // The path type reference to generate paths/URLs. See https://symfony.com/doc/current/routing.html#generating-urls-in-controllers for more information. // Default: 1
+ *                 params?: list<mixed>,
+ *             },
+ *             image_regex?: scalar|Param|null, // Deprecated: The "image_regex" option is deprecated and will be removed in 2.0.0. Please use "pwa.serviceworker.workbox.image_cache.regex" instead. // The regex to match the images. // Default: "/\\.(ico|png|jpe?g|gif|svg|webp|bmp)$/"
+ *             static_regex?: scalar|Param|null, // Deprecated: The "static_regex" option is deprecated and will be removed in 2.0.0. Please use "pwa.serviceworker.workbox.asset_cache.regex" instead. // The regex to match the static files. // Default: "/\\.(css|js|json|xml|txt|map)$/"
+ *             font_regex?: scalar|Param|null, // Deprecated: The "font_regex" option is deprecated and will be removed in 2.0.0. Please use "pwa.serviceworker.workbox.font_cache.regex" instead. // The regex to match the static files. // Default: "/\\.(ttf|eot|otf|woff2)$/"
+ *             max_image_cache_entries?: int|Param, // Deprecated: The "max_image_cache_entries" option is deprecated and will be removed in 2.0.0. Please use "pwa.serviceworker.workbox.image_cache.max_entries" instead. // The maximum number of entries in the image cache. // Default: 60
+ *             max_image_age?: int|Param, // Deprecated: The "max_image_age" option is deprecated and will be removed in 2.0.0. Please use "pwa.serviceworker.workbox.image_cache.max_age" instead. // The maximum number of seconds before the image cache is invalidated. // Default: 31536000
+ *             max_font_cache_entries?: int|Param, // Deprecated: The "max_font_cache_entries" option is deprecated and will be removed in 2.0.0. Please use "pwa.serviceworker.workbox.font_cache.max_entries" instead. // The maximum number of entries in the font cache. // Default: 30
+ *             max_font_age?: int|Param, // Deprecated: The "max_font_age" option is deprecated and will be removed in 2.0.0. Please use "pwa.serviceworker.workbox.font_cache.max_age" instead. // The maximum number of seconds before the font cache is invalidated. // Default: 31536000
+ *             network_timeout_seconds?: int|Param, // Deprecated: The "network_timeout_seconds" option is deprecated and will be removed in 2.0.0. Please use "pwa.serviceworker.workbox.resource_caches[].network_timeout" instead. // The network timeout in seconds before cache is called (for warm cache URLs only). // Default: 3
+ *             warm_cache_urls?: list<Param|string|array{ // Default: []
+ *                 path?: scalar|Param|null, // The URL of the shortcut.
+ *                 params?: list<mixed>,
+ *             }>,
+ *             ...<string, mixed>
+ *         },
+ *     },
+ *     speculation_rules?: bool|array{ // Speculation Rules API configuration for prefetching and prerendering pages.
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *         prefetch?: list<array{ // Default: []
+ *             source?: "list"|"document"|Param, // The source type: "list" for explicit URLs, "document" for link matching. // Default: "document"
+ *             urls?: list<Param|string|array{ // Default: []
+ *                 path?: scalar|Param|null, // The URL path or route name.
+ *                 params?: list<mixed>,
+ *             }>,
+ *             selector_matches?: scalar|Param|null, // For "document" source: CSS selector to match links. // Default: null
+ *             href_matches?: scalar|Param|null, // For "document" source: URL pattern to match href attributes. // Default: null
+ *             eagerness?: "immediate"|"eager"|"moderate"|"conservative"|Param, // Eagerness level: "immediate" (viewport), "eager" (hover 200ms), "moderate" (hover 100ms), "conservative" (mousedown/touchstart). // Default: "moderate"
+ *             referrer_policy?: scalar|Param|null, // Referrer policy for the speculative request. // Default: null
+ *         }>,
+ *         prerender?: list<array{ // Default: []
+ *             source?: "list"|"document"|Param, // The source type: "list" for explicit URLs, "document" for link matching. // Default: "document"
+ *             urls?: list<Param|string|array{ // Default: []
+ *                 path?: scalar|Param|null, // The URL path or route name.
+ *                 params?: list<mixed>,
+ *             }>,
+ *             selector_matches?: scalar|Param|null, // For "document" source: CSS selector to match links. // Default: null
+ *             href_matches?: scalar|Param|null, // For "document" source: URL pattern to match href attributes. // Default: null
+ *             eagerness?: "immediate"|"eager"|"moderate"|"conservative"|Param, // Eagerness level. For prerender, "conservative" is recommended. // Default: "conservative"
+ *             referrer_policy?: scalar|Param|null, // Referrer policy for the speculative request. // Default: null
+ *         }>,
+ *     },
+ *     startup_images?: array{ // The images iOS shows while the application is starting up. One image is generated per device and orientation.
+ *         enabled?: bool|Param|null, // Whether startup images are generated. When omitted, they are generated whenever the favicons are enabled, unless "favicons.use_start_image" is false. Omitting it with the favicons enabled is deprecated since 1.6.0: the default becomes false in 2.0.0. // Default: null
+ *         template?: scalar|Param|null, // The Twig template describing the image. When omitted, the source image is simply centered over the background color. // Default: null
+ *         context?: array<string, mixed>,
+ *         default?: array{ // The startup image parameters. When used with "dark", these become the light ones.
+ *             src?: scalar|Param|null, // The path to the image. Can be served by Asset Mapper, an absolute path or a Symfony UX Icon (if the bundle is installed). Falls back to the favicon of the same color scheme. // Default: null
+ *             background_color?: scalar|Param|null, // The background color of the startup image. Falls back to the favicon one, then to the one declared in the Manifest section. // Default: null
+ *             border_radius?: int|Param, // The border radius of the image. Ignored when a template is used. // Default: null
+ *             svg_attr?: array<string, mixed>,
+ *             context?: array<string, mixed>,
+ *         },
+ *         dark?: array{ // The startup image parameters for the dark color scheme.
+ *             src?: scalar|Param|null, // The path to the image. Can be served by Asset Mapper, an absolute path or a Symfony UX Icon (if the bundle is installed). Falls back to the favicon of the same color scheme. // Default: null
+ *             background_color?: scalar|Param|null, // The background color of the startup image. Falls back to the favicon one, then to the one declared in the Manifest section. // Default: null
+ *             border_radius?: int|Param, // The border radius of the image. Ignored when a template is used. // Default: null
+ *             svg_attr?: array<string, mixed>,
+ *             context?: array<string, mixed>,
+ *         },
+ *     },
+ *     translation_domain?: scalar|Param|null, // The translation domain of the translatable values: manifest members, background fetch messages and startup image templates. // Default: "pwa"
+ *     web_client?: scalar|Param|null, // The Panther Client for generating screenshots. If not set, the default client will be used. // Default: null
+ *     user_agent?: scalar|Param|null, // The user agent to use when generating screenshots. When this user agent is detected, the Symfony profiler and debug toolbar will be automatically disabled to ensure screenshots look like production. // Default: "PWAScreenshotBot"
+ * }
+ * @psalm-type StofDoctrineExtensionsConfig = array{
+ *     orm?: array<string, array{ // Default: []
+ *         translatable?: scalar|Param|null, // Default: false
+ *         timestampable?: scalar|Param|null, // Default: false
+ *         blameable?: scalar|Param|null, // Default: false
+ *         sluggable?: scalar|Param|null, // Default: false
+ *         tree?: scalar|Param|null, // Default: false
+ *         loggable?: scalar|Param|null, // Default: false
+ *         ip_traceable?: scalar|Param|null, // Default: false
+ *         sortable?: scalar|Param|null, // Default: false
+ *         softdeleteable?: scalar|Param|null, // Default: false
+ *         uploadable?: scalar|Param|null, // Default: false
+ *         reference_integrity?: scalar|Param|null, // Default: false
+ *     }>,
+ *     mongodb?: array<string, array{ // Default: []
+ *         translatable?: scalar|Param|null, // Default: false
+ *         timestampable?: scalar|Param|null, // Default: false
+ *         blameable?: scalar|Param|null, // Default: false
+ *         sluggable?: scalar|Param|null, // Default: false
+ *         tree?: scalar|Param|null, // Default: false
+ *         loggable?: scalar|Param|null, // Default: false
+ *         ip_traceable?: scalar|Param|null, // Default: false
+ *         sortable?: scalar|Param|null, // Default: false
+ *         softdeleteable?: scalar|Param|null, // Default: false
+ *         uploadable?: scalar|Param|null, // Default: false
+ *         reference_integrity?: scalar|Param|null, // Default: false
+ *     }>,
+ *     class?: array{
+ *         translatable?: scalar|Param|null, // Default: "Gedmo\\Translatable\\TranslatableListener"
+ *         timestampable?: scalar|Param|null, // Default: "Gedmo\\Timestampable\\TimestampableListener"
+ *         blameable?: scalar|Param|null, // Default: "Gedmo\\Blameable\\BlameableListener"
+ *         sluggable?: scalar|Param|null, // Default: "Gedmo\\Sluggable\\SluggableListener"
+ *         tree?: scalar|Param|null, // Default: "Gedmo\\Tree\\TreeListener"
+ *         loggable?: scalar|Param|null, // Default: "Gedmo\\Loggable\\LoggableListener"
+ *         sortable?: scalar|Param|null, // Default: "Gedmo\\Sortable\\SortableListener"
+ *         softdeleteable?: scalar|Param|null, // Default: "Gedmo\\SoftDeleteable\\SoftDeleteableListener"
+ *         uploadable?: scalar|Param|null, // Default: "Gedmo\\Uploadable\\UploadableListener"
+ *         reference_integrity?: scalar|Param|null, // Default: "Gedmo\\ReferenceIntegrity\\ReferenceIntegrityListener"
+ *     },
+ *     softdeleteable?: array{
+ *         handle_post_flush_event?: bool|Param, // Default: false
+ *     },
+ *     uploadable?: array{
+ *         default_file_path?: scalar|Param|null, // Default: null
+ *         mime_type_guesser_class?: scalar|Param|null, // Default: "Stof\\DoctrineExtensionsBundle\\Uploadable\\MimeTypeGuesserAdapter"
+ *         default_file_info_class?: scalar|Param|null, // Default: "Stof\\DoctrineExtensionsBundle\\Uploadable\\UploadedFileInfo"
+ *         validate_writable_directory?: bool|Param, // Default: true
+ *     },
+ *     default_locale?: scalar|Param|null, // Default: "en"
+ *     translation_fallback?: bool|Param, // Default: false
+ *     persist_default_translation?: bool|Param, // Default: false
+ *     skip_translation_on_load?: bool|Param, // Default: false
+ *     metadata_cache_pool?: scalar|Param|null, // Default: null
+ * }
+ * @psalm-type DebugConfig = array{
+ *     max_items?: int|Param, // Max number of displayed items past the first level, -1 means no limit. // Default: 2500
+ *     min_depth?: int|Param, // Minimum tree depth to clone all the items, 1 is default. // Default: 1
+ *     max_string_length?: int|Param, // Max length of displayed strings, -1 means no limit. // Default: -1
+ *     dump_destination?: scalar|Param|null, // A stream URL where dumps should be written to. // Resolved at compile time // Default: null
+ *     theme?: "dark"|"light"|Param, // Changes the color of the dump() output when rendered directly on the templating. "dark" (default) or "light". // Default: "dark"
+ * }
+ * @psalm-type MakerConfig = array{
+ *     root_namespace?: scalar|Param|null, // Default: "App"
+ *     generate_final_classes?: bool|Param, // Default: true
+ *     generate_final_entities?: bool|Param, // Default: false
+ * }
+ * @psalm-type MonologConfig = array{
+ *     use_microseconds?: scalar|Param|null, // Default: true
+ *     timezone?: string|Param, // The timezone used for the timestamp of every log record (e.g. "UTC" or "Europe/Paris"). Defaults to the PHP default timezone. // Default: null
+ *     channels?: list<scalar|Param|null>,
+ *     handlers?: array<string, array{ // Default: []
+ *         type?: scalar|Param|null,
+ *         id?: scalar|Param|null,
+ *         enabled?: bool|Param, // Default: true
+ *         priority?: scalar|Param|null, // Default: 0
+ *         level?: scalar|Param|null, // Default: "DEBUG"
+ *         bubble?: bool|Param, // Default: true
+ *         interactive_only?: bool|Param, // Default: false
+ *         app_name?: scalar|Param|null, // Default: null
+ *         include_stacktraces?: bool|Param, // Default: false
+ *         base_path?: scalar|Param|null, // Default: null
+ *         process_psr_3_messages?: array{
+ *             enabled?: bool|Param|null, // Default: null
+ *             date_format?: scalar|Param|null,
+ *             remove_used_context_fields?: bool|Param,
+ *             ...<string, mixed>
+ *         },
+ *         path?: scalar|Param|null, // Default: "%kernel.logs_dir%/%kernel.environment%.log"
+ *         file_permission?: scalar|Param|null, // Default: null
+ *         use_locking?: bool|Param, // Default: false
+ *         filename_format?: scalar|Param|null, // Default: "{filename}-{date}"
+ *         date_format?: scalar|Param|null, // Default: "Y-m-d"
+ *         ident?: scalar|Param|null, // Default: "php"
+ *         logopts?: scalar|Param|null, // Default: 1
+ *         facility?: scalar|Param|null, // Default: "user"
+ *         max_files?: scalar|Param|null, // Default: 0
+ *         action_level?: scalar|Param|null, // Default: "WARNING"
+ *         activation_strategy?: scalar|Param|null, // Default: null
+ *         stop_buffering?: bool|Param, // Default: true
+ *         passthru_level?: scalar|Param|null, // Default: null
+ *         excluded_http_codes?: list<array{ // Default: []
+ *             code?: scalar|Param|null,
+ *             urls?: list<scalar|Param|null>,
+ *         }>,
+ *         accepted_levels?: list<scalar|Param|null>,
+ *         min_level?: scalar|Param|null, // Default: "DEBUG"
+ *         max_level?: scalar|Param|null, // Default: "EMERGENCY"
+ *         buffer_size?: scalar|Param|null, // Default: 0
+ *         flush_on_overflow?: bool|Param, // Default: false
+ *         handler?: scalar|Param|null,
+ *         url?: scalar|Param|null,
+ *         exchange?: scalar|Param|null,
+ *         exchange_name?: scalar|Param|null, // Default: "log"
+ *         channel?: scalar|Param|null, // Default: null
+ *         bot_name?: scalar|Param|null, // Default: "Monolog"
+ *         use_attachment?: scalar|Param|null, // Default: true
+ *         use_short_attachment?: scalar|Param|null, // Default: false
+ *         include_extra?: scalar|Param|null, // Default: false
+ *         icon_emoji?: scalar|Param|null, // Default: null
+ *         webhook_url?: scalar|Param|null,
+ *         exclude_fields?: list<scalar|Param|null>,
+ *         token?: scalar|Param|null,
+ *         region?: scalar|Param|null,
+ *         source?: scalar|Param|null,
+ *         use_ssl?: bool|Param, // Default: true
+ *         user?: mixed,
+ *         title?: scalar|Param|null, // Default: null
+ *         host?: scalar|Param|null, // Default: null
+ *         port?: scalar|Param|null, // Default: 514
+ *         rfc?: scalar|Param|null, // Default: 1
+ *         config?: list<scalar|Param|null>,
+ *         members?: list<scalar|Param|null>,
+ *         connection_string?: scalar|Param|null,
+ *         timeout?: scalar|Param|null,
+ *         time?: scalar|Param|null, // Default: 60
+ *         deduplication_level?: scalar|Param|null, // Default: 400
+ *         store?: scalar|Param|null, // Default: null
+ *         connection_timeout?: scalar|Param|null,
+ *         persistent?: bool|Param,
+ *         message_type?: scalar|Param|null, // Default: 0
+ *         expand_newlines?: bool|Param, // Default: false
+ *         parse_mode?: scalar|Param|null, // Default: null
+ *         disable_webpage_preview?: bool|Param|null, // Default: null
+ *         disable_notification?: bool|Param|null, // Default: null
+ *         split_long_messages?: bool|Param, // Default: false
+ *         delay_between_messages?: bool|Param, // Default: false
+ *         topic?: int|Param, // Default: null
+ *         factor?: int|Param, // Default: 1
+ *         tags?: Param|string|list<scalar|Param|null>,
+ *         console_formatter_options?: mixed, // Default: []
+ *         formatter?: scalar|Param|null,
+ *         nested?: bool|Param, // Default: false
+ *         publisher?: Param|string|array{
+ *             id?: scalar|Param|null,
+ *             hostname?: scalar|Param|null,
+ *             port?: scalar|Param|null, // Default: 12201
+ *             chunk_size?: scalar|Param|null, // Default: 1420
+ *             encoder?: "json"|"compressed_json"|Param,
+ *         },
+ *         mongodb?: Param|string|array{
+ *             id?: scalar|Param|null, // ID of a MongoDB\Client service
+ *             uri?: scalar|Param|null,
+ *             username?: scalar|Param|null,
+ *             password?: scalar|Param|null,
+ *             database?: scalar|Param|null, // Default: "monolog"
+ *             collection?: scalar|Param|null, // Default: "logs"
+ *         },
+ *         elasticsearch?: Param|string|array{
+ *             id?: scalar|Param|null,
+ *             hosts?: list<scalar|Param|null>,
+ *             host?: scalar|Param|null,
+ *             port?: scalar|Param|null, // Default: 9200
+ *             transport?: scalar|Param|null, // Default: "Http"
+ *             user?: scalar|Param|null, // Default: null
+ *             password?: scalar|Param|null, // Default: null
+ *         },
+ *         index?: scalar|Param|null, // Default: "monolog"
+ *         document_type?: scalar|Param|null, // Default: "logs"
+ *         ignore_error?: scalar|Param|null, // Default: false
+ *         redis?: Param|string|array{
+ *             id?: scalar|Param|null,
+ *             host?: scalar|Param|null,
+ *             password?: scalar|Param|null, // Default: null
+ *             port?: scalar|Param|null, // Default: 6379
+ *             database?: scalar|Param|null, // Default: 0
+ *             key_name?: scalar|Param|null, // Default: "monolog_redis"
+ *         },
+ *         predis?: Param|string|array{ // Deprecated: The "predis" option is deprecated and ignored, use the "redis" option to configure the Predis client.
+ *             id?: scalar|Param|null,
+ *             host?: scalar|Param|null,
+ *         },
+ *         from_email?: scalar|Param|null,
+ *         to_email?: Param|string|list<scalar|Param|null>,
+ *         subject?: scalar|Param|null,
+ *         content_type?: scalar|Param|null, // Default: null
+ *         headers?: list<scalar|Param|null>,
  *         parameters?: list<scalar|Param|null>,
- *         template?: scalar|Param|null, // Default: "@SchebTwoFactor/Authentication/form.html.twig"
+ *         mailer?: scalar|Param|null, // Default: null
+ *         email_prototype?: Param|string|array{
+ *             id?: scalar|Param|null,
+ *             method?: scalar|Param|null, // Default: null
+ *         },
+ *         verbosity_levels?: array{
+ *             VERBOSITY_QUIET?: scalar|Param|null, // Default: "ERROR"
+ *             VERBOSITY_NORMAL?: scalar|Param|null, // Default: "WARNING"
+ *             VERBOSITY_VERBOSE?: scalar|Param|null, // Default: "NOTICE"
+ *             VERBOSITY_VERY_VERBOSE?: scalar|Param|null, // Default: "INFO"
+ *             VERBOSITY_DEBUG?: scalar|Param|null, // Default: "DEBUG"
+ *         },
+ *         channels?: Param|string|array{
+ *             type?: scalar|Param|null,
+ *             elements?: list<scalar|Param|null>,
+ *             ...<string, mixed>
+ *         },
+ *     }>,
+ * }
+ * @psalm-type CropperjsConfig = array{
+ *     driver?: "gd"|"imagick"|"vips"|Param, // The Intervention Image driver used for server-side cropping. // Default: "gd"
+ *     driver_service?: scalar|Param|null, // Service id of a custom Intervention\Image\Interfaces\DriverInterface. When set, it takes precedence over "driver". // Default: null
+ * }
+ * @psalm-type UxMapConfig = array{
+ *     renderer?: scalar|Param|null, // Default: null
+ *     google_maps?: array{
+ *         default_map_id?: scalar|Param|null, // Default: null
+ *     },
+ * }
+ * @psalm-type UxIconsConfig = array{
+ *     icon_dir?: scalar|Param|null, // The local directory where icons are stored. // Default: "%kernel.project_dir%/assets/icons"
+ *     default_icon_attributes?: array<string, scalar|Param|null>,
+ *     icon_sets?: array<string, array{ // the icon set prefix (e.g. "acme") // Default: []
+ *         path?: scalar|Param|null, // The local icon set directory path. (cannot be used with 'alias')
+ *         alias?: scalar|Param|null, // The remote icon set identifier. (cannot be used with 'path')
+ *         icon_attributes?: array<string, scalar|Param|null>,
+ *         suffixes?: array<string, array{ // The suffix name (e.g. "solid", "20-solid") // Default: []
+ *             icon_attributes?: array<string, scalar|Param|null>,
+ *         }>,
+ *     }>,
+ *     aliases?: array<string, string|Param>,
+ *     iconify?: bool|array{ // Configuration for the remote icon service.
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         on_demand?: bool|Param, // Whether to download icons "on demand". // Default: true
+ *         auto_lock?: bool|Param, // Persist "on demand" icons to the local icon directory (see "icon_dir"). Recommended in dev only. Requires "on_demand" to be enabled. // Default: false
+ *         endpoint?: scalar|Param|null, // The endpoint for the Iconify icons API. // Default: "https://api.iconify.design"
+ *     },
+ *     ignore_not_found?: bool|Param, // Ignore error when an icon is not found. Set to 'true' to fail silently. // Default: false
+ * }
+ * @psalm-type UxInspectorConfig = array{
+ *     enabled?: bool|Param, // Enable the inspector. It stays off when kernel.debug is false. // Default: true
+ *     pull_tab?: bool|Param, // Display a small pull tab on the right edge of the screen to open the Inspector. // Default: true
+ *     exclude_paths?: list<scalar|Param|null>,
+ *     ignore_selectors?: list<scalar|Param|null>,
+ * }
+ * @psalm-type TwigComponentConfig = array{
+ *     defaults?: array<string, Param|string|array{ // Default: []
+ *         template_directory?: scalar|Param|null, // Default: "components"
+ *         name_prefix?: scalar|Param|null, // Default: ""
+ *     }>,
+ *     anonymous_template_directory?: scalar|Param|null, // Defaults to `components`
+ *     profiler?: bool|array{ // Enables the profiler for Twig Component
+ *         enabled?: bool|Param, // Default: "%kernel.debug%"
+ *         collect_components?: bool|Param, // Collect components instances // Default: true
+ *     },
+ * }
+ * @psalm-type LiveComponentConfig = array{
+ *     secret?: scalar|Param|null, // The secret used to compute fingerprints and checksums // Default: "%kernel.secret%"
+ *     fetch_credentials?: "same-origin"|"include"|"omit"|Param, // The default fetch credentials mode for all Live Components ('same-origin', 'include', 'omit') // Default: "same-origin"
+ * }
+ * @psalm-type UxToolkitConfig = array{
+ *     components?: array{ // Where "ux:install" installs the Twig components of recipes.
+ *         dir?: scalar|Param|null, // The directory TwigComponent loads anonymous components from, relative to the project directory. It must match your configuration: the Twig "default_path" followed by the TwigComponent "anonymous_template_directory". // Default: "templates/components"
+ *         subdirectory?: scalar|Param|null, // A subdirectory of "dir" to install the components in. Their names get it as a prefix, which the installer adds to the copied files, e.g. "<twig:ui:Button>" for "ui". // Default: null
+ *     },
+ *     controllers?: array{ // Where "ux:install" installs the Stimulus controllers of recipes.
+ *         dir?: scalar|Param|null, // The directory your Stimulus setup loads controllers from, relative to the project directory. It must match your configuration: an entry of "stimulus.controller_paths" with AssetMapper, the "controllersDir" option with Reprise, or the directory passed to "require.context()" with Webpack Encore. // Default: "assets/controllers"
+ *         subdirectory?: scalar|Param|null, // A subdirectory of "dir" to install the controllers in. Their identifiers get it as a prefix, which the installer adds to the copied files, e.g. "ui--dialog" for "ui". // Default: null
+ *     },
+ *     preview?: bool|array{ // Wires the preview assets of kits into AssetMapper, Tailwind and the importmap.
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *         kits?: list<scalar|Param|null>,
+ *     },
+ * }
+ * @psalm-type TurboConfig = array{
+ *     broadcast?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         entity_template_prefixes?: list<scalar|Param|null>,
+ *         doctrine_orm?: bool|array{ // Enable the Doctrine ORM integration
+ *             enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         },
+ *     },
+ *     default_transport?: scalar|Param|null, // Default: "default"
+ *     mercure?: array{
+ *         ignore_cookie_domain_errors?: bool|Param, // Render nothing and log a warning, instead of failing, when the authorization cookie of a private stream source cannot be created because the page is served on another domain than the hub // Default: false
+ *     },
+ * }
+ * @psalm-type SymfonycastsResetPasswordConfig = array{
+ *     request_password_repository?: scalar|Param|null, // A class that implements ResetPasswordRequestRepositoryInterface - usually your ResetPasswordRequestRepository.
+ *     lifetime?: int|Param, // The length of time in seconds that a password reset request is valid for after it is created. // Default: 3600
+ *     throttle_limit?: int|Param, // Another password reset cannot be made faster than this throttle time in seconds. // Default: 3600
+ *     enable_garbage_collection?: bool|Param, // Enable/Disable automatic garbage collection. // Default: true
+ * }
+ * @psalm-type SymfonycastsSassConfig = array{
+ *     root_sass?: list<scalar|Param|null>,
+ *     binary?: scalar|Param|null, // The Sass binary to use // Default: null
+ *     search_for_binary?: scalar|Param|null, // Whether to search for the Sass binary in the system PATH // Default: true
+ *     sass_options?: array{
+ *         style?: "compressed"|"expanded"|Param, // The style of the generated CSS: compressed or expanded. // Default: "expanded"
+ *         charset?: bool|Param, // Whether to include the charset declaration in the generated Sass.
+ *         error_css?: bool|Param, // Emit a CSS file when an error occurs.
+ *         source_map?: bool|Param, // Whether to generate source maps. // Default: true
+ *         embed_sources?: bool|Param, // Embed source file contents in source maps.
+ *         embed_source_map?: bool|Param, // Embed source map contents in CSS. // Default: "%kernel.debug%"
+ *         load_path?: list<scalar|Param|null>,
+ *         quiet?: bool|Param, // Don't print warnings.
+ *         quiet_deps?: bool|Param, // Don't print compiler warnings from dependencies.
+ *         stop_on_error?: bool|Param, // Don't compile more files once an error is encountered.
+ *         trace?: bool|Param, // Print full Dart stack traces for exceptions.
+ *     },
+ *     embed_sourcemap?: bool|Param|null, // Deprecated: Option "embed_sourcemap" at "symfonycasts_sass.embed_sourcemap" is deprecated. Use "sass_options.embed_source_map" instead". // Default: null
+ * }
+ * @psalm-type SymfonycastsVerifyEmailConfig = array{
+ *     lifetime?: int|Param, // The length of time in seconds that a signed URI is valid for after it is created. // Default: 3600
+ * }
+ * @psalm-type EasyLogConfig = array{
+ *     log_path?: scalar|Param|null, // Path where readable log file will be located // Default: "%kernel.logs_dir%/%kernel.environment%-readable.log"
+ *     max_line_length?: int|Param, // Max line length in log file // Default: 120
+ *     prefix_length?: int|Param, // Prefix length in log file // Default: 2
+ *     ignored_routes?: list<scalar|Param|null>,
+ * }
+ * @psalm-type ZenstruckFoundryConfig = array{
+ *     auto_refresh_proxies?: bool|Param|null, // Deprecated: Since 2.0 auto_refresh_proxies defaults to true and this configuration has no effect. // Whether to auto-refresh proxies by default (https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#auto-refresh) // Default: null
+ *     enable_auto_refresh_with_lazy_objects?: bool|Param|null, // Enable auto-refresh using PHP 8.4 lazy objects (cannot be enabled if PHP < 8.4). // Default: null
+ *     faker?: array{ // Configure the faker used by your factories.
+ *         locale?: scalar|Param|null, // The default locale to use for faker. // Default: null
+ *         seed?: scalar|Param|null, // Deprecated: The "faker.seed" configuration is deprecated and will be removed in 3.0. Use environment variable "FOUNDRY_FAKER_SEED" instead. // Random number generator seed to produce the same fake values every run. // Default: null
+ *         manage_seed?: bool|Param, // Automatically manage faker seed to ensure consistent data between test runs. // Default: true
+ *         service?: scalar|Param|null, // Service id for custom faker instance. // Default: null
+ *     },
+ *     instantiator?: array{ // Configure the default instantiator used by your object factories.
+ *         use_constructor?: bool|Param, // Use the constructor to instantiate objects. // Default: true
+ *         allow_extra_attributes?: bool|Param, // Whether or not to skip attributes that do not correspond to properties. // Default: false
+ *         always_force_properties?: bool|Param, // Whether or not to skip setters and force set object properties (public/private/protected) directly. // Default: false
+ *         service?: scalar|Param|null, // Service id of your custom instantiator. // Default: null
+ *     },
+ *     global_state?: list<scalar|Param|null>,
+ *     persistence?: array{
+ *         flush_once?: bool|Param, // Flush only once per call of `PersistentObjectFactory::create()` in userland. // Default: false
+ *     },
+ *     orm?: array{
+ *         auto_persist?: bool|Param, // Deprecated: Since 2.4 auto_persist defaults to true and this configuration has no effect. // Automatically persist entities when created. // Default: true
+ *         reset?: array{
+ *             connections?: list<scalar|Param|null>,
+ *             entity_managers?: list<scalar|Param|null>,
+ *             mode?: null|\Zenstruck\Foundry\ORM\ResetDatabase\ResetDatabaseMode::SCHEMA|\Zenstruck\Foundry\ORM\ResetDatabase\ResetDatabaseMode::MIGRATE|\Zenstruck\Foundry\ORM\ResetDatabase\ResetDatabaseMode::AUTO|"schema"|"migrate"|"auto"|Param, // Reset mode to use with ResetDatabase trait ("auto" migrates if the app has migrations, otherwise resets the schema) // Default: null
+ *             migrations?: array{
+ *                 configurations?: list<scalar|Param|null>,
+ *             },
+ *         },
+ *     },
+ *     mongo?: array{
+ *         auto_persist?: bool|Param, // Deprecated: Since 2.4 auto_persist defaults to true and this configuration has no effect. // Automatically persist documents when created. // Default: true
+ *         reset?: array{
+ *             document_managers?: list<scalar|Param|null>,
+ *         },
+ *     },
+ *     make_factory?: array{
+ *         default_namespace?: scalar|Param|null, // Default namespace where factories will be created by maker. // Default: "Factory"
+ *         add_hints?: bool|Param, // Add "beginner" hints in the created factory. // Default: true
+ *     },
+ *     make_story?: array{
+ *         default_namespace?: scalar|Param|null, // Default namespace where stories will be created by maker. // Default: "Story"
  *     },
  * }
  * @psalm-type ConfigType = array{
@@ -3783,19 +3871,11 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     mailer?: MailerConfig,
  *     notifier?: NotifierConfig,
  *     framework?: FrameworkConfig,
- *     doctrine?: DoctrineConfig,
- *     doctrine_migrations?: DoctrineMigrationsConfig,
- *     twig?: TwigConfig,
- *     stimulus?: StimulusConfig,
- *     turbo?: TurboConfig,
- *     twig_extra?: TwigExtraConfig,
- *     security?: SecurityConfig,
- *     monolog?: MonologConfig,
- *     symfonycasts_reset_password?: SymfonycastsResetPasswordConfig,
- *     symfonycasts_sass?: SymfonycastsSassConfig,
- *     symfonycasts_verify_email?: SymfonycastsVerifyEmailConfig,
  *     api_platform?: ApiPlatformConfig,
+ *     doctrine?: DoctrineConfig,
+ *     twig?: TwigConfig,
  *     fos_ck_editor?: FosCkEditorConfig,
+ *     security?: SecurityConfig,
  *     hwi_oauth?: HwiOauthConfig,
  *     jbtronics_settings?: JbtronicsSettingsConfig,
  *     knp_menu?: KnpMenuConfig,
@@ -3803,17 +3883,13 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     flysystem?: FlysystemConfig,
  *     nelmio_api_doc?: NelmioApiDocConfig,
  *     nelmio_cors?: NelmioCorsConfig,
+ *     twig_extra?: TwigExtraConfig,
  *     misd_phone_number?: MisdPhoneNumberConfig,
  *     pyrrah_gravatar?: PyrrahGravatarConfig,
+ *     stimulus?: StimulusConfig,
  *     rekalogika_file?: RekalogikaFileConfig,
- *     sonata_intl?: SonataIntlConfig,
- *     pwa?: PwaConfig,
- *     stof_doctrine_extensions?: StofDoctrineExtensionsConfig,
- *     cropperjs?: CropperjsConfig,
- *     ux_map?: UxMapConfig,
- *     ux_icons?: UxIconsConfig,
- *     twig_component?: TwigComponentConfig,
- *     live_component?: LiveComponentConfig,
+ *     scheb_two_factor?: SchebTwoFactorConfig,
+ *     sensiolabs_minify?: SensiolabsMinifyConfig,
  *     sfs_translatable?: SfsTranslatableConfig,
  *     sfs_cms_sections?: SfsCmsSectionsConfig,
  *     sfs_twig_extra?: SfsTwigExtraConfig,
@@ -3823,8 +3899,20 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     sfs_account?: SfsAccountConfig,
  *     sfs_cms?: SfsCmsConfig,
  *     sfs_cms_blog?: SfsCmsBlogConfig,
- *     sensiolabs_minify?: SensiolabsMinifyConfig,
- *     scheb_two_factor?: SchebTwoFactorConfig,
+ *     doctrine_migrations?: DoctrineMigrationsConfig,
+ *     sonata_intl?: SonataIntlConfig,
+ *     pwa?: PwaConfig,
+ *     stof_doctrine_extensions?: StofDoctrineExtensionsConfig,
+ *     monolog?: MonologConfig,
+ *     cropperjs?: CropperjsConfig,
+ *     ux_map?: UxMapConfig,
+ *     ux_icons?: UxIconsConfig,
+ *     twig_component?: TwigComponentConfig,
+ *     live_component?: LiveComponentConfig,
+ *     turbo?: TurboConfig,
+ *     symfonycasts_reset_password?: SymfonycastsResetPasswordConfig,
+ *     symfonycasts_sass?: SymfonycastsSassConfig,
+ *     symfonycasts_verify_email?: SymfonycastsVerifyEmailConfig,
  *     "when@dev"?: array{
  *         imports?: ImportsConfig,
  *         parameters?: ParametersConfig,
@@ -3849,49 +3937,30 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         mailer?: MailerConfig,
  *         notifier?: NotifierConfig,
  *         framework?: FrameworkConfig,
- *         doctrine?: DoctrineConfig,
- *         doctrine_migrations?: DoctrineMigrationsConfig,
- *         debug?: DebugConfig,
- *         twig?: TwigConfig,
- *         web_profiler?: WebProfilerConfig,
- *         stimulus?: StimulusConfig,
- *         turbo?: TurboConfig,
- *         twig_extra?: TwigExtraConfig,
- *         security?: SecurityConfig,
- *         monolog?: MonologConfig,
- *         maker?: MakerConfig,
- *         symfonycasts_reset_password?: SymfonycastsResetPasswordConfig,
- *         symfonycasts_sass?: SymfonycastsSassConfig,
- *         symfonycasts_verify_email?: SymfonycastsVerifyEmailConfig,
- *         kocal_biome_js?: KocalBiomeJsConfig,
- *         doctrine_diagram?: DoctrineDiagramConfig,
- *         zenstruck_foundry?: ZenstruckFoundryConfig,
  *         api_platform?: ApiPlatformConfig,
+ *         doctrine?: DoctrineConfig,
+ *         twig?: TwigConfig,
  *         fos_ck_editor?: FosCkEditorConfig,
+ *         security?: SecurityConfig,
  *         hwi_oauth?: HwiOauthConfig,
+ *         doctrine_diagram?: DoctrineDiagramConfig,
  *         jbtronics_settings?: JbtronicsSettingsConfig,
  *         knp_menu?: KnpMenuConfig,
  *         knp_paginator?: KnpPaginatorConfig,
+ *         kocal_biome_js?: KocalBiomeJsConfig,
  *         flysystem?: FlysystemConfig,
  *         optimization_advisor?: OptimizationAdvisorConfig,
  *         nelmio_api_doc?: NelmioApiDocConfig,
  *         nelmio_cors?: NelmioCorsConfig,
+ *         twig_extra?: TwigExtraConfig,
+ *         web_profiler?: WebProfilerConfig,
  *         nowo_twig_inspector?: NowoTwigInspectorConfig,
  *         misd_phone_number?: MisdPhoneNumberConfig,
  *         pyrrah_gravatar?: PyrrahGravatarConfig,
+ *         stimulus?: StimulusConfig,
  *         rekalogika_file?: RekalogikaFileConfig,
- *         sonata_intl?: SonataIntlConfig,
- *         ignition?: IgnitionConfig,
- *         pwa?: PwaConfig,
- *         stof_doctrine_extensions?: StofDoctrineExtensionsConfig,
- *         cropperjs?: CropperjsConfig,
- *         ux_map?: UxMapConfig,
- *         ux_icons?: UxIconsConfig,
- *         ux_inspector?: UxInspectorConfig,
- *         twig_component?: TwigComponentConfig,
- *         live_component?: LiveComponentConfig,
- *         ux_toolkit?: UxToolkitConfig,
- *         easy_log?: EasyLogConfig,
+ *         scheb_two_factor?: SchebTwoFactorConfig,
+ *         sensiolabs_minify?: SensiolabsMinifyConfig,
  *         sfs_translatable?: SfsTranslatableConfig,
  *         sfs_cms_sections?: SfsCmsSectionsConfig,
  *         sfs_twig_extra?: SfsTwigExtraConfig,
@@ -3901,8 +3970,27 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         sfs_account?: SfsAccountConfig,
  *         sfs_cms?: SfsCmsConfig,
  *         sfs_cms_blog?: SfsCmsBlogConfig,
- *         sensiolabs_minify?: SensiolabsMinifyConfig,
- *         scheb_two_factor?: SchebTwoFactorConfig,
+ *         doctrine_migrations?: DoctrineMigrationsConfig,
+ *         sonata_intl?: SonataIntlConfig,
+ *         ignition?: IgnitionConfig,
+ *         pwa?: PwaConfig,
+ *         stof_doctrine_extensions?: StofDoctrineExtensionsConfig,
+ *         debug?: DebugConfig,
+ *         maker?: MakerConfig,
+ *         monolog?: MonologConfig,
+ *         cropperjs?: CropperjsConfig,
+ *         ux_map?: UxMapConfig,
+ *         ux_icons?: UxIconsConfig,
+ *         ux_inspector?: UxInspectorConfig,
+ *         twig_component?: TwigComponentConfig,
+ *         live_component?: LiveComponentConfig,
+ *         ux_toolkit?: UxToolkitConfig,
+ *         turbo?: TurboConfig,
+ *         symfonycasts_reset_password?: SymfonycastsResetPasswordConfig,
+ *         symfonycasts_sass?: SymfonycastsSassConfig,
+ *         symfonycasts_verify_email?: SymfonycastsVerifyEmailConfig,
+ *         easy_log?: EasyLogConfig,
+ *         zenstruck_foundry?: ZenstruckFoundryConfig,
  *     },
  *     "when@prod"?: array{
  *         imports?: ImportsConfig,
@@ -3928,19 +4016,11 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         mailer?: MailerConfig,
  *         notifier?: NotifierConfig,
  *         framework?: FrameworkConfig,
- *         doctrine?: DoctrineConfig,
- *         doctrine_migrations?: DoctrineMigrationsConfig,
- *         twig?: TwigConfig,
- *         stimulus?: StimulusConfig,
- *         turbo?: TurboConfig,
- *         twig_extra?: TwigExtraConfig,
- *         security?: SecurityConfig,
- *         monolog?: MonologConfig,
- *         symfonycasts_reset_password?: SymfonycastsResetPasswordConfig,
- *         symfonycasts_sass?: SymfonycastsSassConfig,
- *         symfonycasts_verify_email?: SymfonycastsVerifyEmailConfig,
  *         api_platform?: ApiPlatformConfig,
+ *         doctrine?: DoctrineConfig,
+ *         twig?: TwigConfig,
  *         fos_ck_editor?: FosCkEditorConfig,
+ *         security?: SecurityConfig,
  *         hwi_oauth?: HwiOauthConfig,
  *         jbtronics_settings?: JbtronicsSettingsConfig,
  *         knp_menu?: KnpMenuConfig,
@@ -3948,17 +4028,13 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         flysystem?: FlysystemConfig,
  *         nelmio_api_doc?: NelmioApiDocConfig,
  *         nelmio_cors?: NelmioCorsConfig,
+ *         twig_extra?: TwigExtraConfig,
  *         misd_phone_number?: MisdPhoneNumberConfig,
  *         pyrrah_gravatar?: PyrrahGravatarConfig,
+ *         stimulus?: StimulusConfig,
  *         rekalogika_file?: RekalogikaFileConfig,
- *         sonata_intl?: SonataIntlConfig,
- *         pwa?: PwaConfig,
- *         stof_doctrine_extensions?: StofDoctrineExtensionsConfig,
- *         cropperjs?: CropperjsConfig,
- *         ux_map?: UxMapConfig,
- *         ux_icons?: UxIconsConfig,
- *         twig_component?: TwigComponentConfig,
- *         live_component?: LiveComponentConfig,
+ *         scheb_two_factor?: SchebTwoFactorConfig,
+ *         sensiolabs_minify?: SensiolabsMinifyConfig,
  *         sfs_translatable?: SfsTranslatableConfig,
  *         sfs_cms_sections?: SfsCmsSectionsConfig,
  *         sfs_twig_extra?: SfsTwigExtraConfig,
@@ -3968,8 +4044,20 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         sfs_account?: SfsAccountConfig,
  *         sfs_cms?: SfsCmsConfig,
  *         sfs_cms_blog?: SfsCmsBlogConfig,
- *         sensiolabs_minify?: SensiolabsMinifyConfig,
- *         scheb_two_factor?: SchebTwoFactorConfig,
+ *         doctrine_migrations?: DoctrineMigrationsConfig,
+ *         sonata_intl?: SonataIntlConfig,
+ *         pwa?: PwaConfig,
+ *         stof_doctrine_extensions?: StofDoctrineExtensionsConfig,
+ *         monolog?: MonologConfig,
+ *         cropperjs?: CropperjsConfig,
+ *         ux_map?: UxMapConfig,
+ *         ux_icons?: UxIconsConfig,
+ *         twig_component?: TwigComponentConfig,
+ *         live_component?: LiveComponentConfig,
+ *         turbo?: TurboConfig,
+ *         symfonycasts_reset_password?: SymfonycastsResetPasswordConfig,
+ *         symfonycasts_sass?: SymfonycastsSassConfig,
+ *         symfonycasts_verify_email?: SymfonycastsVerifyEmailConfig,
  *     },
  *     "when@test"?: array{
  *         imports?: ImportsConfig,
@@ -3995,24 +4083,14 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         mailer?: MailerConfig,
  *         notifier?: NotifierConfig,
  *         framework?: FrameworkConfig,
- *         doctrine?: DoctrineConfig,
- *         doctrine_migrations?: DoctrineMigrationsConfig,
- *         twig?: TwigConfig,
- *         web_profiler?: WebProfilerConfig,
- *         stimulus?: StimulusConfig,
- *         turbo?: TurboConfig,
- *         twig_extra?: TwigExtraConfig,
- *         security?: SecurityConfig,
- *         monolog?: MonologConfig,
- *         symfonycasts_reset_password?: SymfonycastsResetPasswordConfig,
- *         symfonycasts_sass?: SymfonycastsSassConfig,
- *         symfonycasts_verify_email?: SymfonycastsVerifyEmailConfig,
- *         doctrine_diagram?: DoctrineDiagramConfig,
- *         zenstruck_foundry?: ZenstruckFoundryConfig,
  *         api_platform?: ApiPlatformConfig,
+ *         doctrine?: DoctrineConfig,
  *         dama_doctrine_test?: DamaDoctrineTestConfig,
+ *         twig?: TwigConfig,
  *         fos_ck_editor?: FosCkEditorConfig,
+ *         security?: SecurityConfig,
  *         hwi_oauth?: HwiOauthConfig,
+ *         doctrine_diagram?: DoctrineDiagramConfig,
  *         jbtronics_settings?: JbtronicsSettingsConfig,
  *         knp_menu?: KnpMenuConfig,
  *         knp_paginator?: KnpPaginatorConfig,
@@ -4020,20 +4098,15 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         optimization_advisor?: OptimizationAdvisorConfig,
  *         nelmio_api_doc?: NelmioApiDocConfig,
  *         nelmio_cors?: NelmioCorsConfig,
+ *         twig_extra?: TwigExtraConfig,
+ *         web_profiler?: WebProfilerConfig,
  *         nowo_twig_inspector?: NowoTwigInspectorConfig,
  *         misd_phone_number?: MisdPhoneNumberConfig,
  *         pyrrah_gravatar?: PyrrahGravatarConfig,
+ *         stimulus?: StimulusConfig,
  *         rekalogika_file?: RekalogikaFileConfig,
- *         sonata_intl?: SonataIntlConfig,
- *         pwa?: PwaConfig,
- *         stof_doctrine_extensions?: StofDoctrineExtensionsConfig,
- *         cropperjs?: CropperjsConfig,
- *         ux_map?: UxMapConfig,
- *         ux_icons?: UxIconsConfig,
- *         twig_component?: TwigComponentConfig,
- *         live_component?: LiveComponentConfig,
- *         ux_toolkit?: UxToolkitConfig,
- *         easy_log?: EasyLogConfig,
+ *         scheb_two_factor?: SchebTwoFactorConfig,
+ *         sensiolabs_minify?: SensiolabsMinifyConfig,
  *         sfs_translatable?: SfsTranslatableConfig,
  *         sfs_cms_sections?: SfsCmsSectionsConfig,
  *         sfs_twig_extra?: SfsTwigExtraConfig,
@@ -4043,8 +4116,23 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         sfs_account?: SfsAccountConfig,
  *         sfs_cms?: SfsCmsConfig,
  *         sfs_cms_blog?: SfsCmsBlogConfig,
- *         sensiolabs_minify?: SensiolabsMinifyConfig,
- *         scheb_two_factor?: SchebTwoFactorConfig,
+ *         doctrine_migrations?: DoctrineMigrationsConfig,
+ *         sonata_intl?: SonataIntlConfig,
+ *         pwa?: PwaConfig,
+ *         stof_doctrine_extensions?: StofDoctrineExtensionsConfig,
+ *         monolog?: MonologConfig,
+ *         cropperjs?: CropperjsConfig,
+ *         ux_map?: UxMapConfig,
+ *         ux_icons?: UxIconsConfig,
+ *         twig_component?: TwigComponentConfig,
+ *         live_component?: LiveComponentConfig,
+ *         ux_toolkit?: UxToolkitConfig,
+ *         turbo?: TurboConfig,
+ *         symfonycasts_reset_password?: SymfonycastsResetPasswordConfig,
+ *         symfonycasts_sass?: SymfonycastsSassConfig,
+ *         symfonycasts_verify_email?: SymfonycastsVerifyEmailConfig,
+ *         easy_log?: EasyLogConfig,
+ *         zenstruck_foundry?: ZenstruckFoundryConfig,
  *     },
  *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias
  *         imports?: ImportsConfig,
