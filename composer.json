@@ -397,9 +397,7 @@
             "importmap:install": "symfony-cmd",
             "sass:build": "symfony-cmd",
             "pwa:compile": "symfony-cmd",
-            "asset-map:compile": "symfony-cmd",
-            "assets:install %PUBLIC_DIR%": "symfony-cmd",
-            "ckeditor:install": "symfony-cmd"
+            "asset-map:compile": "symfony-cmd"
         }
     }
 }
