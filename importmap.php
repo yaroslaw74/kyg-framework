@@ -47,7 +47,7 @@ return [
     '@symfony/stimulus-bundle' => ['path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js'],
     '@symfony/ux-google-map' => ['path' => './vendor/symfony/ux-google-map/assets/dist/map_controller.js'],
     '@symfony/ux-live-component' => ['path' => './vendor/symfony/ux-live-component/assets/dist/live_controller.js'],
-    '@tabler/icons-webfont/dist/tabler-icons.min.css' => ['version' => '3.55.0', 'type' => 'css'],
+    '@tabler/icons-webfont/dist/tabler-icons.min.css' => ['version' => '3.56.0', 'type' => 'css'],
     'app' => ['path' => './assets/app.js', 'entrypoint' => true],
     'bootstrap' => ['version' => '5.3.9'],
     'bootstrap-icons/font/bootstrap-icons.min.css' => ['version' => '1.13.2', 'type' => 'css'],
