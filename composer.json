@@ -223,7 +223,7 @@
         "symplify/phpstan-rules": "^14.20",
         "systemsdk/easy-log-bundle": "^2.1",
         "topotru/psalm-conditional-final": "^1.1",
-        "vimeo/psalm": "^7.29",
+        "vimeo/psalm": "^7.31",
         "vincentlanglet/twig-cs-fixer": "^4.2",
         "weirdan/doctrine-psalm-plugin": "^2.13",
         "yamadashy/phpstan-friendly-formatter": "^1.5",
