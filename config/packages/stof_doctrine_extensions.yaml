@@ -4,6 +4,7 @@
 stof_doctrine_extensions:
     default_locale: "%kernel.default_locale%"
 
+    # Only used if you activated the Uploadable extension
     uploadable:
         # Default file path: This is one of the three ways you can configure the path for the Uploadable extension
         default_file_path: "%kernel.project_dir%/public/uploads"
