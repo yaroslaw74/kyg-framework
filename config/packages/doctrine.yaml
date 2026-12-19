@@ -22,20 +22,14 @@ doctrine:
                 dir: "%kernel.project_dir%/src/Entity"
                 prefix: 'App\Entity'
             gedmo_translatable:
-                type: attribute
-                prefix: 'Gedmo\Translatable\Entity'
                 dir: "%kernel.project_dir%/vendor/gedmo/doctrine-extensions/src/Translatable/Entity"
-                is_bundle: false
+                prefix: 'Gedmo\Translatable\Entity'
             gedmo_translator:
-                type: attribute
-                prefix: 'Gedmo\Translator\Entity'
                 dir: "%kernel.project_dir%/vendor/gedmo/doctrine-extensions/src/Translator/Entity"
-                is_bundle: false
+                prefix: 'Gedmo\Translator\Entity'
             gedmo_tree:
-                type: attribute
-                prefix: 'Gedmo\Tree\Entity'
                 dir: "%kernel.project_dir%/vendor/gedmo/doctrine-extensions/src/Tree/Entity"
-                is_bundle: false
+                prefix: 'Gedmo\Tree\Entity'
         filters:
             softdeleteable:
                 class: Gedmo\SoftDeleteable\Filter\SoftDeleteableFilter
