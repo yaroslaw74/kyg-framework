@@ -1,4 +1,5 @@
 <?php
+
 /**
  * KYG Framework for Business.
  *
@@ -10,6 +11,7 @@
  * @license    GNU General Public License version 3 or later, see LICENSE
  */
 declare(strict_types=1);
+
 use PhpCsFixer\Finder;
 use PhpCsFixer\Config;
 
@@ -29,4 +31,5 @@ return $config
         '@Symfony' => true,
     ])
     ->setFinder($finder)
+    ->setUnsupportedPhpVersionAllowed(true)
 ;
