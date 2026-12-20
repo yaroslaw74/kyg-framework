@@ -27,7 +27,7 @@ document.addEventListener("turbo:submit-end", (event) => {
 });
 
 export function generateCsrfToken(formElement) {
-    const csrfField = formElement.querySelector('input[data-controller="csrf-protection"], input[name="_csrf_token"]');
+    const csrfField = getCsrfField(formElement);
 
     if (!csrfField) {
         return;
@@ -51,7 +51,7 @@ export function generateCsrfToken(formElement) {
 
 export function generateCsrfHeaders(formElement) {
     const headers = {};
-    const csrfField = formElement.querySelector('input[data-controller="csrf-protection"], input[name="_csrf_token"]');
+    const csrfField = getCsrfField(formElement);
 
     if (!csrfField) {
         return headers;
@@ -67,7 +67,7 @@ export function generateCsrfHeaders(formElement) {
 }
 
 export function removeCsrfToken(formElement) {
-    const csrfField = formElement.querySelector('input[data-controller="csrf-protection"], input[name="_csrf_token"]');
+    const csrfField = getCsrfField(formElement);
 
     if (!csrfField) {
         return;
@@ -79,6 +79,10 @@ export function removeCsrfToken(formElement) {
         const cookie = `${csrfCookie}_${csrfField.value}=0; path=/; samesite=strict; max-age=0`;
         document.cookie = window.location.protocol === "https:" ? `__Host-${cookie}; secure` : cookie;
     }
+}
+
+function getCsrfField(formElement) {
+    return Array.from(formElement.elements).find((field) => field.matches('input[data-controller="csrf-protection"], input[name="_csrf_token"]'));
 }
 
 /* stimulusFetch: 'lazy' */
