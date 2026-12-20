@@ -7,6 +7,7 @@ parameters:
     paths:
         - bin/
         - config/
+        - mate/
         - modules/
         - public/
         - src/
@@ -15,6 +16,7 @@ parameters:
         - config/bundles.php
         - config/preload.php
         - config/reference.php
+        - mate/extensions.php
     symfony:
         containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
         consoleApplicationLoader: tests/console-application.php
