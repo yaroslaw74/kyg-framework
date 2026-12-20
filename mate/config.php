@@ -18,9 +18,11 @@ return static function (ContainerConfigurator $container): void {
         ->set('mate.php_version', '8.6')
 
         // Override default parameters here
-        // ->set('mate.cache_dir', sys_get_temp_dir().'/mate')
-        // ->set('mate.env_file', '.env') // Loads the project's own .env and .env.local
-    ;
+        ->set('mate.cache_dir', sys_get_temp_dir().'/mate')
+        ->set('mate.env_file', '.env') // Loads the project's own .env and .env.local
+        ->set('ai_mate_symfony.cache_dir', '%mate.root_dir%/var/cache')
+        ->set('ai_mate_monolog.log_dir', '%mate.root_dir%/var/log')
+        ->set('ai_mate_symfony.profiler_dir', '%mate.root_dir%/var/cache/dev/profiler');
 
     $container->services()
         ->defaults()
