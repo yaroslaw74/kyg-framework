@@ -20,8 +20,8 @@ final class BaseControllerTest extends WebTestCase
 {
     public function testIndex(): void
     {
-        $kernelBrowser = self::createClient();
-        $kernelBrowser->request('GET', '/');
+        $client = self::createClient();
+        $client->request('GET', '/');
 
         self::assertResponseIsSuccessful();
     }
