@@ -11,6 +11,7 @@
  * @license    GNU General Public License version 3 or later, see LICENSE
  */
 declare(strict_types=1);
+
 use App\Kernel;
 
 require_once __DIR__.'/../vendor/autoload_runtime.php';
