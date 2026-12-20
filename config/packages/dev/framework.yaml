@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../../schema.json
+# see https://symfony.com/doc/current/reference/configuration/framework.html
+framework:
+    ide: vscode://file/%%f:%%l
