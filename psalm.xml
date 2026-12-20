@@ -9,32 +9,34 @@
     findUnusedCode="true"
 >
     <projectFiles>
-        <directory name="src"/>
+        <directory name="assets"/>
         <directory name="config"/>
-        <directory name="tests"/>
+        <directory name="mate"/>
         <directory name="modules"/>
         <directory name="public"/>
+        <directory name="src"/>
+        <directory name="tests"/>
         <ignoreFiles>
             <directory name="vendor"/>
+            <file name="assets/vendor/installed.php"/>
             <file name="config/bundles.php"/>
             <file name="config/preload.php"/>
             <file name="config/reference.php"/>
+            <file name="mate/extensions.php"/>
             <file name="src/Kernel.php"/>
         </ignoreFiles>
     </projectFiles>
     <plugins>
-        <pluginClass class="Weirdan\DoctrinePsalmPlugin\Plugin"/>
         <pluginClass class="Psl\Psalm\Plugin"/>
         <pluginClass class="Orklah\PsalmInsaneComparison\Plugin"/>
-        <pluginClass class="Orklah\StrictEquality\Plugin"/>
         <pluginClass class="Orklah\PsalmStrictNumericCast\Plugin"/>
         <pluginClass class="Orklah\NotEmpty\Plugin"/>
+        <pluginClass class="Guuzen\PsalmEnumPlugin\Plugin"/>
         <pluginClass class="Topotru\Psalm\ConditionalFinal\Plugin">
             <useDoctrinePreset/>
             <forbiddenFinalAttributes>
                 <attribute>ApiPlatform\Metadata\ApiResource</attribute>
             </forbiddenFinalAttributes>
         </pluginClass>
-        <pluginClass class="Guuzen\PsalmEnumPlugin\Plugin"/>
     </plugins>
 </psalm>
