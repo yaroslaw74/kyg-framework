@@ -30,4 +30,3 @@ parameters:
         pathStrings: true
     friendly:
         editorUrl: 'vscode://file/%%file%%:%%line%%'
-
