@@ -1,5 +1,6 @@
 <?php
 
+declare(strict_types=1);
 // User's service configuration file
 // This file is loaded into the Symfony DI container
 
@@ -23,8 +24,8 @@ return static function (ContainerConfigurator $container): void {
 
     $container->services()
         ->defaults()
-            ->autowire()
-            ->autoconfigure()
+        ->autowire()
+        ->autoconfigure()
 
         // Register your custom services here
     ;
