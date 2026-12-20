@@ -69,6 +69,23 @@ return [
             ],
         ],
     ],
+    'matesofmate/rector-extension' => [
+        'enabled' => true,
+        'skills' => [
+            'rector-refactoring' => [
+                'enabled' => true,
+                'mode' => 'managed',
+                'state' => 'managed',
+                'source' => 'vendor/matesofmate/rector-extension/skills/rector-refactoring',
+                'source_hash' => 'sha256:bab5873472d28c2db9cf21a4859fcdeccf64a976e78de87727ee969811349859',
+                'hash' => 'sha256:adf79054c1b988179714277697ad2a51d422e64969eb4a5e4cd98bdb15eda0eb',
+                'targets' => [
+                    '.agents/skills/mate-rector-refactoring',
+                    '.claude/skills/mate-rector-refactoring',
+                ],
+            ],
+        ],
+    ],
     'symfony/ai-mate' => [
         'enabled' => true,
         'skills' => [
