@@ -20,16 +20,16 @@ final class AppControllerTest extends WebTestCase
 {
     public function testIndex(): void
     {
-        $kernelBrowser = self::createClient();
-        $kernelBrowser->request('GET', '/app');
+        $client = self::createClient();
+        $client->request('GET', '/app');
 
         self::assertResponseIsSuccessful();
     }
 
     public function testHome(): void
     {
-        $kernelBrowser = self::createClient();
-        $kernelBrowser->request('GET', '/app/home');
+        $client = self::createClient();
+        $client->request('GET', '/app/home');
 
         self::assertResponseIsSuccessful();
     }
