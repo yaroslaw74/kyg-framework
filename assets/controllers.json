@@ -1,24 +1,5 @@
 {
     "controllers": {
-        "@rekalogika/file-filepond": {
-            "filepond": {
-                "enabled": true,
-                "fetch": "eager",
-                "autoimport": {
-                    "filepond/dist/filepond.min.css": true,
-                    "filepond-plugin-file-poster/dist/filepond-plugin-file-poster.css": true,
-                    "filepond-plugin-image-preview/dist/filepond-plugin-image-preview.css": true,
-                    "filepond-plugin-image-edit/dist/filepond-plugin-image-edit.css": true
-                }
-            }
-        },
-        "@rekalogika/temporary-url-bundle": {
-            "autoexpire": {
-                "enabled": true,
-                "fetch": "eager",
-                "autoimport": []
-            }
-        },
         "@spomky-labs/pwa-bundle": {
             "background-fetch": {
                 "enabled": false,
@@ -127,48 +108,6 @@
             "web-share": {
                 "enabled": false,
                 "fetch": "eager"
-            }
-        },
-        "@symfony/ux-autocomplete": {
-            "autocomplete": {
-                "enabled": true,
-                "fetch": "eager",
-                "autoimport": {
-                    "tom-select/dist/css/tom-select.default.css": false,
-                    "tom-select/dist/css/tom-select.bootstrap4.css": false,
-                    "tom-select/dist/css/tom-select.bootstrap5.css": true
-                }
-            }
-        },
-        "@symfony/ux-chartjs": {
-            "chart": {
-                "enabled": true,
-                "fetch": "eager"
-            }
-        },
-        "@symfony/ux-cropperjs": {
-            "cropper": {
-                "enabled": true,
-                "fetch": "eager",
-                "autoimport": {
-                    "cropperjs/dist/cropper.min.css": true,
-                    "@symfony/ux-cropperjs/dist/style.min.css": true
-                }
-            }
-        },
-        "@symfony/ux-dropzone": {
-            "dropzone": {
-                "enabled": true,
-                "fetch": "eager",
-                "autoimport": {
-                    "@symfony/ux-dropzone/dist/style.min.css": true
-                }
-            }
-        },
-        "@symfony/ux-google-map": {
-            "map": {
-                "enabled": true,
-                "fetch": "lazy"
             }
         },
         "@symfony/ux-live-component": {
