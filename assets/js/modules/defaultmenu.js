@@ -142,7 +142,7 @@ INNER_LEVEL_ITEMS.forEach((element) => {
     }
 });
 
-window.addEventListener("unload", () => {
+window.addEventListener("pagehide", () => {
     const MAIN_CONTENT = document.querySelector(".main-content");
     MAIN_CONTENT.removeEventListener("click", clearNavDropdown);
     window.removeEventListener("resize", ResizeMenu);
