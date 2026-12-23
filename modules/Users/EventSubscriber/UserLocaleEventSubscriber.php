@@ -3,7 +3,7 @@
 /**
  * KYG Framework for Business.
  *
- * @category   Subscriber
+ * @category   Event Subscriber
  *
  * @version    1.0.0
  *
