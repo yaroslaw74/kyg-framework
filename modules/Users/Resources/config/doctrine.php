@@ -19,8 +19,6 @@ return App::config([
         'orm' => [
             'mappings' => [
                 'Users' => [
-                    'is_bundle' => false,
-                    'type' => 'attribute',
                     'dir' => '%kernel.project_dir%/modules/Users/Entity',
                     'prefix' => 'App\Modules\Users\Entity',
                 ],
