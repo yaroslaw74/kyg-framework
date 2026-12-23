@@ -1,10 +1,10 @@
-/src/Migrations/
+/drivers/
 /public/additions/
 /public/storage/
 /public/theme/
 /public/translations/
 /public/uploads/
-/drivers/
+/src/Migrations/
 
 ###> symfony/framework-bundle ###
 /.env.local
@@ -28,13 +28,10 @@
 /assets/vendor/
 ###< symfony/asset-mapper ###
 
-###> symfonycasts/sass-bundle ###
-/public/assets/
-###< symfonycasts/sass-bundle ###
-
-###> phpstan/phpstan ###
-phpstan.neon
-###< phpstan/phpstan ###
+###> friendsofphp/php-cs-fixer ###
+/.php-cs-fixer.php
+/.php-cs-fixer.cache
+###< friendsofphp/php-cs-fixer ###
 
 ###> vincentlanglet/twig-cs-fixer ###
 /.twig-cs-fixer.php
@@ -45,10 +42,13 @@ phpstan.neon
 /bin/biome*
 ###< kocal/biome-js-bundle ###
 
-###> friendsofphp/php-cs-fixer ###
-/.php-cs-fixer.php
-/.php-cs-fixer.cache
-###< friendsofphp/php-cs-fixer ###
+###> phpstan/phpstan ###
+phpstan.neon
+###< phpstan/phpstan ###
+
+###> symfonycasts/sass-bundle ###
+/public/assets/
+###< symfonycasts/sass-bundle ###
 
 ###> spomky-labs/pwa-bundle ###
 /public/idb
@@ -59,7 +59,3 @@ phpstan.neon
 /public/site.*.webmanifest
 /public/sw.js
 ###< spomky-labs/pwa-bundle ###
-
-###> sensiolabs/minify-bundle ###
-/var/minify/
-###< sensiolabs/minify-bundle ###
