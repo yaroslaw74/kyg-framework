@@ -51,9 +51,8 @@ final class UserRepository extends ServiceEntityRepository implements PasswordUp
      */
     public function findByExampleField(mixed $value): array
     {
-        /* @phpstan-ignore doctrine.dql */
         return $this->createQueryBuilder('u')
-            ->andWhere('u.exampleField = :val')
+            ->andWhere('u.username = :val')
             ->setParameter('val', $value)
             ->orderBy('u.id', \SortDirection::Ascending)
             ->setMaxResults(10)
@@ -64,9 +63,8 @@ final class UserRepository extends ServiceEntityRepository implements PasswordUp
 
     public function findOneBySomeField(mixed $value): ?User
     {
-        /* @phpstan-ignore doctrine.dql */
         return $this->createQueryBuilder('u')
-            ->andWhere('u.exampleField = :val')
+            ->andWhere('u.username = :val')
             ->setParameter('val', $value)
             ->getQuery()
             ->getOneOrNullResult()
