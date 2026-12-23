@@ -10,7 +10,7 @@ pwa:
         short_name: "KYG"
         description: "KYG Framework for Business"
         categories: ["business"]
-        scope: "/app"
+        scope: "%env(DEFAULT_URI)%/"
         start_url: "app_home"
         display: standalone
         display_override: ["standalone", "fullscreen", "browser", "minimal-ui", "window-controls-overlay"]
@@ -59,9 +59,10 @@ pwa:
 
     serviceworker:
         enabled: true
-        src: "sw.js"
+        scope: "%env(DEFAULT_URI)%/"
+        src: "js/service-worker.js"
+        dest: "service-worker.js"
         skip_waiting: true
-        scope: "/app"
         workbox:
             keep_deprecated_helpers: false
 
