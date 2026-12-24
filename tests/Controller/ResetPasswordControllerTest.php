@@ -38,10 +38,7 @@ final class ResetPasswordControllerTest extends WebTestCase
         // Ensure we have a clean database
         $container = self::getContainer();
 
-        /** @var EntityManagerInterface $em */
-        $em = $container->get('doctrine')->getManager();
-        $this->em = $em;
-
+        $this->em = $container->get('doctrine')->getManager();
         $this->userRepository = $container->get(UserRepository::class);
 
         foreach ($this->userRepository->findAll() as $user) {
@@ -55,15 +52,8 @@ final class ResetPasswordControllerTest extends WebTestCase
     {
         // Create a test user
         $user = new User();
-        $user
-            /*
-             * @phpstan-ignore method.void
-             */
-            ->setEmail('me@example.com')
-            /*
-             * @phpstan-ignore method.nonObject
-             */
-            ->setPassword('a-test-password-that-will-be-changed-later')
+        $user->setEmail('me@example.com');
+        $user->setPassword('a-test-password-that-will-be-changed-later')
         ;
         $this->em->persist($user);
         $this->em->flush();
