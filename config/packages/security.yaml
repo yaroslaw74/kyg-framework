@@ -11,12 +11,6 @@ security:
             entity:
                 class: App\Modules\Users\Entity\User
                 property: username
-        sfs_user:
-            id: sfs_user.user_provider
-
-    access_decision_manager:
-        strategy: unanimous
-        allow_if_all_abstain: false
 
     firewalls:
         dev:
@@ -25,9 +19,9 @@ security:
             security: false
 
         main:
+            pattern: ^/(.*)
             lazy: true
             provider: app_user_provider
-            pattern: ^/(.*)
             user_checker_on_refresh: true
             oauth:
                 resource_owners:
@@ -56,34 +50,12 @@ security:
                 oauth_user_provider:
                     service: hwi_oauth.user.provider.entity
 
-        admin:
-            lazy: true
-            provider: sfs_user
-            pattern: ^/admin(.*)
-            form_login:
-                provider: sfs_user
-                login_path: sfs_user_login
-                check_path: sfs_user_login_check
-            login_throttling:
-                max_attempts: 5
-                interval: "1 minute"
-            remember_me:
-                secret: "%env(APP_SECRET)%"
-                lifetime: 2592000 # 1 month
-                secure: true
-                httponly: true
-                always_remember_me: false
-            logout:
-                path: sfs_user_logout
-            switch_user:
-                role: ROLE_ALLOWED_TO_SWITCH
-                parameter: _switch_user
-
         app:
+            pattern: ^/app(.*)
             lazy: true
             provider: app_user_provider
-            pattern: ^/app(.*)
-            entry_point: "form_login"
+            user_checker_on_refresh: true
+            entry_point: form_login
             form_login:
                 login_path: app_login
                 check_path: app_login
@@ -118,9 +90,6 @@ security:
                 check_path: /app/login-check
                 oauth_user_provider:
                     service: hwi_oauth.user.provider.entity
-            two_factor:
-                auth_form_path: 2fa_login
-                check_path: 2fa_login_check
             remember_me:
                 secret: "%env(APP_SECRET)%"
                 lifetime: 2629746
@@ -138,18 +107,9 @@ security:
     role_hierarchy:
         ROLE_ADMIN:
             - ROLE_USER
-            - ROLE_ADMIN_USERS_RW
-            - ROLE_ADMIN_INVITATION_RO
-            - ROLE_ADMIN_ADMINISTRATORS_RW
-            - ROLE_SFS_USER_ADMIN_USERS_RW
-            - ROLE_SFS_USER_ADMIN_ADMINISTRATORS_RW
         ROLE_SUPER_ADMIN:
             - ROLE_ADMIN
             - ROLE_ALLOWED_TO_SWITCH
-            - ROLE_ADMIN_ADMINISTRATORS_PROMOTE_SUPER
-            - ROLE_ADMIN_ADMINISTRATORS_DEMOTE_SUPER
-            - PERMISSION_SFS_USER_ADMIN_ADMINISTRATORS_PROMOTE_SUPER
-            - PERMISSION_SFS_USER_ADMIN_ADMINISTRATORS_DEMOTE_SUPER
 
     # Note: Only the *first* matching rule is applied
     access_control:
@@ -179,15 +139,3 @@ security:
         - { path: ^/app/verify$, role: PUBLIC_ACCESS }
         - { path: ^/app/reset-password/.*$, role: PUBLIC_ACCESS }
         - { path: ^/app/2fa, role: IS_AUTHENTICATED_2FA_IN_PROGRESS }
-
-        # CMS login page needs to be accessed without credential
-        - { path: ^/admin/login$, role: PUBLIC_ACCESS }
-        - { path: ^/admin/logout$, role: PUBLIC_ACCESS }
-        - { path: ^/admin/login_check$, role: PUBLIC_ACCESS }
-        - { path: ^/admin/request$, role: PUBLIC_ACCESS }
-        - { path: ^/admin/check-email$, role: PUBLIC_ACCESS }
-        - { path: ^/admin/verify$, role: PUBLIC_ACCESS }
-        - { path: ^/admin/reset-password$, role: PUBLIC_ACCESS }
-        - { path: ^/admin/invitation$, roles: PUBLIC_ACCESS }
-        - { path: ^/admin/register$, roles: PUBLIC_ACCESS }
-        #- { path: ^/admin, roles: ROLE_ADMIN }
