@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace App\Tests\Controller;
 
 use App\Modules\Users\Entity\User;
+use App\Modules\Users\Repository\UserRepository;
 use Doctrine\ORM\EntityManager;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -28,19 +29,18 @@ final class LoginControllerTest extends WebTestCase
 
     private UserPasswordHasherInterface $passwordHasher;
 
+    private UserRepository $userRepository;
+
     #[\Override]
     protected function setUp(): void
     {
         $this->client = self::createClient();
         $container = self::getContainer();
-        $this->em = $container->get('doctrine.orm.entity_manager');
-        /**
-         * @phpstan-ignore doctrine.noGetRepositoryOutsideService
-         */
-        $userRepository = $this->em->getRepository(User::class);
+        $this->em = $container->get('doctrine')->getManager();
+        $this->userRepository = $container->get(UserRepository::class);
 
         // Remove any existing users from the test database
-        foreach ($userRepository->findAll() as $user) {
+        foreach ($this->userRepository->findAll() as $user) {
             $this->em->remove($user);
         }
 
