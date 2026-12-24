@@ -243,22 +243,19 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     },
  *     providers?: array<array{ // Default: []
  *         dsn?: scalar|Param|null,
- *         domains?: array<scalar|Param|null>,
+ *         domains?: list<scalar|Param|null>,
  *         locales?: list<scalar|Param|null>,
  *     }>,
- *     globals?: array<Param|string|array{ // Default: []
+ *     globals?: array<Param|int|string|array{ // Default: []
  *         value?: mixed,
  *         message?: string|Param,
  *         parameters?: array<scalar|Param|null>,
  *         domain?: string|Param,
+ *         ...<string, mixed>
  *     }>,
  * }
  * @psalm-type WebLinkConfig = bool|array{ // Web links configuration
  *     enabled?: bool|Param, // Resolved at compile time // Default: true
- * }
- * @psalm-type LockConfig = Param|bool|string|array{
- *     enabled?: bool|Param, // Resolved at compile time // Default: true
- *     resources?: Param|string|array<Param|string|list<mixed>>,
  * }
  * @psalm-type MessengerConfig = bool|array{
  *     enabled?: bool|Param, // Resolved at compile time // Default: true
@@ -308,6 +305,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         },
  *         rate_limiter?: scalar|Param|null, // Rate limiter name to use when processing messages. // Resolved at compile time // Default: null
  *         priority?: int|Param, // Order in which "messenger:consume --all" consumes this transport, higher comes first. // Resolved at compile time // Default: 0
+ *         consumable?: bool|Param, // Whether "messenger:consume" consumes this transport when its name is not given, set it to false when another application consumes it. // Resolved at compile time // Default: true
  *     }>,
  *     failure_transport?: scalar|Param|null, // Transport name to send failed messages to (after all retries have failed). // Resolved at compile time // Default: null
  *     stop_worker_on_signals?: Param|int|string|list<scalar|Param|null>,
@@ -326,6 +324,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         middleware?: Param|string|list<Param|string|array{ // Default: []
  *             id?: scalar|Param|null, // Resolved at compile time
  *             arguments?: list<mixed>,
+ *             ...<string, mixed>
  *         }>,
  *         messages?: Param|string|list<scalar|Param|null>,
  *         unwrap_exceptions?: bool|Param, // Whether the application gets the exception of the failing handler instead of a HandlerFailedException when it dispatches a message. // Resolved at compile time // Default: false
@@ -569,7 +568,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     }>,
  *     envelope?: array{ // Mailer Envelope configuration
  *         sender?: scalar|Param|null,
- *         recipients?: Param|string|list<scalar|Param|null>,
+ *         recipients?: Param|string|list<mixed>,
  *         allowed_recipients?: Param|string|list<scalar|Param|null>,
  *     },
  *     headers?: array<Param|string|array{ // Default: []
@@ -719,7 +718,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     property_info?: PropertyInfoConfig,
  *     cache?: CacheConfig,
  *     web_link?: WebLinkConfig,
- *     lock?: LockConfig,
+ *     lock?: mixed,
  *     semaphore?: mixed,
  *     messenger?: MessengerConfig,
  *     scheduler?: mixed,
@@ -776,301 +775,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         decryption_env_var?: scalar|Param|null, // Resolved at compile time // Default: "base64:default::SYMFONY_DECRYPTION_SECRET"
  *         algorithm?: "x25519"|"xwing"|Param, // The algorithm of new keys, "xwing" being post-quantum. Existing keys keep theirs until they are rotated. // Default: "x25519"
  *     },
- * }
- * @psalm-type ApiPlatformConfig = array{
- *     title?: scalar|Param|null, // The title of the API. // Default: ""
- *     description?: scalar|Param|null, // The description of the API. // Default: ""
- *     version?: scalar|Param|null, // The version of the API. // Default: "0.0.0"
- *     show_webby?: bool|Param, // If true, show Webby on the documentation page // Default: true
- *     use_symfony_listeners?: bool|Param, // Uses Symfony event listeners instead of the ApiPlatform\Symfony\Controller\MainController. // Default: false
- *     name_converter?: scalar|Param|null, // Specify a name converter to use. // Default: null
- *     asset_package?: scalar|Param|null, // Specify an asset package name to use. // Default: null
- *     path_segment_name_generator?: scalar|Param|null, // Specify a path name generator to use. // Default: "api_platform.metadata.path_segment_name_generator.underscore"
- *     inflector?: scalar|Param|null, // Specify an inflector to use. // Default: "api_platform.metadata.inflector"
- *     validator?: array{
- *         serialize_payload_fields?: mixed, // Set to null to serialize all payload fields when a validation error is thrown, or set the fields you want to include explicitly. // Default: []
- *     },
- *     jsonapi?: array{
- *         use_iri_as_id?: bool|Param, // Set to true to use IRIs instead of entity identifiers as the "id" field in JSON:API responses. Defaults to false, which uses the entity identifier and exposes the IRI as "links.self". // Default: false
- *         allow_client_generated_id?: bool|Param, // Allow client-generated IDs on JSON:API POST per https://jsonapi.org/format/#crud-creating-client-ids. Off by default to prevent id spoofing on public endpoints. // Default: false
- *     },
- *     eager_loading?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *         fetch_partial?: bool|Param, // Fetch only partial data according to serialization groups. If enabled, Doctrine ORM entities will not work as expected if any of the other fields are used. // Default: false
- *         max_joins?: int|Param, // Max number of joined relations before EagerLoading throws a RuntimeException // Default: 30
- *         force_eager?: bool|Param, // Force join on every relation. If disabled, it will only join relations having the EAGER fetch mode. // Default: true
- *     },
- *     handle_symfony_errors?: bool|Param, // Allows to handle symfony exceptions. // Default: false
- *     enable_swagger?: bool|Param, // Enable the Swagger documentation and export. // Default: true
- *     enable_json_streamer?: bool|Param, // Enable json streamer. // Default: false
- *     enable_swagger_ui?: bool|Param, // Enable Swagger UI // Default: true
- *     enable_re_doc?: bool|Param, // Enable ReDoc // Default: true
- *     enable_scalar?: bool|Param, // Enable Scalar API Reference // Default: true
- *     enable_entrypoint?: bool|Param, // Enable the entrypoint // Default: true
- *     enable_docs?: bool|Param, // Enable the docs // Default: true
- *     enable_head_request_optimization?: bool|Param, // Skip response body construction on HEAD requests so collections are not iterated. Disable to process HEAD identically to GET. // Default: true
- *     enable_profiler?: bool|Param, // Enable the data collector and the WebProfilerBundle integration. // Default: true
- *     enable_phpdoc_parser?: bool|Param, // Enable resource metadata collector using PHPStan PhpDocParser. // Default: true
- *     collection?: array{
- *         exists_parameter_name?: scalar|Param|null, // The name of the query parameter to filter on nullable field values. // Default: "exists"
- *         order?: scalar|Param|null, // The default order of results. // Default: "ASC"
- *         order_parameter_name?: scalar|Param|null, // The name of the query parameter to order results. // Default: "order"
- *         order_nulls_comparison?: "nulls_smallest"|"nulls_largest"|"nulls_always_first"|"nulls_always_last"|Param|null, // The nulls comparison strategy. // Default: null
- *         pagination?: bool|array{
- *             enabled?: bool|Param, // Resolved at compile time // Default: true
- *             page_parameter_name?: scalar|Param|null, // The default name of the parameter handling the page number. // Default: "page"
- *             enabled_parameter_name?: scalar|Param|null, // The name of the query parameter to enable or disable pagination. // Default: "pagination"
- *             items_per_page_parameter_name?: scalar|Param|null, // The name of the query parameter to set the number of items per page. // Default: "itemsPerPage"
- *             partial_parameter_name?: scalar|Param|null, // The name of the query parameter to enable or disable partial pagination. // Default: "partial"
- *         },
- *     },
- *     mapping?: array{
- *         imports?: list<scalar|Param|null>,
- *         paths?: list<scalar|Param|null>,
- *     },
- *     serializer?: array{
- *         hydra_prefix?: bool|Param, // Use the "hydra:" prefix. // Default: false
- *     },
- *     doctrine?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *     },
- *     doctrine_mongodb_odm?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *     },
- *     oauth?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         clientId?: scalar|Param|null, // The oauth client id. // Default: ""
- *         clientSecret?: scalar|Param|null, // The OAuth client secret. Never use this parameter in your production environment. It exposes crucial security information. This feature is intended for dev/test environments only. Enable "oauth.pkce" instead // Default: ""
- *         pkce?: bool|Param, // Enable the oauth PKCE. // Default: false
- *         type?: scalar|Param|null, // The oauth type. // Default: "oauth2"
- *         flow?: scalar|Param|null, // The oauth flow grant type. // Default: "application"
- *         tokenUrl?: scalar|Param|null, // The oauth token url. // Default: ""
- *         authorizationUrl?: scalar|Param|null, // The oauth authentication url. // Default: ""
- *         refreshUrl?: scalar|Param|null, // The oauth refresh url. // Default: ""
- *         scopes?: list<scalar|Param|null>,
- *     },
- *     graphql?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *         default_ide?: scalar|Param|null, // Default: "graphiql"
- *         graphiql?: bool|array{
- *             enabled?: bool|Param, // Resolved at compile time // Default: true
- *         },
- *         introspection?: bool|array{
- *             enabled?: bool|Param, // Resolved at compile time // Default: true
- *         },
- *         max_query_depth?: int|Param, // Default: 20
- *         max_query_complexity?: int|Param, // Default: 500
- *         nesting_separator?: scalar|Param|null, // The separator to use to filter nested fields. // Default: "_"
- *         collection?: array{
- *             pagination?: bool|array{
- *                 enabled?: bool|Param, // Resolved at compile time // Default: true
- *             },
- *         },
- *     },
- *     swagger?: array{
- *         persist_authorization?: bool|Param, // Persist the SwaggerUI Authorization in the localStorage. // Default: false
- *         with_credentials?: bool|Param, // Send credentials (cookies, authorization headers) on Swagger UI cross-origin requests (e.g. when running behind Cloudflare Access). // Default: false
- *         versions?: list<scalar|Param|null>,
- *         api_keys?: array<array{ // Default: []
- *             name?: scalar|Param|null, // The name of the header or query parameter containing the api key.
- *             type?: "query"|"header"|Param, // Whether the api key should be a query parameter or a header.
- *         }>,
- *         http_auth?: array<array{ // Default: []
- *             scheme?: scalar|Param|null, // The OpenAPI HTTP auth scheme, for example "bearer"
- *             bearerFormat?: scalar|Param|null, // The OpenAPI HTTP bearer format
- *         }>,
- *         swagger_ui_extra_configuration?: mixed, // To pass extra configuration to Swagger UI, like docExpansion or filter. // Default: []
- *     },
- *     http_cache?: array{
- *         public?: bool|Param|null, // To make all responses public by default. // Default: null
- *         invalidation?: bool|array{ // Enable the tags-based cache invalidation system.
- *             enabled?: bool|Param, // Resolved at compile time // Default: false
- *             urls?: list<scalar|Param|null>,
- *             scoped_clients?: list<scalar|Param|null>,
- *             max_header_length?: int|Param, // Max header length supported by the cache server. // Default: 7500
- *             request_options?: mixed, // To pass options to the client charged with the request. // Default: []
- *             purger?: scalar|Param|null, // Specify a purger to use (available values: "api_platform.http_cache.purger.varnish.ban", "api_platform.http_cache.purger.varnish.xkey", "api_platform.http_cache.purger.souin"). // Default: "api_platform.http_cache.purger.varnish"
- *         },
- *     },
- *     mercure?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         hub_url?: scalar|Param|null, // The URL sent in the Link HTTP header. If not set, will default to the URL for MercureBundle's default hub. // Default: null
- *         include_type?: bool|Param, // Always include @type in updates (including delete ones). // Default: false
- *     },
- *     messenger?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *     },
- *     elasticsearch?: bool|array{
- *         enabled?: bool|Param, // Default: false
- *         hosts?: list<scalar|Param|null>,
- *         ssl_ca_bundle?: scalar|Param|null, // Path to the SSL CA bundle file for Elasticsearch SSL verification. // Default: null
- *         ssl_verification?: bool|Param, // Enable or disable SSL verification for Elasticsearch connections. // Default: true
- *         client?: "elasticsearch"|"opensearch"|Param, // The search engine client to use: "elasticsearch" or "opensearch". // Default: "elasticsearch"
- *     },
- *     openapi?: array{
- *         contact?: array{
- *             name?: scalar|Param|null, // The identifying name of the contact person/organization. // Default: null
- *             url?: scalar|Param|null, // The URL pointing to the contact information. MUST be in the format of a URL. // Default: null
- *             email?: scalar|Param|null, // The email address of the contact person/organization. MUST be in the format of an email address. // Default: null
- *         },
- *         termsOfService?: scalar|Param|null, // A URL to the Terms of Service for the API. MUST be in the format of a URL. // Default: null
- *         tags?: list<array{ // Default: []
- *             name?: scalar|Param|null,
- *             description?: scalar|Param|null, // Default: null
- *         }>,
- *         license?: array{
- *             name?: scalar|Param|null, // The license name used for the API. // Default: null
- *             url?: scalar|Param|null, // URL to the license used for the API. MUST be in the format of a URL. // Default: null
- *             identifier?: scalar|Param|null, // An SPDX license expression for the API. The identifier field is mutually exclusive of the url field. // Default: null
- *         },
- *         swagger_ui_extra_configuration?: mixed, // To pass extra configuration to Swagger UI, like docExpansion or filter. // Default: []
- *         scalar_extra_configuration?: mixed, // To pass extra configuration to Scalar API Reference, like theme or darkMode. // Default: []
- *         overrideResponses?: bool|Param, // Whether API Platform adds automatic responses to the OpenAPI documentation. // Default: true
- *         error_resource_class?: scalar|Param|null, // The class used to represent errors in the OpenAPI documentation. // Default: null
- *         validation_error_resource_class?: scalar|Param|null, // The class used to represent validation errors in the OpenAPI documentation. // Default: null
- *     },
- *     maker?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *         namespace_prefix?: scalar|Param|null, // Add a prefix to all maker generated classes. e.g set it to "Api" to set the maker namespace to "App\Api\" (if the maker.root_namespace config is App). e.g. App\Api\State\MyStateProcessor // Default: ""
- *     },
- *     mcp?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *         format?: scalar|Param|null, // The serialization format used for MCP tool input/output. Must be a format registered in api_platform.formats (e.g. "jsonld", "json", "jsonapi"). // Default: "jsonld"
- *     },
- *     exception_to_status?: array<int|Param>,
- *     formats?: array<array{ // Default: {"jsonld":{"mime_types":["application/ld+json"]}}
- *         mime_types?: list<scalar|Param|null>,
- *     }>,
- *     patch_formats?: array<array{ // Default: {"json":{"mime_types":["application/merge-patch+json"]}}
- *         mime_types?: list<scalar|Param|null>,
- *     }>,
- *     docs_formats?: array<array{ // Default: {"jsonld":{"mime_types":["application/ld+json"]},"jsonopenapi":{"mime_types":["application/vnd.openapi+json"]},"html":{"mime_types":["text/html"]},"yamlopenapi":{"mime_types":["application/vnd.openapi+yaml"]}}
- *         mime_types?: list<scalar|Param|null>,
- *     }>,
- *     error_formats?: array<array{ // Default: {"jsonld":{"mime_types":["application/ld+json"]},"jsonproblem":{"mime_types":["application/problem+json"]},"json":{"mime_types":["application/problem+json","application/json"]}}
- *         mime_types?: list<scalar|Param|null>,
- *     }>,
- *     jsonschema_formats?: list<scalar|Param|null>,
- *     defaults?: array{
- *         uri_template?: mixed,
- *         short_name?: mixed,
- *         description?: mixed,
- *         types?: mixed,
- *         operations?: mixed,
- *         formats?: mixed,
- *         input_formats?: mixed,
- *         output_formats?: mixed,
- *         uri_variables?: mixed,
- *         route_prefix?: mixed,
- *         defaults?: mixed,
- *         requirements?: mixed,
- *         options?: mixed,
- *         stateless?: mixed,
- *         sunset?: mixed,
- *         accept_patch?: mixed,
- *         status?: mixed,
- *         host?: mixed,
- *         schemes?: mixed,
- *         condition?: mixed,
- *         controller?: mixed,
- *         class?: mixed,
- *         url_generation_strategy?: mixed,
- *         deprecation_reason?: mixed,
- *         headers?: mixed,
- *         cache_headers?: mixed,
- *         normalization_context?: mixed,
- *         denormalization_context?: mixed,
- *         collect_denormalization_errors?: mixed,
- *         hydra_context?: mixed,
- *         jsonld_context?: mixed,
- *         openapi?: mixed,
- *         validation_context?: mixed,
- *         filters?: mixed,
- *         mercure?: mixed,
- *         messenger?: mixed,
- *         input?: mixed,
- *         output?: mixed,
- *         order?: mixed,
- *         fetch_partial?: mixed,
- *         force_eager?: mixed,
- *         pagination_client_enabled?: mixed,
- *         pagination_client_items_per_page?: mixed,
- *         pagination_client_partial?: mixed,
- *         pagination_via_cursor?: mixed,
- *         pagination_enabled?: mixed,
- *         pagination_fetch_join_collection?: mixed,
- *         pagination_use_output_walkers?: mixed,
- *         pagination_items_per_page?: mixed,
- *         pagination_maximum_items_per_page?: mixed,
- *         pagination_partial?: mixed,
- *         pagination_type?: mixed,
- *         security?: mixed,
- *         security_message?: mixed,
- *         security_post_denormalize?: mixed,
- *         security_post_denormalize_message?: mixed,
- *         security_post_validation?: mixed,
- *         security_post_validation_message?: mixed,
- *         composite_identifier?: mixed,
- *         exception_to_status?: mixed,
- *         query_parameter_validation_enabled?: mixed,
- *         links?: mixed,
- *         graph_ql_operations?: mixed,
- *         provider?: mixed,
- *         processor?: mixed,
- *         state_options?: mixed,
- *         rules?: mixed,
- *         policy?: mixed,
- *         middleware?: mixed,
- *         parameters?: array<array{ // Default: []
- *             class?: scalar|Param|null, // The parameter class for a named global parameter entry.
- *             key?: mixed,
- *             schema?: mixed,
- *             open_api?: mixed,
- *             provider?: mixed,
- *             filter?: mixed,
- *             property?: mixed,
- *             description?: mixed,
- *             properties?: mixed,
- *             required?: mixed,
- *             priority?: mixed,
- *             hydra?: mixed,
- *             constraints?: mixed,
- *             security?: mixed,
- *             security_message?: mixed,
- *             extra_properties?: mixed,
- *             filter_context?: mixed,
- *             native_type?: mixed,
- *             cast_to_array?: mixed,
- *             cast_to_native_type?: mixed,
- *             cast_fn?: mixed,
- *             default?: mixed,
- *             filter_class?: mixed,
- *             operations?: mixed,
- *             ...<string, mixed>
- *         }>,
- *         strict_query_parameter_validation?: mixed,
- *         hide_hydra_operation?: mixed,
- *         json_stream?: mixed,
- *         throw_on_not_found?: mixed,
- *         extra_properties?: mixed,
- *         map?: mixed,
- *         mcp?: mixed,
- *         route_name?: mixed,
- *         errors?: mixed,
- *         read?: mixed,
- *         deserialize?: mixed,
- *         validate?: mixed,
- *         write?: mixed,
- *         serialize?: mixed,
- *         content_negotiation?: mixed,
- *         priority?: mixed,
- *         route_priority?: mixed,
- *         name?: mixed,
- *         allow_create?: mixed,
- *         item_uri_template?: mixed,
- *         ...<string, mixed>
- *     },
- *     ...<string, mixed>
  * }
  * @psalm-type DoctrineConfig = array{
  *     dbal?: array{
@@ -1443,11 +1147,36 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         identity_generation_preferences?: array<scalar|Param|null>,
  *     },
  * }
- * @psalm-type DamaDoctrineTestConfig = array{
- *     enable_static_connection?: mixed, // Default: true
- *     enable_static_meta_data_cache?: bool|Param, // Default: true
- *     enable_static_query_cache?: bool|Param, // Default: true
- *     connection_keys?: list<mixed>,
+ * @psalm-type DoctrineMigrationsConfig = array{
+ *     enable_service_migrations?: bool|Param, // Whether to enable fetching migrations from the service container. // Default: false
+ *     migrations_paths?: array<scalar|Param|null>,
+ *     services?: array<scalar|Param|null>,
+ *     factories?: array<scalar|Param|null>,
+ *     storage?: array{ // Storage to use for migration status metadata.
+ *         table_storage?: array{ // The default metadata storage, implemented as a table in the database.
+ *             table_name?: scalar|Param|null, // Default: null
+ *             version_column_name?: scalar|Param|null, // Default: null
+ *             version_column_length?: scalar|Param|null, // Default: null
+ *             executed_at_column_name?: scalar|Param|null, // Default: null
+ *             execution_time_column_name?: scalar|Param|null, // Default: null
+ *         },
+ *     },
+ *     migrations?: list<scalar|Param|null>,
+ *     connection?: scalar|Param|null, // Connection name to use for the migrations database. // Default: null
+ *     em?: scalar|Param|null, // Entity manager name to use for the migrations database (available when doctrine/orm is installed). // Default: null
+ *     all_or_nothing?: scalar|Param|null, // Run all migrations in a transaction. // Default: false
+ *     check_database_platform?: scalar|Param|null, // Adds an extra check in the generated migrations to allow execution only on the same platform as they were initially generated on. // Default: true
+ *     custom_template?: scalar|Param|null, // Custom template path for generated migration classes. // Default: null
+ *     organize_migrations?: scalar|Param|null, // Organize migrations mode. Possible values are: "BY_YEAR", "BY_YEAR_AND_MONTH", false // Default: false
+ *     enable_profiler?: bool|Param, // Whether or not to enable the profiler collector to calculate and visualize migration status. This adds some queries overhead. // Default: false
+ *     transactional?: bool|Param, // Whether or not to wrap migrations in a single transaction. // Default: true
+ * }
+ * @psalm-type DebugConfig = array{
+ *     max_items?: int|Param, // Max number of displayed items past the first level, -1 means no limit. // Default: 2500
+ *     min_depth?: int|Param, // Minimum tree depth to clone all the items, 1 is default. // Default: 1
+ *     max_string_length?: int|Param, // Max length of displayed strings, -1 means no limit. // Default: -1
+ *     dump_destination?: scalar|Param|null, // A stream URL where dumps should be written to. // Resolved at compile time // Default: null
+ *     theme?: "dark"|"light"|Param, // Changes the color of the dump() output when rendered directly on the templating. "dark" (default) or "light". // Default: "dark"
  * }
  * @psalm-type TwigConfig = array{
  *     form_themes?: list<scalar|Param|null>,
@@ -1482,47 +1211,79 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         html_to_text_converter?: scalar|Param|null, // A service implementing the "Symfony\Component\Mime\HtmlToTextConverter\HtmlToTextConverterInterface". // Resolved at compile time // Default: null
  *     },
  * }
- * @psalm-type FosCkEditorConfig = array{
- *     enable?: bool|Param, // Default: true
- *     async?: bool|Param, // Default: false
- *     auto_inline?: bool|Param, // Default: true
- *     inline?: bool|Param, // Default: false
- *     autoload?: bool|Param, // Default: true
- *     jquery?: bool|Param, // Default: false
- *     require_js?: bool|Param, // Default: false
- *     input_sync?: bool|Param, // Default: false
- *     base_path?: scalar|Param|null, // Default: "bundles/fosckeditor/"
- *     js_path?: scalar|Param|null, // Default: "bundles/fosckeditor/ckeditor.js"
- *     jquery_path?: scalar|Param|null, // Default: "bundles/fosckeditor/adapters/jquery.js"
- *     default_config?: scalar|Param|null, // Default: null
- *     configs?: array<array<mixed>>,
- *     plugins?: array<array{ // Default: []
- *         path?: scalar|Param|null,
- *         filename?: scalar|Param|null,
- *     }>,
- *     styles?: array<list<array{ // Default: []
- *         name?: scalar|Param|null,
- *         type?: scalar|Param|null,
- *         widget?: scalar|Param|null,
- *         element?: mixed,
- *         styles?: array<scalar|Param|null>,
- *         attributes?: array<scalar|Param|null>,
- *     }>>,
- *     templates?: array<array{ // Default: []
- *         imagesPath?: scalar|Param|null,
- *         templates?: list<array{ // Default: []
- *             title?: scalar|Param|null,
- *             image?: scalar|Param|null,
- *             description?: scalar|Param|null,
- *             html?: scalar|Param|null,
- *             template?: scalar|Param|null,
- *             template_parameters?: array<scalar|Param|null>,
- *         }>,
- *     }>,
- *     filebrowsers?: array<scalar|Param|null>,
- *     toolbars?: array{
- *         configs?: array<list<mixed>>,
- *         items?: array<list<mixed>>,
+ * @psalm-type WebProfilerConfig = array{
+ *     toolbar?: bool|array{ // Profiler toolbar configuration
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *         ajax_replace?: bool|Param, // Replace toolbar on AJAX requests // Default: false
+ *     },
+ *     intercept_redirects?: bool|Param, // Resolved at compile time // Default: false
+ *     excluded_ajax_paths?: scalar|Param|null, // Default: "^/((index|app(_[\\w]+)?)\\.php/)?_wdt"
+ * }
+ * @psalm-type StimulusConfig = array{
+ *     controller_paths?: list<scalar|Param|null>,
+ *     controllers_json?: scalar|Param|null, // Default: "%kernel.project_dir%/assets/controllers.json"
+ * }
+ * @psalm-type TurboConfig = array{
+ *     broadcast?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         entity_template_prefixes?: list<scalar|Param|null>,
+ *         doctrine_orm?: bool|array{ // Enable the Doctrine ORM integration
+ *             enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         },
+ *     },
+ *     default_transport?: scalar|Param|null, // Default: "default"
+ *     mercure?: array{
+ *         ignore_cookie_domain_errors?: bool|Param, // Render nothing and log a warning, instead of failing, when the authorization cookie of a private stream source cannot be created because the page is served on another domain than the hub // Default: false
+ *     },
+ * }
+ * @psalm-type TwigExtraConfig = array{
+ *     cache?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     },
+ *     clock?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *     },
+ *     html?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     },
+ *     markdown?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     },
+ *     intl?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *     },
+ *     cssinliner?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     },
+ *     inky?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     },
+ *     string?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     },
+ *     commonmark?: array{
+ *         renderer?: array{ // Array of options for rendering HTML.
+ *             block_separator?: scalar|Param|null,
+ *             inner_separator?: scalar|Param|null,
+ *             soft_break?: scalar|Param|null,
+ *         },
+ *         html_input?: "strip"|"allow"|"escape"|Param, // How to handle HTML input.
+ *         allow_unsafe_links?: bool|Param, // Remove risky link and image URLs by setting this to false. // Default: true
+ *         max_nesting_level?: int|Param, // The maximum nesting level for blocks. // Default: 9223372036854775807
+ *         max_delimiters_per_line?: int|Param, // The maximum number of strong/emphasis delimiters per line. // Default: 9223372036854775807
+ *         slug_normalizer?: array{ // Array of options for configuring how URL-safe slugs are created.
+ *             instance?: mixed,
+ *             max_length?: int|Param, // Default: 255
+ *             unique?: mixed,
+ *         },
+ *         commonmark?: array{ // Array of options for configuring the CommonMark core extension.
+ *             enable_em?: bool|Param, // Default: true
+ *             enable_strong?: bool|Param, // Default: true
+ *             use_asterisk?: bool|Param, // Default: true
+ *             use_underscore?: bool|Param, // Default: true
+ *             unordered_list_markers?: list<scalar|Param|null>,
+ *         },
+ *         ...<string, mixed>
  *     },
  * }
  * @psalm-type SecurityConfig = array{
@@ -1539,7 +1300,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         allow_if_all_abstain?: bool|Param, // Resolved at compile time // Default: false
  *         allow_if_equal_granted_denied?: bool|Param, // Resolved at compile time // Default: true
  *     },
- *     password_hashers?: array<Param|string|array{ // Default: []
+ *     password_hashers?: array<false|Param|string|array{ // Default: []
  *         algorithm?: scalar|Param|null, // Resolved at compile time
  *         migrate_from?: Param|string|list<scalar|Param|null>,
  *         hash_algorithm?: scalar|Param|null, // Name of hashing algorithm for PBKDF2 (i.e. sha256, sha512, etc..) See hash_algos() for a list of supported algorithms. // Default: "sha512"
@@ -1557,18 +1318,18 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         chain?: array{
  *             providers?: Param|string|list<scalar|Param|null>,
  *         },
- *         entity?: array{
+ *         entity?: false|array{
  *             class?: scalar|Param|null, // The full entity class name of your user class.
  *             property?: scalar|Param|null, // Default: null
  *             manager_name?: scalar|Param|null, // Default: null
  *         },
- *         memory?: array{
+ *         memory?: false|array{
  *             users?: array<array{ // Default: []
  *                 password?: scalar|Param|null, // Default: null
  *                 roles?: Param|string|list<scalar|Param|null>,
  *             }>,
  *         },
- *         ldap?: array{
+ *         ldap?: false|array{
  *             service?: scalar|Param|null, // Resolved at compile time
  *             base_dn?: scalar|Param|null,
  *             search_dn?: scalar|Param|null, // Default: null
@@ -1580,13 +1341,13 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             filter?: scalar|Param|null, // Default: "({uid_key}={user_identifier})"
  *             password_attribute?: scalar|Param|null, // Default: null
  *         },
- *         oidc?: array{
+ *         oidc?: false|array{
  *             enabled?: bool|Param, // Internal marker; the OIDC provider has no configuration options. // Default: true
  *             ...<string, mixed>
  *         },
  *     }>,
  *     firewalls?: array<array{ // Default: []
- *         pattern?: scalar|Param|null, // Resolved at compile time
+ *         pattern?: array|scalar|Param|null, // Resolved at compile time
  *         host?: scalar|Param|null,
  *         methods?: Param|string|list<scalar|Param|null>,
  *         security?: bool|Param, // Resolved at compile time // Default: true
@@ -1602,7 +1363,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         stateless?: bool|Param, // Resolved at compile time // Default: false
  *         lazy?: bool|Param, // Resolved at compile time // Default: false
  *         context?: scalar|Param|null, // Resolved at compile time
- *         logout?: array{
+ *         logout?: false|array{
  *             enable_csrf?: bool|Param|null, // Resolved at compile time // Default: null
  *             csrf_token_id?: scalar|Param|null, // Default: "logout"
  *             csrf_parameter?: scalar|Param|null, // Default: "_csrf_token"
@@ -1619,7 +1380,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                 partitioned?: scalar|Param|null, // Default: false
  *             }>,
  *         },
- *         switch_user?: array{
+ *         switch_user?: false|array{
  *             provider?: scalar|Param|null, // Resolved at compile time
  *             parameter?: scalar|Param|null, // Default: "_switch_user"
  *             role?: scalar|Param|null, // Default: "ROLE_ALLOWED_TO_SWITCH"
@@ -1631,8 +1392,8 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             csrf_token_manager?: scalar|Param|null, // Resolved at compile time
  *         },
  *         required_badges?: list<scalar|Param|null>,
- *         custom_authenticators?: list<scalar|Param|null>,
- *         login_throttling?: array{
+ *         custom_authenticators?: false|list<scalar|Param|null>,
+ *         login_throttling?: false|array{
  *             limiter?: scalar|Param|null, // A service id implementing "Symfony\Component\HttpFoundation\RateLimiter\RequestRateLimiterInterface". // Resolved at compile time
  *             max_attempts?: int|Param, // Resolved at compile time // Default: 5
  *             interval?: scalar|Param|null, // Default: "1 minute"
@@ -1640,7 +1401,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             cache_pool?: string|Param, // The cache pool to use for storing the limiter state // Resolved at compile time // Default: "cache.rate_limiter"
  *             storage_service?: string|Param|null, // The service ID of a custom storage implementation, this precedes any configured "cache_pool" // Resolved at compile time // Default: null
  *         },
- *         oauth?: array{
+ *         oauth?: false|array{
  *             provider?: scalar|Param|null, // Resolved at compile time
  *             remember_me?: bool|Param, // Deprecated: Setting the "security.firewalls..oauth.remember_me.remember_me" configuration option has no effect and is deprecated. It will be removed in Symfony 9.0. // Default: true
  *             success_handler?: scalar|Param|null, // Resolved at compile time
@@ -1666,17 +1427,17 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             },
  *             resource_owners?: array<scalar|Param|null>,
  *         },
- *         x509?: array{
+ *         x509?: false|array{
  *             provider?: scalar|Param|null, // Resolved at compile time
  *             user?: scalar|Param|null, // Default: "SSL_CLIENT_S_DN_Email"
  *             credentials?: scalar|Param|null, // Default: "SSL_CLIENT_S_DN"
  *             user_identifier?: scalar|Param|null, // Default: "emailAddress"
  *         },
- *         remote_user?: array{
+ *         remote_user?: false|array{
  *             provider?: scalar|Param|null, // Resolved at compile time
  *             user?: scalar|Param|null, // Default: "REMOTE_USER"
  *         },
- *         login_link?: array{
+ *         login_link?: false|array{
  *             check_route?: scalar|Param|null, // Route that will validate the login link - e.g. "app_login_link_verify".
  *             check_post_only?: scalar|Param|null, // If true, only HTTP POST requests to "check_route" will be handled by the authenticator. // Default: false
  *             signature_properties?: list<scalar|Param|null>,
@@ -1696,7 +1457,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             failure_forward?: bool|Param, // Default: false
  *             failure_path_parameter?: scalar|Param|null, // Default: "_failure_path"
  *         },
- *         oidc_login?: array{
+ *         oidc_login?: false|array{
  *             provider?: scalar|Param|null, // Resolved at compile time
  *             remember_me?: bool|Param, // Deprecated: Setting the "security.firewalls..oidc_login.remember_me.remember_me" configuration option has no effect and is deprecated. It will be removed in Symfony 9.0. // Default: true
  *             success_handler?: scalar|Param|null, // Resolved at compile time
@@ -1774,7 +1535,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                 lifetime?: int|Param, // How long an ended provider session is remembered, in seconds; at least how long a session can stay idle. // Default: 86400
  *             },
  *         },
- *         form_login?: array{
+ *         form_login?: false|array{
  *             provider?: scalar|Param|null, // Resolved at compile time
  *             remember_me?: bool|Param, // Deprecated: Setting the "security.firewalls..form_login.remember_me.remember_me" configuration option has no effect and is deprecated. It will be removed in Symfony 9.0. // Default: true
  *             success_handler?: scalar|Param|null, // Resolved at compile time
@@ -1797,7 +1558,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             failure_forward?: bool|Param, // Default: false
  *             failure_path_parameter?: scalar|Param|null, // Default: "_failure_path"
  *         },
- *         form_login_ldap?: array{
+ *         form_login_ldap?: false|array{
  *             provider?: scalar|Param|null, // Resolved at compile time
  *             remember_me?: bool|Param, // Deprecated: Setting the "security.firewalls..form_login_ldap.remember_me.remember_me" configuration option has no effect and is deprecated. It will be removed in Symfony 9.0. // Default: true
  *             success_handler?: scalar|Param|null, // Resolved at compile time
@@ -1826,7 +1587,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             search_password?: scalar|Param|null, // Default: ""
  *             ldap_users_only?: bool|Param, // Only bind users of class "Symfony\Component\Ldap\Security\LdapUser" against the LDAP server, and leave any other user to the regular password checker. // Resolved at compile time // Default: false
  *         },
- *         json_login?: array{
+ *         json_login?: false|array{
  *             provider?: scalar|Param|null, // Resolved at compile time
  *             remember_me?: bool|Param, // Deprecated: Setting the "security.firewalls..json_login.remember_me.remember_me" configuration option has no effect and is deprecated. It will be removed in Symfony 9.0. // Default: true
  *             success_handler?: scalar|Param|null, // Resolved at compile time
@@ -1837,7 +1598,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             username_path?: scalar|Param|null, // Default: "username"
  *             password_path?: scalar|Param|null, // Default: "password"
  *         },
- *         json_login_ldap?: array{
+ *         json_login_ldap?: false|array{
  *             provider?: scalar|Param|null, // Resolved at compile time
  *             remember_me?: bool|Param, // Deprecated: Setting the "security.firewalls..json_login_ldap.remember_me.remember_me" configuration option has no effect and is deprecated. It will be removed in Symfony 9.0. // Default: true
  *             success_handler?: scalar|Param|null, // Resolved at compile time
@@ -1854,7 +1615,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             search_password?: scalar|Param|null, // Default: ""
  *             ldap_users_only?: bool|Param, // Only bind users of class "Symfony\Component\Ldap\Security\LdapUser" against the LDAP server, and leave any other user to the regular password checker. // Resolved at compile time // Default: false
  *         },
- *         access_token?: array{
+ *         access_token?: false|array{
  *             provider?: scalar|Param|null, // Resolved at compile time
  *             remember_me?: bool|Param, // Deprecated: Setting the "security.firewalls..access_token.remember_me.remember_me" configuration option has no effect and is deprecated. It will be removed in Symfony 9.0. // Default: true
  *             success_handler?: scalar|Param|null, // Resolved at compile time
@@ -1944,11 +1705,11 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                 allowed_time_drift?: int|Param, // Allowed time drift in seconds for the "iat" of a proof, both ways. // Default: 5
  *             },
  *         },
- *         http_basic?: array{
+ *         http_basic?: false|array{
  *             provider?: scalar|Param|null, // Resolved at compile time
  *             realm?: scalar|Param|null, // Default: "Secured Area"
  *         },
- *         http_basic_ldap?: array{
+ *         http_basic_ldap?: false|array{
  *             provider?: scalar|Param|null, // Resolved at compile time
  *             realm?: scalar|Param|null, // Default: "Secured Area"
  *             service?: scalar|Param|null, // Resolved at compile time // Default: "ldap"
@@ -1958,7 +1719,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             search_password?: scalar|Param|null, // Default: ""
  *             ldap_users_only?: bool|Param, // Only bind users of class "Symfony\Component\Ldap\Security\LdapUser" against the LDAP server, and leave any other user to the regular password checker. // Resolved at compile time // Default: false
  *         },
- *         remember_me?: array{
+ *         remember_me?: false|array{
  *             secret?: Param|string|list<scalar|Param|null>,
  *             service?: scalar|Param|null, // Resolved at compile time
  *             user_providers?: Param|string|list<scalar|Param|null>,
@@ -1982,28 +1743,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             always_remember_me?: bool|Param, // Default: false
  *             remember_me_parameter?: scalar|Param|null, // Default: "_remember_me"
  *         },
- *         two_factor?: array{
- *             check_path?: scalar|Param|null, // Default: "/2fa_check"
- *             post_only?: bool|Param, // Default: true
- *             auth_form_path?: scalar|Param|null, // Default: "/2fa"
- *             always_use_default_target_path?: bool|Param, // Default: false
- *             default_target_path?: scalar|Param|null, // Default: "/"
- *             success_handler?: scalar|Param|null, // Default: null
- *             failure_handler?: scalar|Param|null, // Default: null
- *             authentication_required_handler?: scalar|Param|null, // Default: null
- *             auth_code_parameter_name?: scalar|Param|null, // Default: "_auth_code"
- *             trusted_parameter_name?: scalar|Param|null, // Default: "_trusted"
- *             remember_me_sets_trusted?: scalar|Param|null, // Default: false
- *             multi_factor?: bool|Param, // Default: false
- *             prepare_on_login?: bool|Param, // Default: false
- *             prepare_on_access_denied?: bool|Param, // Default: false
- *             enable_csrf?: scalar|Param|null, // Default: false
- *             csrf_parameter?: scalar|Param|null, // Default: "_csrf_token"
- *             csrf_token_id?: scalar|Param|null, // Default: "two_factor"
- *             csrf_header?: scalar|Param|null, // Default: null
- *             csrf_token_manager?: scalar|Param|null, // Default: "scheb_two_factor.csrf_token_manager"
- *             provider?: scalar|Param|null, // Default: null
- *         },
  *     }>,
  *     access_control?: list<array{ // Default: []
  *         request_matcher?: scalar|Param|null, // Resolved at compile time // Default: null
@@ -2020,257 +1759,279 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     }>,
  *     role_hierarchy?: array<Param|string|list<scalar|Param|null>>,
  * }
- * @psalm-type HwiOauthConfig = array{
- *     firewall_names?: list<scalar|Param|null>,
- *     target_path_parameter?: scalar|Param|null, // Default: null
- *     target_path_domains_whitelist?: list<scalar|Param|null>,
- *     use_referer?: bool|Param, // Default: false
- *     failed_use_referer?: bool|Param, // Default: false
- *     failed_auth_path?: scalar|Param|null, // Default: "hwi_oauth_connect"
- *     grant_rule?: scalar|Param|null, // Default: "IS_AUTHENTICATED_REMEMBERED"
- *     connect?: array{
- *         confirmation?: bool|Param, // Default: true
- *         account_connector?: scalar|Param|null,
- *         registration_form_handler?: scalar|Param|null,
- *         registration_form?: scalar|Param|null,
- *     },
- *     resource_owners?: array<array{ // Default: []
- *         base_url?: scalar|Param|null,
- *         access_token_url?: scalar|Param|null,
- *         authorization_url?: scalar|Param|null,
- *         request_token_url?: scalar|Param|null,
- *         revoke_token_url?: scalar|Param|null,
- *         infos_url?: scalar|Param|null,
- *         client_id?: scalar|Param|null,
- *         client_secret?: scalar|Param|null,
- *         realm?: scalar|Param|null,
- *         scope?: scalar|Param|null,
- *         user_response_class?: scalar|Param|null,
- *         service?: scalar|Param|null,
- *         class?: scalar|Param|null,
+ * @psalm-type MonologConfig = array{
+ *     use_microseconds?: scalar|Param|null, // Default: true
+ *     timezone?: string|Param|null, // The timezone used for the timestamp of every log record (e.g. "UTC" or "Europe/Paris"). Defaults to the PHP default timezone. // Default: null
+ *     channels?: false|list<scalar|Param|null>,
+ *     handlers?: false|array<false|array{ // Default: []
  *         type?: scalar|Param|null,
- *         use_authorization_to_get_token?: scalar|Param|null,
- *         paths?: array<mixed>,
- *         options?: array<scalar|Param|null>,
- *         ...<string, mixed>
+ *         id?: scalar|Param|null,
+ *         enabled?: bool|Param, // Default: true
+ *         priority?: scalar|Param|null, // Default: 0
+ *         level?: scalar|Param|null, // Default: "DEBUG"
+ *         bubble?: bool|Param, // Default: true
+ *         interactive_only?: bool|Param, // Default: false
+ *         app_name?: scalar|Param|null, // Default: null
+ *         include_stacktraces?: bool|Param, // Default: false
+ *         base_path?: scalar|Param|null, // Default: null
+ *         process_psr_3_messages?: array{
+ *             enabled?: bool|Param|null, // Default: null
+ *             date_format?: scalar|Param|null,
+ *             remove_used_context_fields?: bool|Param,
+ *             ...<string, mixed>
+ *         },
+ *         path?: scalar|Param|null, // Default: "%kernel.logs_dir%/%kernel.environment%.log"
+ *         file_permission?: scalar|Param|null, // Default: null
+ *         use_locking?: bool|Param, // Default: false
+ *         filename_format?: scalar|Param|null, // Default: "{filename}-{date}"
+ *         date_format?: scalar|Param|null, // Default: "Y-m-d"
+ *         ident?: scalar|Param|null, // Default: "php"
+ *         logopts?: scalar|Param|null, // Default: 1
+ *         facility?: scalar|Param|null, // Default: "user"
+ *         max_files?: scalar|Param|null, // Default: 0
+ *         action_level?: scalar|Param|null, // Default: "WARNING"
+ *         activation_strategy?: scalar|Param|null, // Default: null
+ *         stop_buffering?: bool|Param, // Default: true
+ *         passthru_level?: scalar|Param|null, // Default: null
+ *         excluded_http_codes?: false|list<array{ // Default: []
+ *             code?: scalar|Param|null,
+ *             urls?: list<scalar|Param|null>,
+ *         }>,
+ *         accepted_levels?: false|list<scalar|Param|null>,
+ *         min_level?: scalar|Param|null, // Default: "DEBUG"
+ *         max_level?: scalar|Param|null, // Default: "EMERGENCY"
+ *         buffer_size?: scalar|Param|null, // Default: 0
+ *         flush_on_overflow?: bool|Param, // Default: false
+ *         handler?: scalar|Param|null,
+ *         url?: scalar|Param|null,
+ *         exchange?: scalar|Param|null,
+ *         exchange_name?: scalar|Param|null, // Default: "log"
+ *         channel?: scalar|Param|null, // Default: null
+ *         bot_name?: scalar|Param|null, // Default: "Monolog"
+ *         use_attachment?: scalar|Param|null, // Default: true
+ *         use_short_attachment?: scalar|Param|null, // Default: false
+ *         include_extra?: scalar|Param|null, // Default: false
+ *         icon_emoji?: scalar|Param|null, // Default: null
+ *         webhook_url?: scalar|Param|null,
+ *         exclude_fields?: false|list<scalar|Param|null>,
+ *         token?: scalar|Param|null,
+ *         region?: scalar|Param|null,
+ *         source?: scalar|Param|null,
+ *         use_ssl?: bool|Param, // Default: true
+ *         user?: mixed,
+ *         title?: scalar|Param|null, // Default: null
+ *         host?: scalar|Param|null, // Default: null
+ *         port?: scalar|Param|null, // Default: 514
+ *         rfc?: scalar|Param|null, // Default: 1
+ *         config?: false|list<scalar|Param|null>,
+ *         members?: false|list<scalar|Param|null>,
+ *         connection_string?: scalar|Param|null,
+ *         timeout?: scalar|Param|null,
+ *         time?: scalar|Param|null, // Default: 60
+ *         deduplication_level?: scalar|Param|null, // Default: 400
+ *         store?: scalar|Param|null, // Default: null
+ *         connection_timeout?: scalar|Param|null,
+ *         persistent?: bool|Param,
+ *         message_type?: scalar|Param|null, // Default: 0
+ *         expand_newlines?: bool|Param, // Default: false
+ *         parse_mode?: scalar|Param|null, // Default: null
+ *         disable_webpage_preview?: bool|Param|null, // Default: null
+ *         disable_notification?: bool|Param|null, // Default: null
+ *         split_long_messages?: bool|Param, // Default: false
+ *         delay_between_messages?: bool|Param, // Default: false
+ *         topic?: int|Param|null, // Default: null
+ *         factor?: int|Param, // Default: 1
+ *         tags?: Param|string|list<scalar|Param|null>,
+ *         console_formatter_options?: mixed, // Default: []
+ *         formatter?: scalar|Param|null,
+ *         nested?: bool|Param, // Default: false
+ *         publisher?: false|Param|string|array{
+ *             id?: scalar|Param|null,
+ *             hostname?: scalar|Param|null,
+ *             port?: scalar|Param|null, // Default: 12201
+ *             chunk_size?: scalar|Param|null, // Default: 1420
+ *             encoder?: "json"|"compressed_json"|Param,
+ *         },
+ *         mongodb?: false|Param|string|array{
+ *             id?: scalar|Param|null, // ID of a MongoDB\Client service
+ *             uri?: scalar|Param|null,
+ *             username?: scalar|Param|null,
+ *             password?: scalar|Param|null,
+ *             database?: scalar|Param|null, // Default: "monolog"
+ *             collection?: scalar|Param|null, // Default: "logs"
+ *         },
+ *         elasticsearch?: false|Param|string|array{
+ *             id?: scalar|Param|null,
+ *             hosts?: list<scalar|Param|null>,
+ *             host?: scalar|Param|null,
+ *             port?: scalar|Param|null, // Default: 9200
+ *             transport?: scalar|Param|null, // Default: "Http"
+ *             user?: scalar|Param|null, // Default: null
+ *             password?: scalar|Param|null, // Default: null
+ *         },
+ *         index?: scalar|Param|null, // Default: "monolog"
+ *         document_type?: scalar|Param|null, // Default: "logs"
+ *         ignore_error?: scalar|Param|null, // Default: false
+ *         redis?: false|Param|string|array{
+ *             id?: scalar|Param|null,
+ *             host?: scalar|Param|null,
+ *             password?: scalar|Param|null, // Default: null
+ *             port?: scalar|Param|null, // Default: 6379
+ *             database?: scalar|Param|null, // Default: 0
+ *             key_name?: scalar|Param|null, // Default: "monolog_redis"
+ *         },
+ *         predis?: false|Param|string|array{ // Deprecated: The "predis" option is deprecated and ignored, use the "redis" option to configure the Predis client.
+ *             id?: scalar|Param|null,
+ *             host?: scalar|Param|null,
+ *         },
+ *         from_email?: scalar|Param|null,
+ *         to_email?: Param|string|list<scalar|Param|null>,
+ *         subject?: scalar|Param|null,
+ *         content_type?: scalar|Param|null, // Default: null
+ *         headers?: false|list<scalar|Param|null>,
+ *         parameters?: false|list<scalar|Param|null>,
+ *         mailer?: scalar|Param|null, // Default: null
+ *         email_prototype?: false|Param|string|array{
+ *             id?: scalar|Param|null,
+ *             method?: scalar|Param|null, // Default: null
+ *         },
+ *         verbosity_levels?: array{
+ *             VERBOSITY_QUIET?: scalar|Param|null, // Default: "ERROR"
+ *             VERBOSITY_NORMAL?: scalar|Param|null, // Default: "WARNING"
+ *             VERBOSITY_VERBOSE?: scalar|Param|null, // Default: "NOTICE"
+ *             VERBOSITY_VERY_VERBOSE?: scalar|Param|null, // Default: "INFO"
+ *             VERBOSITY_DEBUG?: scalar|Param|null, // Default: "DEBUG"
+ *         },
+ *         channels?: false|Param|string|array{
+ *             type?: scalar|Param|null,
+ *             elements?: list<scalar|Param|null>,
+ *             ...<string, mixed>
+ *         },
  *     }>,
  * }
- * @psalm-type DoctrineDiagramConfig = array{
- *     er?: array{
- *         filename?: scalar|Param|null, // Default: "%kernel.project_dir%/er"
- *         size?: "mini"|"midi"|"maxi"|Param, // Default: "midi"
- *         theme?: scalar|Param|null, // Default: "_none_"
- *         connection?: scalar|Param|null, // Default: null
- *         include?: list<scalar|Param|null>,
- *         exclude?: list<scalar|Param|null>,
+ * @psalm-type MakerConfig = array{
+ *     root_namespace?: scalar|Param|null, // Default: "App"
+ *     generate_final_classes?: bool|Param, // Default: true
+ *     generate_final_entities?: bool|Param, // Default: false
+ * }
+ * @psalm-type TwigComponentConfig = array{
+ *     defaults?: array<Param|string|array{ // Default: []
+ *         template_directory?: scalar|Param|null, // Default: "components"
+ *         name_prefix?: scalar|Param|null, // Default: ""
+ *     }>,
+ *     anonymous_template_directory?: scalar|Param|null, // Defaults to `components`
+ *     profiler?: bool|array{ // Enables the profiler for Twig Component
+ *         enabled?: bool|Param, // Default: "%kernel.debug%"
+ *         collect_components?: bool|Param, // Collect components instances // Default: true
  *     },
+ * }
+ * @psalm-type UxToolkitConfig = array{
+ *     components?: array{ // Where "ux:install" installs the Twig components of recipes.
+ *         dir?: scalar|Param|null, // The directory TwigComponent loads anonymous components from, relative to the project directory. It must match your configuration: the Twig "default_path" followed by the TwigComponent "anonymous_template_directory". // Default: "templates/components"
+ *         subdirectory?: scalar|Param|null, // A subdirectory of "dir" to install the components in. Their names get it as a prefix, which the installer adds to the copied files, e.g. "<twig:ui:Button>" for "ui". // Default: null
+ *     },
+ *     controllers?: array{ // Where "ux:install" installs the Stimulus controllers of recipes.
+ *         dir?: scalar|Param|null, // The directory your Stimulus setup loads controllers from, relative to the project directory. It must match your configuration: an entry of "stimulus.controller_paths" with AssetMapper, the "controllersDir" option with Reprise, or the directory passed to "require.context()" with Webpack Encore. // Default: "assets/controllers"
+ *         subdirectory?: scalar|Param|null, // A subdirectory of "dir" to install the controllers in. Their identifiers get it as a prefix, which the installer adds to the copied files, e.g. "ui--dialog" for "ui". // Default: null
+ *     },
+ *     preview?: bool|array{ // Wires the preview assets of kits into AssetMapper, Tailwind and the importmap.
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *         kits?: list<scalar|Param|null>,
+ *         importmap_aliases?: array<array<scalar|Param|null>>,
+ *     },
+ * }
+ * @psalm-type LiveComponentConfig = array{
+ *     secret?: scalar|Param|null, // The secret used to compute fingerprints and checksums // Default: "%kernel.secret%"
+ *     fetch_credentials?: "same-origin"|"include"|"omit"|Param, // The default fetch credentials mode for all Live Components ('same-origin', 'include', 'omit') // Default: "same-origin"
+ * }
+ * @psalm-type UxIconsConfig = array{
+ *     icon_dir?: scalar|Param|null, // The local directory where icons are stored. // Default: "%kernel.project_dir%/assets/icons"
+ *     default_icon_attributes?: array<scalar|Param|null>,
+ *     icon_sets?: array<array{ // the icon set prefix (e.g. "acme") // Default: []
+ *         path?: scalar|Param|null, // The local icon set directory path. (cannot be used with 'alias')
+ *         alias?: scalar|Param|null, // The remote icon set identifier. (cannot be used with 'path')
+ *         icon_attributes?: array<scalar|Param|null>,
+ *         suffixes?: array<array{ // The suffix name (e.g. "solid", "20-solid") // Default: []
+ *             icon_attributes?: array<scalar|Param|null>,
+ *         }>,
+ *     }>,
+ *     aliases?: array<string|Param>,
+ *     iconify?: bool|array{ // Configuration for the remote icon service.
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         on_demand?: bool|Param, // Whether to download icons "on demand". // Default: true
+ *         auto_lock?: bool|Param, // Persist "on demand" icons to the local icon directory (see "icon_dir"). Recommended in dev only. Requires "on_demand" to be enabled. // Default: false
+ *         endpoint?: scalar|Param|null, // The endpoint for the Iconify icons API. // Default: "https://api.iconify.design"
+ *     },
+ *     ignore_not_found?: bool|Param, // Ignore error when an icon is not found. Set to 'true' to fail silently. // Default: false
+ * }
+ * @psalm-type UxInspectorConfig = array{
+ *     enabled?: bool|Param, // Enable the inspector. It stays off when kernel.debug is false. // Default: true
+ *     pull_tab?: bool|Param, // Display a small pull tab on the right edge of the screen to open the Inspector. // Default: true
+ *     exclude_paths?: list<scalar|Param|null>,
+ *     ignore_selectors?: list<scalar|Param|null>,
+ * }
+ * @psalm-type StofDoctrineExtensionsConfig = array{
+ *     orm?: array<array{ // Default: []
+ *         translatable?: scalar|Param|null, // Default: false
+ *         timestampable?: scalar|Param|null, // Default: false
+ *         blameable?: scalar|Param|null, // Default: false
+ *         sluggable?: scalar|Param|null, // Default: false
+ *         tree?: scalar|Param|null, // Default: false
+ *         loggable?: scalar|Param|null, // Default: false
+ *         ip_traceable?: scalar|Param|null, // Default: false
+ *         sortable?: scalar|Param|null, // Default: false
+ *         softdeleteable?: scalar|Param|null, // Default: false
+ *         uploadable?: scalar|Param|null, // Default: false
+ *         reference_integrity?: scalar|Param|null, // Default: false
+ *     }>,
+ *     mongodb?: array<array{ // Default: []
+ *         translatable?: scalar|Param|null, // Default: false
+ *         timestampable?: scalar|Param|null, // Default: false
+ *         blameable?: scalar|Param|null, // Default: false
+ *         sluggable?: scalar|Param|null, // Default: false
+ *         tree?: scalar|Param|null, // Default: false
+ *         loggable?: scalar|Param|null, // Default: false
+ *         ip_traceable?: scalar|Param|null, // Default: false
+ *         sortable?: scalar|Param|null, // Default: false
+ *         softdeleteable?: scalar|Param|null, // Default: false
+ *         uploadable?: scalar|Param|null, // Default: false
+ *         reference_integrity?: scalar|Param|null, // Default: false
+ *     }>,
  *     class?: array{
- *         filename?: scalar|Param|null, // Default: "%kernel.project_dir%/class"
- *         size?: "mini"|"midi"|"maxi"|Param, // Default: "midi"
- *         theme?: scalar|Param|null, // Default: "_none_"
- *         em?: scalar|Param|null, // Default: null
- *         include?: list<scalar|Param|null>,
- *         exclude?: list<scalar|Param|null>,
+ *         translatable?: scalar|Param|null, // Default: "Gedmo\\Translatable\\TranslatableListener"
+ *         timestampable?: scalar|Param|null, // Default: "Gedmo\\Timestampable\\TimestampableListener"
+ *         blameable?: scalar|Param|null, // Default: "Gedmo\\Blameable\\BlameableListener"
+ *         sluggable?: scalar|Param|null, // Default: "Gedmo\\Sluggable\\SluggableListener"
+ *         tree?: scalar|Param|null, // Default: "Gedmo\\Tree\\TreeListener"
+ *         loggable?: scalar|Param|null, // Default: "Gedmo\\Loggable\\LoggableListener"
+ *         sortable?: scalar|Param|null, // Default: "Gedmo\\Sortable\\SortableListener"
+ *         softdeleteable?: scalar|Param|null, // Default: "Gedmo\\SoftDeleteable\\SoftDeleteableListener"
+ *         uploadable?: scalar|Param|null, // Default: "Gedmo\\Uploadable\\UploadableListener"
+ *         reference_integrity?: scalar|Param|null, // Default: "Gedmo\\ReferenceIntegrity\\ReferenceIntegrityListener"
  *     },
- *     convert?: array{
- *         format?: "puml"|"png"|"svg"|Param, // Default: "svg"
- *         converter?: "auto"|"jar"|"server"|Param, // Default: "auto"
- *         jar?: scalar|Param|null, // Default: null
- *         server?: scalar|Param|null, // Default: "http://www.plantuml.com/plantuml"
+ *     softdeleteable?: array{
+ *         handle_post_flush_event?: bool|Param, // Default: false
  *     },
- * }
- * @psalm-type JbtronicsSettingsConfig = array{
- *     search_paths?: list<scalar|Param|null>,
- *     proxy_dir?: scalar|Param|null, // Default: "%kernel.cache_dir%/jbtronics_settings/proxies"
- *     proxy_namespace?: scalar|Param|null, // Default: "Jbtronics\\SettingsBundle\\Proxies"
- *     default_storage_adapter?: scalar|Param|null, // Default: null
- *     save_after_migration?: bool|Param, // Default: true
- *     yaml_mapping_paths?: list<scalar|Param|null>,
- *     metadata_compiler_providers?: list<scalar|Param|null>,
- *     file_storage?: array{
- *         storage_directory?: scalar|Param|null, // Default: "%kernel.project_dir%/var/jbtronics_settings/"
- *         default_filename?: scalar|Param|null, // Default: "settings"
+ *     uploadable?: array{
+ *         default_file_path?: scalar|Param|null, // Default: null
+ *         mime_type_guesser_class?: scalar|Param|null, // Default: "Stof\\DoctrineExtensionsBundle\\Uploadable\\MimeTypeGuesserAdapter"
+ *         default_file_info_class?: scalar|Param|null, // Default: "Stof\\DoctrineExtensionsBundle\\Uploadable\\UploadedFileInfo"
+ *         validate_writable_directory?: bool|Param, // Default: true
  *     },
- *     orm_storage?: array{
- *         default_entity_class?: scalar|Param|null, // Default: null
- *         prefetch_all?: bool|Param, // Default: true
- *         throw_on_connection_error?: bool|Param, // Default: false
- *     },
- *     cache?: array{
- *         metadata_service?: scalar|Param|null, // Default: "cache.system"
- *         service?: scalar|Param|null, // Default: "cache.app.taggable"
- *         default_cacheable?: bool|Param, // Default: false
- *         ttl?: int|Param, // Default: 0
- *         invalidate_on_env_change?: bool|Param, // Default: true
- *     },
- * }
- * @psalm-type KnpMenuConfig = array{
- *     providers?: array{
- *         builder_alias?: bool|Param, // Default: true
- *     },
- *     twig?: array{
- *         template?: scalar|Param|null, // Default: "@KnpMenu/menu.html.twig"
- *     },
- *     route_voter?: bool|Param, // Default: true
- *     default_renderer?: scalar|Param|null, // Default: "twig"
- * }
- * @psalm-type KnpPaginatorConfig = array{
- *     default_options?: array{
- *         sort_field_name?: scalar|Param|null, // Default: "sort"
- *         sort_direction_name?: scalar|Param|null, // Default: "direction"
- *         filter_field_name?: scalar|Param|null, // Default: "filterField"
- *         filter_value_name?: scalar|Param|null, // Default: "filterValue"
- *         page_name?: scalar|Param|null, // Default: "page"
- *         distinct?: bool|Param, // Default: true
- *         wrap_queries?: bool|Param, // Default: false
- *         page_out_of_range?: scalar|Param|null, // Default: "ignore"
- *         default_limit?: scalar|Param|null, // Default: 10
- *     },
- *     template?: array{
- *         pagination?: scalar|Param|null, // Default: "@KnpPaginator/Pagination/sliding.html.twig"
- *         rel_links?: scalar|Param|null, // Default: "@KnpPaginator/Pagination/rel_links.html.twig"
- *         filtration?: scalar|Param|null, // Default: "@KnpPaginator/Pagination/filtration.html.twig"
- *         sortable?: scalar|Param|null, // Default: "@KnpPaginator/Pagination/sortable_link.html.twig"
- *     },
- *     page_range?: scalar|Param|null, // Default: 5
- *     page_limit?: scalar|Param|null, // Default: null
- *     convert_exception?: bool|Param, // Default: false
- *     remove_first_page_param?: bool|Param, // Default: false
+ *     default_locale?: scalar|Param|null, // Default: "en"
+ *     translation_fallback?: bool|Param, // Default: false
+ *     persist_default_translation?: bool|Param, // Default: false
+ *     skip_translation_on_load?: bool|Param, // Default: false
+ *     metadata_cache_pool?: scalar|Param|null, // Default: null
  * }
  * @psalm-type KocalBiomeJsConfig = array{
  *     binary_version?: scalar|Param|null, // Biome.js CLI version to download.
  * }
- * @psalm-type FlysystemConfig = array{
- *     storages?: array<array{ // Default: []
- *         adapter?: scalar|Param|null, // DEPRECATED: Use the new config format instead (e.g. "local:" instead of "adapter: local")
- *         options?: list<mixed>,
- *         asyncaws?: array{
- *             client?: scalar|Param|null, // The AsyncAws S3 client service name
- *             bucket?: scalar|Param|null, // The name of the AWS S3 bucket
- *             prefix?: scalar|Param|null, // Optional path prefix to prepend to all object keys // Default: ""
- *         },
- *         aws?: array{
- *             client?: scalar|Param|null, // The AWS S3 client service name
- *             bucket?: scalar|Param|null, // The name of the AWS S3 bucket
- *             prefix?: scalar|Param|null, // Optional path prefix to prepend to all object keys // Default: ""
- *             options?: list<mixed>,
- *             streamReads?: bool|Param, // Whether to use streaming for file reads // Default: true
- *         },
- *         azure?: array{
- *             client?: scalar|Param|null, // The Azure Blob Storage client service name
- *             container?: scalar|Param|null, // The name of the Azure Blob Storage container
- *             prefix?: scalar|Param|null, // Optional path prefix to prepend to all blob names // Default: ""
- *         },
- *         ftp?: array{
- *             host?: scalar|Param|null, // FTP host
- *             username?: scalar|Param|null, // FTP username
- *             password?: scalar|Param|null, // FTP password
- *             port?: int|Param, // FTP port number // Default: 21
- *             root?: scalar|Param|null, // FTP root directory // Default: ""
- *             passive?: bool|Param, // Use passive mode // Default: true
- *             ssl?: bool|Param, // Use SSL/TLS encryption // Default: false
- *             timeout?: int|Param, // Connection timeout in seconds // Default: 90
- *             ignore_passive_address?: scalar|Param|null, // Ignore passive address // Default: null
- *             utf8?: bool|Param, // Enable UTF8 mode // Default: false
- *             transfer_mode?: scalar|Param|null, // Transfer mode (FTP_ASCII or FTP_BINARY constant on ftp extension) // Default: null
- *             system_type?: null|"windows"|"unix"|Param, // FTP system type // Default: null
- *             timestamps_on_unix_listings_enabled?: bool|Param, // Enable timestamps on Unix listings // Default: false
- *             recurse_manually?: bool|Param, // Recurse directories manually // Default: true
- *             use_raw_list_options?: bool|Param|null, // Use raw list options // Default: null
- *             connectivityChecker?: scalar|Param|null, // Connectivity checker service name // Default: null
- *             permissions?: array{ // Unix permissions configuration for files and directories
- *                 file?: array{ // File permissions
- *                     public?: int|Param, // Public file permissions // Default: 420
- *                     private?: int|Param, // Private file permissions // Default: 384
- *                 },
- *                 dir?: array{ // Directory permissions
- *                     public?: int|Param, // Public directory permissions // Default: 493
- *                     private?: int|Param, // Private directory permissions // Default: 448
- *                 },
- *             },
- *         },
- *         gcloud?: array{
- *             client?: scalar|Param|null, // The Google Cloud Storage client service name
- *             bucket?: scalar|Param|null, // The name of the Google Cloud Storage bucket
- *             prefix?: scalar|Param|null, // Optional path prefix to prepend to all object keys // Default: ""
- *             visibility_handler?: scalar|Param|null, // Optional visibility handler service name // Default: null
- *             streamReads?: bool|Param, // Whether to use streaming for file reads // Default: false
- *         },
- *         gridfs?: array{
- *             bucket?: scalar|Param|null, // GridFS bucket service name (if using an existing bucket service) // Default: null
- *             prefix?: scalar|Param|null, // Optional path prefix to prepend to all file names // Default: ""
- *             database?: scalar|Param|null, // MongoDB database name // Default: null
- *             doctrine_connection?: scalar|Param|null, // Doctrine MongoDB connection name (mutually exclusive with mongodb_uri)
- *             mongodb_uri?: scalar|Param|null, // MongoDB connection URI (mutually exclusive with doctrine_connection)
- *             mongodb_uri_options?: list<mixed>,
- *             mongodb_driver_options?: list<mixed>,
- *         },
- *         lazy?: array{ // Lazy adapter for runtime storage selection
- *             source?: scalar|Param|null, // The service name of the storage to use at runtime
- *         },
- *         local?: array{
- *             directory?: scalar|Param|null, // Directory path for local storage
- *             lock?: int|Param, // Lock flags for file operations // Default: 0
- *             skip_links?: bool|Param, // Whether to skip symbolic links // Default: false
- *             lazy_root_creation?: bool|Param, // Whether to create the root directory lazily // Default: false
- *             permissions?: array{ // Unix permissions configuration for files and directories
- *                 file?: array{ // File permissions
- *                     public?: int|Param, // Public file permissions // Default: 420
- *                     private?: int|Param, // Private file permissions // Default: 384
- *                 },
- *                 dir?: array{ // Directory permissions
- *                     public?: int|Param, // Public directory permissions // Default: 493
- *                     private?: int|Param, // Private directory permissions // Default: 448
- *                 },
- *             },
- *         },
- *         memory?: array<mixed>,
- *         sftp?: array{
- *             host?: scalar|Param|null, // SFTP host
- *             username?: scalar|Param|null, // SFTP username
- *             password?: scalar|Param|null, // SFTP password (optional if using private key) // Default: null
- *             privateKey?: scalar|Param|null, // Path to private key file or private key content // Default: null
- *             passphrase?: scalar|Param|null, // Private key passphrase // Default: null
- *             port?: int|Param, // SFTP port number // Default: 22
- *             timeout?: int|Param, // Connection timeout in seconds // Default: 90
- *             hostFingerprint?: scalar|Param|null, // Host fingerprint for verification // Default: null
- *             connectivityChecker?: scalar|Param|null, // Connectivity checker service name // Default: null
- *             preferredAlgorithms?: list<mixed>,
- *             root?: scalar|Param|null, // SFTP root directory // Default: ""
- *             permissions?: array{ // Unix permissions configuration for files and directories
- *                 file?: array{ // File permissions
- *                     public?: int|Param, // Public file permissions // Default: 420
- *                     private?: int|Param, // Private file permissions // Default: 384
- *                 },
- *                 dir?: array{ // Directory permissions
- *                     public?: int|Param, // Public directory permissions // Default: 493
- *                     private?: int|Param, // Private directory permissions // Default: 448
- *                 },
- *             },
- *         },
- *         webdav?: array{
- *             client?: scalar|Param|null, // The WebDAV client service name
- *             prefix?: scalar|Param|null, // Optional path prefix to prepend to all paths // Default: ""
- *             visibility_handling?: "throw"|"ignore"|Param, // How to handle visibility operations // Default: "throw"
- *             manual_copy?: bool|Param, // Whether to handle copy operations manually // Default: false
- *             manual_move?: bool|Param, // Whether to handle move operations manually // Default: false
- *         },
- *         bunnycdn?: array{
- *             client?: scalar|Param|null, // The BunnyCDN client service name
- *             pull_zone?: scalar|Param|null, // The BunnyCDN pull zone name // Default: ""
- *         },
- *         service?: scalar|Param|null, // Reference to a custom adapter service (alternative to registered adapter types)
- *         visibility?: scalar|Param|null, // Default visibility for files // Default: null
- *         directory_visibility?: scalar|Param|null, // Default visibility for directories // Default: null
- *         retain_visibility?: scalar|Param|null, // Keeps the original file visibility (public/private) when copying or moving. // Default: null
- *         case_sensitive?: bool|Param, // Deprecated: The "case_sensitive" option is deprecated and will be removed in 4.0. // Default: true
- *         disable_asserts?: bool|Param, // Deprecated: The "disable_asserts" option is deprecated and will be removed in 4.0. // Default: false
- *         public_url?: list<scalar|Param|null>,
- *         path_normalizer?: scalar|Param|null, // Path normalizer service name (should implement League\Flysystem\PathNormalizer) // Default: null
- *         public_url_generator?: scalar|Param|null, // For adapter that do not provide public URLs or override adapter capabilities and public_url option, a public URL generator service name can be configured in the main Filesystem configuration (should implement League\Flysystem\UrlGeneration\PublicUrlGenerator) // Default: null
- *         temporary_url_generator?: scalar|Param|null, // For adapter that do not provide public URLs or override adapter capabilities, a temporary URL generator service name can be configured in the main Filesystem configuration (should implement League\Flysystem\UrlGeneration\TemporaryUrlGenerator) // Default: null
- *         read_only?: bool|Param, // Converts a file system to read-only // Default: false
- *     }>,
+ * @psalm-type DamaDoctrineTestConfig = array{
+ *     enable_static_connection?: mixed, // Default: true
+ *     enable_static_meta_data_cache?: bool|Param, // Default: true
+ *     enable_static_query_cache?: bool|Param, // Default: true
+ *     connection_keys?: list<mixed>,
  * }
  * @psalm-type OptimizationAdvisorConfig = array{
  *     thresholds?: array{
@@ -2290,6 +2051,414 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     profiler_template_prefixes?: list<scalar|Param|null>,
  *     profiler_event_namespace_prefixes?: list<scalar|Param|null>,
  *     profiler_event_classes?: list<scalar|Param|null>,
+ * }
+ * @psalm-type NowoTwigInspectorConfig = array{
+ *     enabled_extensions?: list<scalar|Param|null>,
+ *     excluded_templates?: list<scalar|Param|null>,
+ *     excluded_blocks?: list<scalar|Param|null>,
+ *     enable_metrics?: bool|Param, // Enable collection of template usage metrics in DataCollector // Default: true
+ *     inject_on_sub_requests?: bool|Param, // When true, inject comments also during sub-requests (e.g. when main content is rendered as fragment). Enable if all templates show "sub-request" and none get inspected. // Default: false
+ *     cookie_name?: scalar|Param|null, // Name of the cookie used to enable/disable the inspector // Default: "twig_inspector_is_active"
+ *     max_injection_depth?: int|Param, // Maximum nesting depth for comment injection (0 = unlimited). Reduces overhead on very deep template trees. // Default: 0
+ *     excluded_templates_regex?: list<scalar|Param|null>,
+ *     excluded_templates_prefixes?: list<scalar|Param|null>,
+ *     excluded_blocks_regex?: list<scalar|Param|null>,
+ *     overlay_theme?: scalar|Param|null, // Overlay theme: "light", "dark", or "auto" (follow system preference). // Default: "light"
+ *     overlay_compact?: bool|Param, // Use compact tooltip style for the overlay. // Default: false
+ *     reduced_motion?: bool|Param, // Respect reduced motion (accessibility). When true or system prefers-reduced-motion, animations are minimized. // Default: false
+ *     keyboard_shortcut?: scalar|Param|null, // Keyboard shortcut to toggle inspector (e.g. "Ctrl+Shift+T"). Empty to disable. // Default: "Ctrl+Shift+T"
+ * }
+ * @psalm-type EasyLogConfig = array{
+ *     log_path?: scalar|Param|null, // Path where readable log file will be located // Default: "%kernel.logs_dir%/%kernel.environment%-readable.log"
+ *     max_line_length?: int|Param, // Max line length in log file // Default: 120
+ *     prefix_length?: int|Param, // Prefix length in log file // Default: 2
+ *     ignored_routes?: list<scalar|Param|null>,
+ * }
+ * @psalm-type IgnitionConfig = array{
+ *     application_path?: scalar|Param|null, // When setting the application path, Ignition will trim the given value from all paths. This will make the error page look cleaner. // Default: ""
+ *     dark_mode?: bool|Param, // By default, Ignition uses a nice white based theme. If this is too bright for your eyes, you can use dark mode. // Default: false
+ *     should_display_exception?: bool|Param, // Avoid rendering Ignition, for example in production environments. // Default: "%kernel.debug%"
+ *     force_html_response?: bool|Param, // When true, Ignition always renders HTML errors regardless of request format. When false, non-HTML requests (e.g. JSON) are handled by Symfony. // Default: false
+ *     openai_key?: scalar|Param|null, // if you want AI solutions to your app's errors. // Default: ""
+ * }
+ * @psalm-type ZenstruckFoundryConfig = array{
+ *     auto_refresh_proxies?: bool|Param|null, // Deprecated: Since 2.0 auto_refresh_proxies defaults to true and this configuration has no effect. // Whether to auto-refresh proxies by default (https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#auto-refresh) // Default: null
+ *     enable_auto_refresh_with_lazy_objects?: bool|Param|null, // Enable auto-refresh using PHP 8.4 lazy objects (cannot be enabled if PHP < 8.4). // Default: null
+ *     faker?: array{ // Configure the faker used by your factories.
+ *         locale?: scalar|Param|null, // The default locale to use for faker. // Default: null
+ *         seed?: scalar|Param|null, // Deprecated: The "faker.seed" configuration is deprecated and will be removed in 3.0. Use environment variable "FOUNDRY_FAKER_SEED" instead. // Random number generator seed to produce the same fake values every run. // Default: null
+ *         manage_seed?: bool|Param, // Automatically manage faker seed to ensure consistent data between test runs. // Default: true
+ *         service?: scalar|Param|null, // Service id for custom faker instance. // Default: null
+ *     },
+ *     instantiator?: array{ // Configure the default instantiator used by your object factories.
+ *         use_constructor?: bool|Param, // Use the constructor to instantiate objects. // Default: true
+ *         allow_extra_attributes?: bool|Param, // Whether or not to skip attributes that do not correspond to properties. // Default: false
+ *         always_force_properties?: bool|Param, // Whether or not to skip setters and force set object properties (public/private/protected) directly. // Default: false
+ *         service?: scalar|Param|null, // Service id of your custom instantiator. // Default: null
+ *     },
+ *     global_state?: list<scalar|Param|null>,
+ *     persistence?: array{
+ *         flush_once?: bool|Param, // Flush only once per call of `PersistentObjectFactory::create()` in userland. // Default: false
+ *     },
+ *     orm?: array{
+ *         auto_persist?: bool|Param, // Deprecated: Since 2.4 auto_persist defaults to true and this configuration has no effect. // Automatically persist entities when created. // Default: true
+ *         reset?: array{
+ *             connections?: list<scalar|Param|null>,
+ *             entity_managers?: list<scalar|Param|null>,
+ *             mode?: null|\Zenstruck\Foundry\ORM\ResetDatabase\ResetDatabaseMode::SCHEMA|\Zenstruck\Foundry\ORM\ResetDatabase\ResetDatabaseMode::MIGRATE|\Zenstruck\Foundry\ORM\ResetDatabase\ResetDatabaseMode::AUTO|"schema"|"migrate"|"auto"|Param, // Reset mode to use with ResetDatabase trait ("auto" migrates if the app has migrations, otherwise resets the schema) // Default: null
+ *             migrations?: array{
+ *                 configurations?: list<scalar|Param|null>,
+ *             },
+ *         },
+ *     },
+ *     mongo?: array{
+ *         auto_persist?: bool|Param, // Deprecated: Since 2.4 auto_persist defaults to true and this configuration has no effect. // Automatically persist documents when created. // Default: true
+ *         reset?: array{
+ *             document_managers?: list<scalar|Param|null>,
+ *         },
+ *     },
+ *     make_factory?: array{
+ *         default_namespace?: scalar|Param|null, // Default namespace where factories will be created by maker. // Default: "Factory"
+ *         add_hints?: bool|Param, // Add "beginner" hints in the created factory. // Default: true
+ *     },
+ *     make_story?: array{
+ *         default_namespace?: scalar|Param|null, // Default namespace where stories will be created by maker. // Default: "Story"
+ *     },
+ * }
+ * @psalm-type NelmioCorsConfig = array{
+ *     defaults?: array{
+ *         allow_credentials?: bool|Param, // Default: false
+ *         allow_origin?: list<scalar|Param|null>,
+ *         allow_headers?: list<scalar|Param|null>,
+ *         allow_methods?: list<scalar|Param|null>,
+ *         allow_private_network?: bool|Param, // Default: false
+ *         expose_headers?: list<scalar|Param|null>,
+ *         max_age?: scalar|Param|null, // Default: 0
+ *         hosts?: list<scalar|Param|null>,
+ *         origin_regex?: bool|Param, // Default: false
+ *         forced_allow_origin_value?: scalar|Param|null, // Default: null
+ *         skip_same_as_origin?: bool|Param, // Default: true
+ *     },
+ *     paths?: array<array{ // Default: []
+ *         allow_credentials?: bool|Param,
+ *         allow_origin?: list<scalar|Param|null>,
+ *         allow_headers?: list<scalar|Param|null>,
+ *         allow_methods?: list<scalar|Param|null>,
+ *         allow_private_network?: bool|Param,
+ *         expose_headers?: list<scalar|Param|null>,
+ *         max_age?: scalar|Param|null, // Default: 0
+ *         hosts?: list<scalar|Param|null>,
+ *         origin_regex?: bool|Param,
+ *         forced_allow_origin_value?: scalar|Param|null, // Default: null
+ *         skip_same_as_origin?: bool|Param,
+ *     }>,
+ * }
+ * @psalm-type ApiPlatformConfig = array{
+ *     title?: scalar|Param|null, // The title of the API. // Default: ""
+ *     description?: scalar|Param|null, // The description of the API. // Default: ""
+ *     version?: scalar|Param|null, // The version of the API. // Default: "0.0.0"
+ *     show_webby?: bool|Param, // If true, show Webby on the documentation page // Default: true
+ *     use_symfony_listeners?: bool|Param, // Uses Symfony event listeners instead of the ApiPlatform\Symfony\Controller\MainController. // Default: false
+ *     name_converter?: scalar|Param|null, // Specify a name converter to use. // Default: null
+ *     asset_package?: scalar|Param|null, // Specify an asset package name to use. // Default: null
+ *     path_segment_name_generator?: scalar|Param|null, // Specify a path name generator to use. // Default: "api_platform.metadata.path_segment_name_generator.underscore"
+ *     inflector?: scalar|Param|null, // Specify an inflector to use. // Default: "api_platform.metadata.inflector"
+ *     validator?: array{
+ *         serialize_payload_fields?: mixed, // Set to null to serialize all payload fields when a validation error is thrown, or set the fields you want to include explicitly. // Default: []
+ *     },
+ *     jsonapi?: array{
+ *         use_iri_as_id?: bool|Param, // Set to true to use IRIs instead of entity identifiers as the "id" field in JSON:API responses. Defaults to false, which uses the entity identifier and exposes the IRI as "links.self". // Default: false
+ *         allow_client_generated_id?: bool|Param, // Allow client-generated IDs on JSON:API POST per https://jsonapi.org/format/#crud-creating-client-ids. Off by default to prevent id spoofing on public endpoints. // Default: false
+ *         strict_resource_type?: bool|Param, // Require the "type" member of JSON:API request resource objects (400 when missing) and reject a "type" that does not match the endpoint resource on POST, PUT and PATCH (409 Conflict), per https://jsonapi.org/format/#crud-creating-responses-409. // Default: false
+ *         strict_member_names?: bool|Param, // Expose the "id" and "type" properties as "resourceId" and "resourceType" attributes instead of "_id" and "_type", which are not valid member names per https://jsonapi.org/format/#document-member-names. The "links", "relationships" and "included" properties are no longer renamed. // Default: false
+ *     },
+ *     eager_loading?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         fetch_partial?: bool|Param, // Fetch only partial data according to serialization groups. If enabled, Doctrine ORM entities will not work as expected if any of the other fields are used. // Default: false
+ *         max_joins?: int|Param, // Max number of joined relations before EagerLoading throws a RuntimeException // Default: 30
+ *         force_eager?: bool|Param, // Force join on every relation. If disabled, it will only join relations having the EAGER fetch mode. // Default: true
+ *         honor_fetch_eager?: bool|Param, // Join relations marked with "fetchEager: true" even when "force_eager" is disabled. Only applies to to-one relations. // Default: false
+ *     },
+ *     handle_symfony_errors?: bool|Param, // Allows to handle symfony exceptions. // Default: false
+ *     enable_swagger?: bool|Param, // Enable the Swagger documentation and export. // Default: true
+ *     enable_json_streamer?: bool|Param, // Enable json streamer. // Default: false
+ *     enable_swagger_ui?: bool|Param, // Enable Swagger UI // Default: true
+ *     enable_re_doc?: bool|Param, // Enable ReDoc // Default: true
+ *     enable_scalar?: bool|Param, // Enable Scalar API Reference // Default: true
+ *     enable_entrypoint?: bool|Param, // Enable the entrypoint // Default: true
+ *     enable_docs?: bool|Param, // Enable the docs // Default: true
+ *     enable_head_request_optimization?: bool|Param, // Skip response body construction on HEAD requests so collections are not iterated. Disable to process HEAD identically to GET. // Default: true
+ *     enable_profiler?: bool|Param, // Enable the data collector and the WebProfilerBundle integration. // Default: true
+ *     enable_phpdoc_parser?: bool|Param, // Enable resource metadata collector using PHPStan PhpDocParser. // Default: true
+ *     collection?: array{
+ *         exists_parameter_name?: scalar|Param|null, // The name of the query parameter to filter on nullable field values. // Default: "exists"
+ *         order?: scalar|Param|null, // The default order of results. // Default: "ASC"
+ *         order_parameter_name?: scalar|Param|null, // The name of the query parameter to order results. // Default: "order"
+ *         order_nulls_comparison?: "nulls_smallest"|"nulls_largest"|"nulls_always_first"|"nulls_always_last"|Param|null, // The nulls comparison strategy. // Default: null
+ *         pagination?: bool|array{
+ *             enabled?: bool|Param, // Resolved at compile time // Default: true
+ *             page_parameter_name?: scalar|Param|null, // The default name of the parameter handling the page number. // Default: "page"
+ *             enabled_parameter_name?: scalar|Param|null, // The name of the query parameter to enable or disable pagination. // Default: "pagination"
+ *             items_per_page_parameter_name?: scalar|Param|null, // The name of the query parameter to set the number of items per page. // Default: "itemsPerPage"
+ *             partial_parameter_name?: scalar|Param|null, // The name of the query parameter to enable or disable partial pagination. // Default: "partial"
+ *         },
+ *     },
+ *     mapping?: array{
+ *         imports?: list<scalar|Param|null>,
+ *         paths?: list<scalar|Param|null>,
+ *     },
+ *     serializer?: array{
+ *         hydra_prefix?: bool|Param, // Use the "hydra:" prefix. // Default: false
+ *         discriminator_map?: bool|Param, // Expose the subtypes declared in the serializer discriminator map of a resource (polymorphic resources): subtype properties are readable, writable and documented. // Default: false
+ *     },
+ *     doctrine?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     },
+ *     doctrine_mongodb_odm?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *     },
+ *     oauth?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *         clientId?: scalar|Param|null, // The oauth client id. // Default: ""
+ *         clientSecret?: scalar|Param|null, // The OAuth client secret. Never use this parameter in your production environment. It exposes crucial security information. This feature is intended for dev/test environments only. Enable "oauth.pkce" instead // Default: ""
+ *         pkce?: bool|Param, // Enable the oauth PKCE. // Default: false
+ *         type?: scalar|Param|null, // The oauth type. // Default: "oauth2"
+ *         flow?: scalar|Param|null, // The oauth flow grant type. // Default: "application"
+ *         tokenUrl?: scalar|Param|null, // The oauth token url. // Default: ""
+ *         authorizationUrl?: scalar|Param|null, // The oauth authentication url. // Default: ""
+ *         refreshUrl?: scalar|Param|null, // The oauth refresh url. // Default: ""
+ *         scopes?: list<scalar|Param|null>,
+ *     },
+ *     graphql?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         default_ide?: scalar|Param|null, // Default: "graphiql"
+ *         graphiql?: bool|array{
+ *             enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         },
+ *         introspection?: bool|array{
+ *             enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         },
+ *         max_query_depth?: int|Param, // Default: 20
+ *         max_query_complexity?: int|Param, // Default: 500
+ *         nesting_separator?: scalar|Param|null, // The separator to use to filter nested fields. // Default: "_"
+ *         collection?: array{
+ *             pagination?: bool|array{
+ *                 enabled?: bool|Param, // Resolved at compile time // Default: true
+ *             },
+ *         },
+ *     },
+ *     swagger?: array{
+ *         persist_authorization?: bool|Param, // Persist the SwaggerUI Authorization in the localStorage. // Default: false
+ *         with_credentials?: bool|Param, // Send credentials (cookies, authorization headers) on Swagger UI cross-origin requests (e.g. when running behind Cloudflare Access). // Default: false
+ *         versions?: list<scalar|Param|null>,
+ *         api_keys?: array<array{ // Default: []
+ *             name?: scalar|Param|null, // The name of the header or query parameter containing the api key.
+ *             type?: "query"|"header"|Param, // Whether the api key should be a query parameter or a header.
+ *         }>,
+ *         http_auth?: array<array{ // Default: []
+ *             scheme?: scalar|Param|null, // The OpenAPI HTTP auth scheme, for example "bearer"
+ *             bearerFormat?: scalar|Param|null, // The OpenAPI HTTP bearer format
+ *         }>,
+ *         swagger_ui_extra_configuration?: mixed, // To pass extra configuration to Swagger UI, like docExpansion or filter. // Default: []
+ *     },
+ *     http_cache?: array{
+ *         public?: bool|Param|null, // To make all responses public by default. // Default: null
+ *         invalidation?: bool|array{ // Enable the tags-based cache invalidation system.
+ *             enabled?: bool|Param, // Resolved at compile time // Default: false
+ *             urls?: list<scalar|Param|null>,
+ *             scoped_clients?: list<scalar|Param|null>,
+ *             max_header_length?: int|Param, // Max header length supported by the cache server. // Default: 7500
+ *             request_options?: mixed, // To pass options to the client charged with the request. // Default: []
+ *             purger?: scalar|Param|null, // Specify a purger to use (available values: "api_platform.http_cache.purger.varnish.ban", "api_platform.http_cache.purger.varnish.xkey", "api_platform.http_cache.purger.souin"). // Default: "api_platform.http_cache.purger.varnish"
+ *         },
+ *     },
+ *     mercure?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *         hub_url?: scalar|Param|null, // The URL sent in the Link HTTP header. If not set, will default to the URL for MercureBundle's default hub. // Default: null
+ *         include_type?: bool|Param, // Always include @type in updates (including delete ones). // Default: false
+ *         resolve_resource_objects?: bool|Param, // Publish one update per resource exposing the persisted object (e.g. resources using stateOptions), resolved by api_platform.state.resource_object_resolver. // Default: false
+ *     },
+ *     messenger?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     },
+ *     elasticsearch?: bool|array{
+ *         enabled?: bool|Param, // Default: false
+ *         hosts?: list<scalar|Param|null>,
+ *         ssl_ca_bundle?: scalar|Param|null, // Path to the SSL CA bundle file for Elasticsearch SSL verification. // Default: null
+ *         ssl_verification?: bool|Param, // Enable or disable SSL verification for Elasticsearch connections. // Default: true
+ *         client?: "elasticsearch"|"opensearch"|Param, // The search engine client to use: "elasticsearch" or "opensearch". // Default: "elasticsearch"
+ *     },
+ *     openapi?: array{
+ *         contact?: array{
+ *             name?: scalar|Param|null, // The identifying name of the contact person/organization. // Default: null
+ *             url?: scalar|Param|null, // The URL pointing to the contact information. MUST be in the format of a URL. // Default: null
+ *             email?: scalar|Param|null, // The email address of the contact person/organization. MUST be in the format of an email address. // Default: null
+ *         },
+ *         termsOfService?: scalar|Param|null, // A URL to the Terms of Service for the API. MUST be in the format of a URL. // Default: null
+ *         tags?: list<array{ // Default: []
+ *             name?: scalar|Param|null,
+ *             description?: scalar|Param|null, // Default: null
+ *         }>,
+ *         license?: array{
+ *             name?: scalar|Param|null, // The license name used for the API. // Default: null
+ *             url?: scalar|Param|null, // URL to the license used for the API. MUST be in the format of a URL. // Default: null
+ *             identifier?: scalar|Param|null, // An SPDX license expression for the API. The identifier field is mutually exclusive of the url field. // Default: null
+ *         },
+ *         swagger_ui_extra_configuration?: mixed, // To pass extra configuration to Swagger UI, like docExpansion or filter. // Default: []
+ *         scalar_extra_configuration?: mixed, // To pass extra configuration to Scalar API Reference, like theme or darkMode. // Default: []
+ *         overrideResponses?: bool|Param, // Whether API Platform adds automatic responses to the OpenAPI documentation. // Default: true
+ *         error_resource_class?: scalar|Param|null, // The class used to represent errors in the OpenAPI documentation. // Default: null
+ *         validation_error_resource_class?: scalar|Param|null, // The class used to represent validation errors in the OpenAPI documentation. // Default: null
+ *     },
+ *     maker?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         namespace_prefix?: scalar|Param|null, // Add a prefix to all maker generated classes. e.g set it to "Api" to set the maker namespace to "App\Api\" (if the maker.root_namespace config is App). e.g. App\Api\State\MyStateProcessor // Default: ""
+ *     },
+ *     mcp?: bool|array{
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         format?: scalar|Param|null, // The serialization format used for MCP tool input/output. Must be a format registered in api_platform.formats (e.g. "jsonld", "json", "jsonapi"). // Default: "jsonld"
+ *         servers?: list<scalar|Param|null>,
+ *     },
+ *     exception_to_status?: array<int|Param>,
+ *     formats?: array<array{ // Default: {"jsonld":{"mime_types":["application/ld+json"]}}
+ *         mime_types?: list<scalar|Param|null>,
+ *     }>,
+ *     patch_formats?: array<array{ // Default: {"json":{"mime_types":["application/merge-patch+json"]}}
+ *         mime_types?: list<scalar|Param|null>,
+ *     }>,
+ *     docs_formats?: array<array{ // Default: {"jsonld":{"mime_types":["application/ld+json"]},"jsonopenapi":{"mime_types":["application/vnd.openapi+json"]},"html":{"mime_types":["text/html"]},"yamlopenapi":{"mime_types":["application/vnd.openapi+yaml"]}}
+ *         mime_types?: list<scalar|Param|null>,
+ *     }>,
+ *     error_formats?: array<array{ // Default: {"jsonld":{"mime_types":["application/ld+json"]},"jsonproblem":{"mime_types":["application/problem+json"]},"json":{"mime_types":["application/problem+json","application/json"]}}
+ *         mime_types?: list<scalar|Param|null>,
+ *     }>,
+ *     jsonschema_formats?: list<scalar|Param|null>,
+ *     json_schema?: array{
+ *         generator?: bool|Param, // Build JSON Schemas with the Symfony JsonSchema component (experimental, requires symfony/json-schema). // Default: false
+ *     },
+ *     defaults?: array{
+ *         uri_template?: mixed,
+ *         short_name?: mixed,
+ *         description?: mixed,
+ *         types?: mixed,
+ *         operations?: mixed,
+ *         formats?: mixed,
+ *         input_formats?: mixed,
+ *         output_formats?: mixed,
+ *         uri_variables?: mixed,
+ *         route_prefix?: mixed,
+ *         defaults?: mixed,
+ *         requirements?: mixed,
+ *         options?: mixed,
+ *         stateless?: mixed,
+ *         sunset?: mixed,
+ *         accept_patch?: mixed,
+ *         status?: mixed,
+ *         host?: mixed,
+ *         schemes?: mixed,
+ *         condition?: mixed,
+ *         controller?: mixed,
+ *         class?: mixed,
+ *         url_generation_strategy?: mixed,
+ *         deprecation_reason?: mixed,
+ *         headers?: mixed,
+ *         cache_headers?: mixed,
+ *         normalization_context?: mixed,
+ *         denormalization_context?: mixed,
+ *         collect_denormalization_errors?: mixed,
+ *         hydra_context?: mixed,
+ *         jsonld_context?: mixed,
+ *         openapi?: mixed,
+ *         validation_context?: mixed,
+ *         filters?: mixed,
+ *         mercure?: mixed,
+ *         messenger?: mixed,
+ *         input?: mixed,
+ *         output?: mixed,
+ *         order?: mixed,
+ *         fetch_partial?: mixed,
+ *         force_eager?: mixed,
+ *         pagination_client_enabled?: mixed,
+ *         pagination_client_items_per_page?: mixed,
+ *         pagination_client_partial?: mixed,
+ *         pagination_via_cursor?: mixed,
+ *         pagination_enabled?: mixed,
+ *         pagination_fetch_join_collection?: mixed,
+ *         pagination_use_output_walkers?: mixed,
+ *         pagination_items_per_page?: mixed,
+ *         pagination_maximum_items_per_page?: mixed,
+ *         pagination_partial?: mixed,
+ *         pagination_type?: mixed,
+ *         security?: mixed,
+ *         security_message?: mixed,
+ *         security_post_denormalize?: mixed,
+ *         security_post_denormalize_message?: mixed,
+ *         security_post_validation?: mixed,
+ *         security_post_validation_message?: mixed,
+ *         composite_identifier?: mixed,
+ *         exception_to_status?: mixed,
+ *         query_parameter_validation_enabled?: mixed,
+ *         links?: mixed,
+ *         graph_ql_operations?: mixed,
+ *         provider?: mixed,
+ *         processor?: mixed,
+ *         state_options?: mixed,
+ *         rules?: mixed,
+ *         policy?: mixed,
+ *         middleware?: mixed,
+ *         parameters?: array<array{ // Default: []
+ *             class?: scalar|Param|null, // The parameter class for a named global parameter entry.
+ *             key?: mixed,
+ *             schema?: mixed,
+ *             open_api?: mixed,
+ *             provider?: mixed,
+ *             filter?: mixed,
+ *             property?: mixed,
+ *             description?: mixed,
+ *             properties?: mixed,
+ *             required?: mixed,
+ *             priority?: mixed,
+ *             hydra?: mixed,
+ *             constraints?: mixed,
+ *             security?: mixed,
+ *             security_message?: mixed,
+ *             extra_properties?: mixed,
+ *             filter_context?: mixed,
+ *             native_type?: mixed,
+ *             cast_to_array?: mixed,
+ *             cast_to_native_type?: mixed,
+ *             cast_fn?: mixed,
+ *             default?: mixed,
+ *             filter_class?: mixed,
+ *             operations?: mixed,
+ *             ...<string, mixed>
+ *         }>,
+ *         strict_query_parameter_validation?: mixed,
+ *         hide_hydra_operation?: mixed,
+ *         json_stream?: mixed,
+ *         throw_on_not_found?: mixed,
+ *         extra_properties?: mixed,
+ *         map?: mixed,
+ *         mcp?: mixed,
+ *         canonical_uri_template?: mixed,
+ *         route_name?: mixed,
+ *         response_headers?: mixed,
+ *         errors?: mixed,
+ *         read?: mixed,
+ *         deserialize?: mixed,
+ *         validate?: mixed,
+ *         write?: mixed,
+ *         serialize?: mixed,
+ *         content_negotiation?: mixed,
+ *         priority?: mixed,
+ *         route_priority?: mixed,
+ *         name?: mixed,
+ *         allow_create?: mixed,
+ *         potential_action?: mixed,
+ *         item_uri_template?: mixed,
+ *         ...<string, mixed>
+ *     },
+ *     ...<string, mixed>
  * }
  * @psalm-type NelmioApiDocConfig = array{
  *     type_info?: bool|Param, // Use the symfony/type-info component for determining types. // Default: true
@@ -2341,646 +2510,55 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         }>,
  *     },
  * }
- * @psalm-type NelmioCorsConfig = array{
- *     defaults?: array{
- *         allow_credentials?: bool|Param, // Default: false
- *         allow_origin?: list<scalar|Param|null>,
- *         allow_headers?: list<scalar|Param|null>,
- *         allow_methods?: list<scalar|Param|null>,
- *         allow_private_network?: bool|Param, // Default: false
- *         expose_headers?: list<scalar|Param|null>,
- *         max_age?: scalar|Param|null, // Default: 0
- *         hosts?: list<scalar|Param|null>,
- *         origin_regex?: bool|Param, // Default: false
- *         forced_allow_origin_value?: scalar|Param|null, // Default: null
- *         skip_same_as_origin?: bool|Param, // Default: true
+ * @psalm-type JbtronicsSettingsConfig = array{
+ *     search_paths?: list<scalar|Param|null>,
+ *     proxy_dir?: scalar|Param|null, // Default: "%kernel.cache_dir%/jbtronics_settings/proxies"
+ *     proxy_namespace?: scalar|Param|null, // Default: "Jbtronics\\SettingsBundle\\Proxies"
+ *     default_storage_adapter?: scalar|Param|null, // Default: null
+ *     save_after_migration?: bool|Param, // Default: true
+ *     yaml_mapping_paths?: list<scalar|Param|null>,
+ *     metadata_compiler_providers?: list<scalar|Param|null>,
+ *     file_storage?: array{
+ *         storage_directory?: scalar|Param|null, // Default: "%kernel.project_dir%/var/jbtronics_settings/"
+ *         default_filename?: scalar|Param|null, // Default: "settings"
  *     },
- *     paths?: array<array{ // Default: []
- *         allow_credentials?: bool|Param,
- *         allow_origin?: list<scalar|Param|null>,
- *         allow_headers?: list<scalar|Param|null>,
- *         allow_methods?: list<scalar|Param|null>,
- *         allow_private_network?: bool|Param,
- *         expose_headers?: list<scalar|Param|null>,
- *         max_age?: scalar|Param|null, // Default: 0
- *         hosts?: list<scalar|Param|null>,
- *         origin_regex?: bool|Param,
- *         forced_allow_origin_value?: scalar|Param|null, // Default: null
- *         skip_same_as_origin?: bool|Param,
- *     }>,
- * }
- * @psalm-type TwigExtraConfig = array{
- *     cache?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     orm_storage?: array{
+ *         default_entity_class?: scalar|Param|null, // Default: null
+ *         prefetch_all?: bool|Param, // Default: true
+ *         throw_on_connection_error?: bool|Param, // Default: false
  *     },
- *     html?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *     },
- *     markdown?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *     },
- *     intl?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *     },
- *     cssinliner?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *     },
- *     inky?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *     },
- *     string?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *     },
- *     commonmark?: array{
- *         renderer?: array{ // Array of options for rendering HTML.
- *             block_separator?: scalar|Param|null,
- *             inner_separator?: scalar|Param|null,
- *             soft_break?: scalar|Param|null,
- *         },
- *         html_input?: "strip"|"allow"|"escape"|Param, // How to handle HTML input.
- *         allow_unsafe_links?: bool|Param, // Remove risky link and image URLs by setting this to false. // Default: true
- *         max_nesting_level?: int|Param, // The maximum nesting level for blocks. // Default: 9223372036854775807
- *         max_delimiters_per_line?: int|Param, // The maximum number of strong/emphasis delimiters per line. // Default: 9223372036854775807
- *         slug_normalizer?: array{ // Array of options for configuring how URL-safe slugs are created.
- *             instance?: mixed,
- *             max_length?: int|Param, // Default: 255
- *             unique?: mixed,
- *         },
- *         commonmark?: array{ // Array of options for configuring the CommonMark core extension.
- *             enable_em?: bool|Param, // Default: true
- *             enable_strong?: bool|Param, // Default: true
- *             use_asterisk?: bool|Param, // Default: true
- *             use_underscore?: bool|Param, // Default: true
- *             unordered_list_markers?: list<scalar|Param|null>,
- *         },
- *         ...<string, mixed>
+ *     cache?: array{
+ *         metadata_service?: scalar|Param|null, // Default: "cache.system"
+ *         service?: scalar|Param|null, // Default: "cache.app.taggable"
+ *         default_cacheable?: bool|Param, // Default: false
+ *         ttl?: int|Param, // Default: 0
+ *         invalidate_on_env_change?: bool|Param, // Default: true
  *     },
  * }
- * @psalm-type WebProfilerConfig = array{
- *     toolbar?: bool|array{ // Profiler toolbar configuration
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         ajax_replace?: bool|Param, // Replace toolbar on AJAX requests // Default: false
+ * @psalm-type SymfonycastsSassConfig = array{
+ *     root_sass?: list<scalar|Param|null>,
+ *     binary?: scalar|Param|null, // The Sass binary to use // Default: null
+ *     search_for_binary?: scalar|Param|null, // Whether to search for the Sass binary in the system PATH // Default: true
+ *     sass_options?: array{
+ *         style?: "compressed"|"expanded"|Param, // The style of the generated CSS: compressed or expanded. // Default: "expanded"
+ *         charset?: bool|Param, // Whether to include the charset declaration in the generated Sass.
+ *         error_css?: bool|Param, // Emit a CSS file when an error occurs.
+ *         source_map?: bool|Param, // Whether to generate source maps. // Default: true
+ *         embed_sources?: bool|Param, // Embed source file contents in source maps.
+ *         embed_source_map?: bool|Param, // Embed source map contents in CSS. // Default: "%kernel.debug%"
+ *         load_path?: list<scalar|Param|null>,
+ *         quiet?: bool|Param, // Don't print warnings.
+ *         quiet_deps?: bool|Param, // Don't print compiler warnings from dependencies.
+ *         stop_on_error?: bool|Param, // Don't compile more files once an error is encountered.
+ *         trace?: bool|Param, // Print full Dart stack traces for exceptions.
  *     },
- *     intercept_redirects?: bool|Param, // Resolved at compile time // Default: false
- *     excluded_ajax_paths?: scalar|Param|null, // Default: "^/((index|app(_[\\w]+)?)\\.php/)?_wdt"
- * }
- * @psalm-type NowoTwigInspectorConfig = array{
- *     enabled_extensions?: list<scalar|Param|null>,
- *     excluded_templates?: list<scalar|Param|null>,
- *     excluded_blocks?: list<scalar|Param|null>,
- *     enable_metrics?: bool|Param, // Enable collection of template usage metrics in DataCollector // Default: true
- *     inject_on_sub_requests?: bool|Param, // When true, inject comments also during sub-requests (e.g. when main content is rendered as fragment). Enable if all templates show "sub-request" and none get inspected. // Default: false
- *     cookie_name?: scalar|Param|null, // Name of the cookie used to enable/disable the inspector // Default: "twig_inspector_is_active"
- *     max_injection_depth?: int|Param, // Maximum nesting depth for comment injection (0 = unlimited). Reduces overhead on very deep template trees. // Default: 0
- *     excluded_templates_regex?: list<scalar|Param|null>,
- *     excluded_templates_prefixes?: list<scalar|Param|null>,
- *     excluded_blocks_regex?: list<scalar|Param|null>,
- *     overlay_theme?: scalar|Param|null, // Overlay theme: "light", "dark", or "auto" (follow system preference). // Default: "light"
- *     overlay_compact?: bool|Param, // Use compact tooltip style for the overlay. // Default: false
- *     reduced_motion?: bool|Param, // Respect reduced motion (accessibility). When true or system prefers-reduced-motion, animations are minimized. // Default: false
- *     keyboard_shortcut?: scalar|Param|null, // Keyboard shortcut to toggle inspector (e.g. "Ctrl+Shift+T"). Empty to disable. // Default: "Ctrl+Shift+T"
- * }
- * @psalm-type MisdPhoneNumberConfig = array{
- *     twig?: array{
- *         enabled?: scalar|Param|null, // Default: true
- *         default_region?: scalar|Param|null, // Default: "ZZ"
- *         format?: \libphonenumber\PhoneNumberFormat::E164|\libphonenumber\PhoneNumberFormat::INTERNATIONAL|\libphonenumber\PhoneNumberFormat::NATIONAL|\libphonenumber\PhoneNumberFormat::RFC3966|Param, // Default: 0
- *         ...<string, mixed>
- *     },
- *     form?: array{
- *         enabled?: scalar|Param|null, // Default: true
- *         ...<string, mixed>
- *     },
- *     serializer?: array{
- *         enabled?: scalar|Param|null, // Default: true
- *         default_region?: scalar|Param|null, // Default: "ZZ"
- *         format?: \libphonenumber\PhoneNumberFormat::E164|\libphonenumber\PhoneNumberFormat::INTERNATIONAL|\libphonenumber\PhoneNumberFormat::NATIONAL|\libphonenumber\PhoneNumberFormat::RFC3966|Param, // Default: 0
- *         ...<string, mixed>
- *     },
- *     validator?: array{
- *         enabled?: scalar|Param|null, // Default: true
- *         default_region?: scalar|Param|null, // Default: "ZZ"
- *         format?: \libphonenumber\PhoneNumberFormat::E164|\libphonenumber\PhoneNumberFormat::INTERNATIONAL|\libphonenumber\PhoneNumberFormat::NATIONAL|\libphonenumber\PhoneNumberFormat::RFC3966|Param, // Default: 1
- *         ...<string, mixed>
- *     },
+ *     embed_sourcemap?: bool|Param|null, // Deprecated: Option "embed_sourcemap" at "symfonycasts_sass.embed_sourcemap" is deprecated. Use "sass_options.embed_source_map" instead". // Default: null
  * }
  * @psalm-type PyrrahGravatarConfig = array{
  *     size?: int|Param, // Default: "80"
  *     rating?: "g"|"pg"|"r"|"x"|Param, // Default: "g"
  *     default?: "404"|"mp"|"identicon"|"monsterid"|"wavatar"|"retro"|"robohash"|"mm"|Param, // Default: "mp"
  *     format?: "url"|"base64"|Param, // Default: "url"
- * }
- * @psalm-type StimulusConfig = array{
- *     controller_paths?: list<scalar|Param|null>,
- *     controllers_json?: scalar|Param|null, // Default: "%kernel.project_dir%/assets/controllers.json"
- * }
- * @psalm-type RekalogikaFileConfig = array{
- *     filesystems?: array<scalar|Param|null>,
- *     default_filesystem_directory?: scalar|Param|null, // The storage directory used by the default filesystem. // Default: "%kernel.project_dir%/var/storage/default"
- * }
- * @psalm-type SchebTwoFactorConfig = array{
- *     persister?: scalar|Param|null, // Default: "scheb_two_factor.persister.doctrine"
- *     model_manager_name?: scalar|Param|null, // Default: null
- *     security_tokens?: list<scalar|Param|null>,
- *     ip_whitelist?: list<scalar|Param|null>,
- *     ip_whitelist_provider?: scalar|Param|null, // Default: "scheb_two_factor.default_ip_whitelist_provider"
- *     two_factor_token_factory?: scalar|Param|null, // Default: "scheb_two_factor.default_token_factory"
- *     two_factor_provider_decider?: scalar|Param|null, // Default: "scheb_two_factor.default_provider_decider"
- *     two_factor_condition?: scalar|Param|null, // Default: null
- *     code_reuse_cache?: scalar|Param|null, // Default: null
- *     code_reuse_cache_duration?: int|Param, // Default: 60
- *     code_reuse_default_handler?: scalar|Param|null, // Default: null
- *     trusted_device?: bool|array{
- *         enabled?: scalar|Param|null, // Default: false
- *         manager?: scalar|Param|null, // Default: "scheb_two_factor.default_trusted_device_manager"
- *         lifetime?: int|Param, // Default: 5184000
- *         extend_lifetime?: bool|Param, // Default: false
- *         key?: scalar|Param|null, // Default: null
- *         cookie_name?: scalar|Param|null, // Default: "trusted_device"
- *         cookie_secure?: true|false|"auto"|Param, // Default: "auto"
- *         cookie_domain?: scalar|Param|null, // Default: null
- *         cookie_path?: scalar|Param|null, // Default: "/"
- *         cookie_same_site?: scalar|Param|null, // Default: "lax"
- *     },
- *     backup_codes?: bool|array{
- *         enabled?: scalar|Param|null, // Default: false
- *         manager?: scalar|Param|null, // Default: "scheb_two_factor.default_backup_code_manager"
- *     },
- *     email?: bool|array{
- *         enabled?: scalar|Param|null, // Default: false
- *         mailer?: scalar|Param|null, // Default: null
- *         code_generator?: scalar|Param|null, // Default: "scheb_two_factor.security.email.default_code_generator"
- *         form_renderer?: scalar|Param|null, // Default: null
- *         sender_email?: scalar|Param|null, // Default: null
- *         sender_name?: scalar|Param|null, // Default: null
- *         template?: scalar|Param|null, // Default: "@SchebTwoFactor/Authentication/form.html.twig"
- *         digits?: int|Param, // Default: 4
- *     },
- *     google?: bool|array{
- *         enabled?: scalar|Param|null, // Default: false
- *         form_renderer?: scalar|Param|null, // Default: null
- *         issuer?: scalar|Param|null, // Default: null
- *         server_name?: scalar|Param|null, // Default: null
- *         template?: scalar|Param|null, // Default: "@SchebTwoFactor/Authentication/form.html.twig"
- *         digits?: int|Param, // Default: 6
- *         leeway?: int|Param, // Default: 0
- *     },
- *     totp?: bool|array{
- *         enabled?: scalar|Param|null, // Default: false
- *         form_renderer?: scalar|Param|null, // Default: null
- *         issuer?: scalar|Param|null, // Default: null
- *         server_name?: scalar|Param|null, // Default: null
- *         leeway?: int|Param, // Default: 0
- *         parameters?: list<scalar|Param|null>,
- *         template?: scalar|Param|null, // Default: "@SchebTwoFactor/Authentication/form.html.twig"
- *     },
- * }
- * @psalm-type SensiolabsMinifyConfig = array{
- *     asset_mapper?: bool|array{ // AssetMapper compiler settings
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *         types?: array{ // Asset types to minify
- *             css?: bool|Param, // Default: true
- *             js?: bool|Param, // Default: true
- *         },
- *         ignore_paths?: list<scalar|Param|null>,
- *         ignore_vendor?: bool|Param, // Exclude vendor assets from minification // Default: true
- *     },
- *     minify?: array{ // Minify settings
- *         local_binary?: scalar|Param|null, // Path to the local binary (use "auto" for automatic detection) // Default: false
- *         download_binary?: bool|Param, // Download the binary from GitHub (defaults to "true" in debug mode) // Default: "%kernel.debug%"
- *         download_directory?: scalar|Param|null, // Directory to store the downloaded binary // Default: "%kernel.project_dir%/var/minify"
- *         version?: scalar|Param|null, // Minify version to download (null for latest) // Default: null
- *     },
- * }
- * @psalm-type SfsTranslatableConfig = array{
- *     api?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         driver?: "google"|Param, // Default: "google"
- *     },
- * }
- * @psalm-type SfsCmsSectionsConfig = array{
- *     section?: array{
- *         class?: scalar|Param|null, // Default: "Softspring\\CmsSectionsPlugin\\Entity\\Section"
- *         version_class?: scalar|Param|null, // Default: "Softspring\\CmsSectionsPlugin\\Entity\\SectionVersion"
- *         find_field_name?: scalar|Param|null, // Default: "id"
- *         save_compiled?: bool|Param, // Default: true
- *         autocompile_on_save?: bool|Param, // Default: false
- *         autocompile_on_publish?: bool|Param, // Default: true
- *         prefix_compiled?: scalar|Param|null, // Default: ""
- *         recompile?: bool|Param, // Default: true
- *     },
- * }
- * @psalm-type SfsTwigExtraConfig = array{
- *     active_for_routes_extension?: bool|array{
- *         enabled?: bool|Param, // Default: true
- *     },
- *     routing_extension?: bool|array{
- *         enabled?: bool|Param, // Default: true
- *     },
- *     date_span_extension?: bool|array{
- *         enabled?: bool|Param, // Default: true
- *     },
- *     instanceof_extension?: bool|array{
- *         enabled?: bool|Param, // Default: true
- *     },
- *     encore_entry_sources_extension?: bool|array{
- *         enabled?: bool|Param, // Default: false
- *         public_path?: scalar|Param|null, // Default: "%kernel.project_dir%/public"
- *     },
- * }
- * @psalm-type SfsMailerConfig = array{
- *     entity_manager?: scalar|Param|null, // Default: "default"
- *     templates?: array<array{ // Default: []
- *         template?: scalar|Param|null,
- *         subject_block?: scalar|Param|null, // Default: "subject"
- *         html_block?: scalar|Param|null, // Default: "html"
- *         text_block?: scalar|Param|null, // Default: "text"
- *         from_email?: array{
- *             sender_name?: scalar|Param|null,
- *             address?: scalar|Param|null,
- *         },
- *         example_context?: list<mixed>,
- *     }>,
- *     history?: bool|array{
- *         enabled?: bool|Param, // Default: false
- *         class?: scalar|Param|null, // Default: "Softspring\\MailerBundle\\Entity\\EmailHistory"
- *     },
- * }
- * @psalm-type SfsUserConfig = array{
- *     class?: scalar|Param|null, // Default: "App\\Entity\\User"
- *     entity_manager?: scalar|Param|null, // Default: "default"
- *     login?: array{
- *         target_path_parameter?: scalar|Param|null, // Default: null
- *         google_identity_platform?: array{
- *             enabled?: bool|Param, // Default: false
- *             client_id?: scalar|Param|null, // Default: ""
- *             api_key?: scalar|Param|null, // Default: ""
- *             tenant_id?: scalar|Param|null, // Default: null
- *             context?: scalar|Param|null, // Default: "signin"
- *             ux_mode?: scalar|Param|null, // Default: "redirect"
- *             auto_prompt?: bool|Param, // Default: true
- *             itp_support?: bool|Param, // Default: true
- *             success_route?: scalar|Param|null, // Default: "sfs_user_preferences"
- *             success_route_params?: list<scalar|Param|null>,
- *             failure_route?: scalar|Param|null, // Default: "sfs_user_login"
- *             failure_route_params?: list<scalar|Param|null>,
- *             button?: array{
- *                 type?: scalar|Param|null, // Default: "standard"
- *                 theme?: scalar|Param|null, // Default: "outline"
- *                 size?: scalar|Param|null, // Default: "large"
- *                 shape?: scalar|Param|null, // Default: "rectangular"
- *                 text?: scalar|Param|null, // Default: "continue_with"
- *                 logo_alignment?: scalar|Param|null, // Default: "left"
- *                 width?: int|Param, // Default: 320
- *             },
- *         },
- *     },
- *     invite?: bool|array{
- *         enabled?: bool|Param, // Default: false
- *         class?: scalar|Param|null, // Default: "App\\Entity\\UserInvitation"
- *     },
- *     mailer?: bool|array{
- *         enabled?: bool|Param, // Default: false
- *         from?: array{
- *             address?: scalar|Param|null,
- *             name?: scalar|Param|null,
- *         },
- *     },
- *     history?: bool|array{
- *         enabled?: bool|Param, // Default: false
- *         class?: scalar|Param|null, // Default: "App\\Entity\\UserAccess"
- *     },
- *     confirm_email?: bool|array{
- *         enabled?: bool|Param, // Default: true
- *     },
- *     reset_password?: array{
- *         token_ttl?: int|Param, // Default: 86400
- *     },
- *     impersonate_bar?: bool|array{
- *         enabled?: bool|Param, // Default: false
- *         switch_role?: scalar|Param|null, // Default: "ROLE_ALLOWED_TO_SWITCH"
- *         switch_route?: scalar|Param|null, // Default: "configure_switch_route"
- *         switch_route_params?: list<scalar|Param|null>,
- *         switch_parameter?: scalar|Param|null, // Default: "_switch_user"
- *     },
- *     oauth?: array{
- *         facebook?: array{
- *             application_id?: scalar|Param|null,
- *             application_secret?: scalar|Param|null,
- *             login_create?: bool|Param, // Default: false
- *         },
- *     },
- * }
- * @psalm-type SfsMediaConfig = array{
- *     entity_manager?: scalar|Param|null, // Default: "default"
- *     driver?: "filesystem"|"google_cloud_storage"|Param, // Default: "filesystem"
- *     google_cloud_storage?: array{
- *         bucket?: scalar|Param|null,
- *         public_base_url?: scalar|Param|null, // Default: null
- *         delayed_deletion_days?: int|Param|null, // Default: null
- *     },
- *     filesystem?: array{
- *         path?: scalar|Param|null, // Default: "%kernel.project_dir%/public/media"
- *         url?: scalar|Param|null, // Default: "/media"
- *     },
- *     defaults?: array{
- *         imagine_driver?: "gd"|"imagick"|Param,
- *         allow_upscale?: bool|Param,
- *         resize_tolerance?: float|Param,
- *         preserve_original_encoding?: bool|Param,
- *         scale_width?: int|Param,
- *         scale_height?: int|Param,
- *         png_compression_level?: int|Param,
- *         webp_quality?: int|Param,
- *         jpeg_quality?: int|Param,
- *         avif_quality?: int|Param,
- *         flatten?: bool|Param,
- *         resolution-x?: int|Param,
- *         resolution-y?: int|Param,
- *         resampling-filter?: scalar|Param|null,
- *         resolution-units?: scalar|Param|null,
- *         animated?: "keep"|"no"|Param,
- *         animation?: array{
- *             fps?: int|Param,
- *             loop?: int|Param,
- *             crf?: int|Param,
- *             speed?: int|Param,
- *             keyframe_interval?: int|Param,
- *             max_duration?: float|Param,
- *             max_frames?: int|Param,
- *         },
- *     },
- *     imagine?: array{
- *         driver?: "gd"|"imagick"|Param, // Default: "imagick"
- *         allow_upscale?: bool|Param, // Default: false
- *         resize_tolerance?: float|Param, // Default: 0.02
- *         preserve_original_encoding?: bool|Param, // Default: true
- *     },
- *     ffmpeg?: array{
- *         binary?: scalar|Param|null, // Default: "ffmpeg"
- *         probe_binary?: scalar|Param|null, // Default: "ffprobe"
- *         timeout?: int|Param, // Default: 300
- *     },
- *     media?: array{
- *         class?: scalar|Param|null, // Default: "Softspring\\MediaBundle\\Entity\\Media"
- *         find_field_name?: scalar|Param|null, // Default: "id"
- *         admin_controller?: bool|Param, // Default: true
- *     },
- *     version?: array{
- *         class?: scalar|Param|null, // Default: "Softspring\\MediaBundle\\Entity\\MediaVersion"
- *         find_field_name?: scalar|Param|null, // Default: "id"
- *     },
- *     types?: array<array{ // Default: []
- *         imagine_driver?: "gd"|"imagick"|Param,
- *         allow_upscale?: bool|Param,
- *         resize_tolerance?: float|Param,
- *         preserve_original_encoding?: bool|Param,
- *         type?: "video"|"image"|Param, // Default: "image"
- *         name?: scalar|Param|null,
- *         private?: bool|Param, // Default: false
- *         description?: scalar|Param|null,
- *         defaults?: array{
- *             imagine_driver?: "gd"|"imagick"|Param,
- *             allow_upscale?: bool|Param,
- *             resize_tolerance?: float|Param,
- *             preserve_original_encoding?: bool|Param,
- *             scale_width?: int|Param,
- *             scale_height?: int|Param,
- *             png_compression_level?: int|Param,
- *             webp_quality?: int|Param,
- *             jpeg_quality?: int|Param,
- *             avif_quality?: int|Param,
- *             flatten?: bool|Param,
- *             resolution-x?: int|Param,
- *             resolution-y?: int|Param,
- *             resampling-filter?: scalar|Param|null,
- *             resolution-units?: scalar|Param|null,
- *             animated?: "keep"|"no"|Param,
- *             animation?: array{
- *                 fps?: int|Param,
- *                 loop?: int|Param,
- *                 crf?: int|Param,
- *                 speed?: int|Param,
- *                 keyframe_interval?: int|Param,
- *                 max_duration?: float|Param,
- *                 max_frames?: int|Param,
- *             },
- *         },
- *         generator?: scalar|Param|null, // Default: "Softspring\\MediaBundle\\Media\\DefaultNameGenerator"
- *         upload_requirements?: array{
- *             animation?: "no"|"accepted"|"required"|Param,
- *             minWidth?: int|Param,
- *             minHeight?: int|Param,
- *             maxWidth?: int|Param,
- *             maxHeight?: int|Param,
- *             maxRatio?: int|Param,
- *             minRatio?: int|Param,
- *             minPixels?: int|Param,
- *             maxPixels?: int|Param,
- *             allowSquare?: bool|Param,
- *             allowLandscape?: bool|Param,
- *             allowPortrait?: bool|Param,
- *             detectCorrupted?: bool|Param,
- *             maxSize?: scalar|Param|null,
- *             binaryFormat?: bool|Param,
- *             mimeTypes?: list<scalar|Param|null>,
- *         },
- *         versions?: list<array{ // Default: []
- *             imagine_driver?: "gd"|"imagick"|Param,
- *             allow_upscale?: bool|Param,
- *             resize_tolerance?: float|Param,
- *             preserve_original_encoding?: bool|Param,
- *             upload_requirements?: array{
- *                 animation?: "no"|"accepted"|"required"|Param,
- *                 minWidth?: int|Param,
- *                 minHeight?: int|Param,
- *                 maxWidth?: int|Param,
- *                 maxHeight?: int|Param,
- *                 maxRatio?: int|Param,
- *                 minRatio?: int|Param,
- *                 minPixels?: int|Param,
- *                 maxPixels?: int|Param,
- *                 allowSquare?: bool|Param,
- *                 allowLandscape?: bool|Param,
- *                 allowPortrait?: bool|Param,
- *                 detectCorrupted?: bool|Param,
- *                 maxSize?: scalar|Param|null,
- *                 binaryFormat?: bool|Param,
- *                 mimeTypes?: list<scalar|Param|null>,
- *             },
- *             type?: "jpeg"|"png"|"webp"|"keep"|"apng"|"avif"|"gif"|Param,
- *             animated?: "keep"|"no"|Param,
- *             animation?: array{
- *                 fps?: int|Param,
- *                 loop?: int|Param,
- *                 crf?: int|Param,
- *                 speed?: int|Param,
- *                 keyframe_interval?: int|Param,
- *                 max_duration?: float|Param,
- *                 max_frames?: int|Param,
- *             },
- *             scale_width?: int|Param,
- *             scale_height?: int|Param,
- *             png_compression_level?: int|Param,
- *             webp_quality?: int|Param,
- *             jpeg_quality?: int|Param,
- *             avif_quality?: int|Param,
- *             flatten?: bool|Param,
- *             resolution-x?: int|Param,
- *             resolution-y?: int|Param,
- *             resampling-filter?: scalar|Param|null,
- *             resolution-units?: scalar|Param|null,
- *             from?: scalar|Param|null, // Default: "_original"
- *         }>,
- *         pictures?: array<array{ // Default: []
- *             img?: array{
- *                 src_version?: scalar|Param|null, // Default: "_original"
- *                 dimensions_version?: scalar|Param|null,
- *             },
- *             sources?: list<array{ // Default: []
- *                 srcset?: list<array{ // Default: []
- *                     version?: scalar|Param|null,
- *                     suffix?: scalar|Param|null, // Default: ""
- *                 }>,
- *                 attrs?: list<scalar|Param|null>,
- *             }>,
- *         }>,
- *         video_sets?: array<array{ // Default: []
- *             sources?: list<array{ // Default: []
- *                 version?: scalar|Param|null,
- *                 attrs?: list<scalar|Param|null>,
- *             }>,
- *             poster_version?: scalar|Param|null,
- *             attrs?: list<scalar|Param|null>,
- *         }>,
- *     }>,
- *     ...<string, mixed>
- * }
- * @psalm-type SfsAccountConfig = array{
- *     class?: scalar|Param|null, // Default: "App\\Entity\\Account"
- *     admin?: bool|Param, // Default: true
- *     entity_manager?: scalar|Param|null, // Default: "default"
- *     twig_app_var_name?: scalar|Param|null, // Default: "account"
- *     route_param_name?: scalar|Param|null, // Default: "_account"
- *     find_field_name?: scalar|Param|null, // Default: "id"
- *     membership_class?: scalar|Param|null, // Default: null
- *     filter?: bool|array{
- *         enabled?: bool|Param, // Default: true
- *     },
- * }
- * @psalm-type SfsCmsConfig = array{
- *     entity_manager?: scalar|Param|null, // Default: "default"
- *     admin?: bool|Param, // Default: true
- *     cache?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *         type?: "ttl"|"last_modified"|"none"|Param, // Default: null
- *     },
- *     esi?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *         response_cache_strategy?: "default"|"shortest_response"|Param, // Default: "default"
- *     },
- *     collections?: list<scalar|Param|null>,
- *     site?: array{
- *         identification?: "domain"|"path"|Param, // Deprecated: will be removed in 6.0 // Default: "domain"
- *         class?: scalar|Param|null, // Default: "Softspring\\CmsBundle\\Entity\\Site"
- *         throw_not_found?: bool|Param, // Default: true
- *     },
- *     block?: array{
- *         class?: scalar|Param|null, // Default: "Softspring\\CmsBundle\\Entity\\Block"
- *         find_field_name?: scalar|Param|null, // Default: "id"
- *         cache?: array{
- *             enabled?: bool|Param,
- *             type?: "ttl"|"none"|Param, // Default: null
- *         },
- *         types?: list<array{ // Default: []
- *             name?: scalar|Param|null, // Default: null
- *             description?: scalar|Param|null, // Default: null
- *             admin_form?: scalar|Param|null,
- *             render_template?: scalar|Param|null,
- *         }>,
- *     },
- *     route?: array{
- *         class?: scalar|Param|null, // Default: "Softspring\\CmsBundle\\Entity\\Route"
- *         path_class?: scalar|Param|null, // Default: "Softspring\\CmsBundle\\Entity\\RoutePath"
- *         find_field_name?: scalar|Param|null, // Default: "id"
- *         restricted_paths?: list<scalar|Param|null>,
- *     },
- *     content?: array{
- *         content_class?: scalar|Param|null, // Default: "Softspring\\CmsBundle\\Entity\\Content"
- *         content_version_class?: scalar|Param|null, // Default: "Softspring\\CmsBundle\\Entity\\ContentVersion"
- *         page_class?: scalar|Param|null, // Default: "Softspring\\CmsBundle\\Entity\\Page"
- *         find_field_name?: scalar|Param|null, // Default: "id"
- *         save_compiled?: bool|Param, // Default: true
- *         autocompile_on_save?: bool|Param, // Default: false
- *         autocompile_on_publish?: bool|Param, // Default: true
- *         prefix_compiled?: scalar|Param|null, // Default: ""
- *         cache?: array{
- *             enabled?: bool|Param,
- *             type?: "ttl"|"last_modified"|"none"|Param, // Default: null
- *         },
- *         recompile?: bool|Param, // Default: true
- *     },
- *     menu?: array{
- *         class?: scalar|Param|null, // Default: "Softspring\\CmsBundle\\Entity\\Menu"
- *         item_class?: scalar|Param|null, // Default: "Softspring\\CmsBundle\\Entity\\MenuItem"
- *         find_field_name?: scalar|Param|null, // Default: "id"
- *         cache?: array{
- *             enabled?: bool|Param,
- *             type?: "ttl"|"none"|Param, // Default: null
- *         },
- *     },
- *     compiled?: array{
- *         expiration_ttl?: int|Param, // Default: 2592000
- *     },
- *     ...<string, mixed>
- * }
- * @psalm-type SfsCmsBlogConfig = array{
- *     article?: array{
- *         class?: scalar|Param|null, // Default: "Softspring\\CmsBlogPlugin\\Entity\\ArticleContent"
- *     },
- *     author?: array{
- *         class?: scalar|Param|null,
- *     },
- * }
- * @psalm-type DoctrineMigrationsConfig = array{
- *     enable_service_migrations?: bool|Param, // Whether to enable fetching migrations from the service container. // Default: false
- *     migrations_paths?: array<scalar|Param|null>,
- *     services?: array<scalar|Param|null>,
- *     factories?: array<scalar|Param|null>,
- *     storage?: array{ // Storage to use for migration status metadata.
- *         table_storage?: array{ // The default metadata storage, implemented as a table in the database.
- *             table_name?: scalar|Param|null, // Default: null
- *             version_column_name?: scalar|Param|null, // Default: null
- *             version_column_length?: scalar|Param|null, // Default: null
- *             executed_at_column_name?: scalar|Param|null, // Default: null
- *             execution_time_column_name?: scalar|Param|null, // Default: null
- *         },
- *     },
- *     migrations?: list<scalar|Param|null>,
- *     connection?: scalar|Param|null, // Connection name to use for the migrations database. // Default: null
- *     em?: scalar|Param|null, // Entity manager name to use for the migrations database (available when doctrine/orm is installed). // Default: null
- *     all_or_nothing?: scalar|Param|null, // Run all migrations in a transaction. // Default: false
- *     check_database_platform?: scalar|Param|null, // Adds an extra check in the generated migrations to allow execution only on the same platform as they were initially generated on. // Default: true
- *     custom_template?: scalar|Param|null, // Custom template path for generated migration classes. // Default: null
- *     organize_migrations?: scalar|Param|null, // Organize migrations mode. Possible values are: "BY_YEAR", "BY_YEAR_AND_MONTH", false // Default: false
- *     enable_profiler?: bool|Param, // Whether or not to enable the profiler collector to calculate and visualize migration status. This adds some queries overhead. // Default: false
- *     transactional?: bool|Param, // Whether or not to wrap migrations in a single transaction. // Default: true
- * }
- * @psalm-type SonataIntlConfig = array{
- *     locale?: scalar|Param|null, // Default: null
- *     timezone?: array{
- *         service?: scalar|Param|null,
- *         detectors?: list<scalar|Param|null>,
- *         default?: scalar|Param|null, // Default: "Asia/Muscat"
- *         locales?: array<scalar|Param|null>,
- *     },
- * }
- * @psalm-type IgnitionConfig = array{
- *     application_path?: scalar|Param|null, // When setting the application path, Ignition will trim the given value from all paths. This will make the error page look cleaner. // Default: ""
- *     dark_mode?: bool|Param, // By default, Ignition uses a nice white based theme. If this is too bright for your eyes, you can use dark mode. // Default: false
- *     should_display_exception?: bool|Param, // Avoid rendering Ignition, for example in production environments. // Default: "%kernel.debug%"
- *     force_html_response?: bool|Param, // When true, Ignition always renders HTML errors regardless of request format. When false, non-HTML requests (e.g. JSON) are handled by Symfony. // Default: false
- *     openai_key?: scalar|Param|null, // if you want AI solutions to your app's errors. // Default: ""
  * }
  * @psalm-type PwaConfig = array{
  *     asset_compiler?: bool|Param, // When true, the assets will be compiled when the command "asset-map:compile" is run. // Default: true
@@ -3477,299 +3055,172 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     web_client?: scalar|Param|null, // The Panther Client for generating screenshots. If not set, the default client will be used. // Default: null
  *     user_agent?: scalar|Param|null, // The user agent to use when generating screenshots. When this user agent is detected, the Symfony profiler and debug toolbar will be automatically disabled to ensure screenshots look like production. // Default: "PWAScreenshotBot"
  * }
- * @psalm-type StofDoctrineExtensionsConfig = array{
- *     orm?: array<array{ // Default: []
- *         translatable?: scalar|Param|null, // Default: false
- *         timestampable?: scalar|Param|null, // Default: false
- *         blameable?: scalar|Param|null, // Default: false
- *         sluggable?: scalar|Param|null, // Default: false
- *         tree?: scalar|Param|null, // Default: false
- *         loggable?: scalar|Param|null, // Default: false
- *         ip_traceable?: scalar|Param|null, // Default: false
- *         sortable?: scalar|Param|null, // Default: false
- *         softdeleteable?: scalar|Param|null, // Default: false
- *         uploadable?: scalar|Param|null, // Default: false
- *         reference_integrity?: scalar|Param|null, // Default: false
+ * @psalm-type FlysystemConfig = array{
+ *     storages?: array<array{ // Default: []
+ *         adapter?: scalar|Param|null, // DEPRECATED: Use the new config format instead (e.g. "local:" instead of "adapter: local")
+ *         options?: list<mixed>,
+ *         asyncaws?: false|array{
+ *             client?: scalar|Param|null, // The AsyncAws S3 client service name
+ *             bucket?: scalar|Param|null, // The name of the AWS S3 bucket
+ *             prefix?: scalar|Param|null, // Optional path prefix to prepend to all object keys // Default: ""
+ *         },
+ *         aws?: false|array{
+ *             client?: scalar|Param|null, // The AWS S3 client service name
+ *             bucket?: scalar|Param|null, // The name of the AWS S3 bucket
+ *             prefix?: scalar|Param|null, // Optional path prefix to prepend to all object keys // Default: ""
+ *             options?: list<mixed>,
+ *             streamReads?: bool|Param, // Whether to use streaming for file reads // Default: true
+ *         },
+ *         azure?: false|array{
+ *             client?: scalar|Param|null, // The Azure Blob Storage client service name
+ *             container?: scalar|Param|null, // The name of the Azure Blob Storage container
+ *             prefix?: scalar|Param|null, // Optional path prefix to prepend to all blob names // Default: ""
+ *         },
+ *         ftp?: false|array{
+ *             host?: scalar|Param|null, // FTP host
+ *             username?: scalar|Param|null, // FTP username
+ *             password?: scalar|Param|null, // FTP password
+ *             port?: int|Param, // FTP port number // Default: 21
+ *             root?: scalar|Param|null, // FTP root directory // Default: ""
+ *             passive?: bool|Param, // Use passive mode // Default: true
+ *             ssl?: bool|Param, // Use SSL/TLS encryption // Default: false
+ *             timeout?: int|Param, // Connection timeout in seconds // Default: 90
+ *             ignore_passive_address?: scalar|Param|null, // Ignore passive address // Default: null
+ *             utf8?: bool|Param, // Enable UTF8 mode // Default: false
+ *             transfer_mode?: scalar|Param|null, // Transfer mode (FTP_ASCII or FTP_BINARY constant on ftp extension) // Default: null
+ *             system_type?: null|"windows"|"unix"|Param, // FTP system type // Default: null
+ *             timestamps_on_unix_listings_enabled?: bool|Param, // Enable timestamps on Unix listings // Default: false
+ *             recurse_manually?: bool|Param, // Recurse directories manually // Default: true
+ *             use_raw_list_options?: bool|Param|null, // Use raw list options // Default: null
+ *             connectivityChecker?: scalar|Param|null, // Connectivity checker service name // Default: null
+ *             permissions?: array{ // Unix permissions configuration for files and directories
+ *                 file?: array{ // File permissions
+ *                     public?: int|Param, // Public file permissions // Default: 420
+ *                     private?: int|Param, // Private file permissions // Default: 384
+ *                 },
+ *                 dir?: array{ // Directory permissions
+ *                     public?: int|Param, // Public directory permissions // Default: 493
+ *                     private?: int|Param, // Private directory permissions // Default: 448
+ *                 },
+ *             },
+ *         },
+ *         gcloud?: false|array{
+ *             client?: scalar|Param|null, // The Google Cloud Storage client service name
+ *             bucket?: scalar|Param|null, // The name of the Google Cloud Storage bucket
+ *             prefix?: scalar|Param|null, // Optional path prefix to prepend to all object keys // Default: ""
+ *             visibility_handler?: scalar|Param|null, // Optional visibility handler service name // Default: null
+ *             streamReads?: bool|Param, // Whether to use streaming for file reads // Default: false
+ *         },
+ *         gridfs?: false|array{
+ *             bucket?: scalar|Param|null, // GridFS bucket service name (if using an existing bucket service) // Default: null
+ *             prefix?: scalar|Param|null, // Optional path prefix to prepend to all file names // Default: ""
+ *             database?: scalar|Param|null, // MongoDB database name // Default: null
+ *             doctrine_connection?: scalar|Param|null, // Doctrine MongoDB connection name (mutually exclusive with mongodb_uri)
+ *             mongodb_uri?: scalar|Param|null, // MongoDB connection URI (mutually exclusive with doctrine_connection)
+ *             mongodb_uri_options?: list<mixed>,
+ *             mongodb_driver_options?: list<mixed>,
+ *         },
+ *         lazy?: false|array{ // Lazy adapter for runtime storage selection
+ *             source?: scalar|Param|null, // The service name of the storage to use at runtime
+ *         },
+ *         local?: false|array{
+ *             directory?: scalar|Param|null, // Directory path for local storage
+ *             lock?: int|Param, // Lock flags for file operations // Default: 0
+ *             skip_links?: bool|Param, // Whether to skip symbolic links // Default: false
+ *             lazy_root_creation?: bool|Param, // Whether to create the root directory lazily // Default: false
+ *             permissions?: array{ // Unix permissions configuration for files and directories
+ *                 file?: array{ // File permissions
+ *                     public?: int|Param, // Public file permissions // Default: 420
+ *                     private?: int|Param, // Private file permissions // Default: 384
+ *                 },
+ *                 dir?: array{ // Directory permissions
+ *                     public?: int|Param, // Public directory permissions // Default: 493
+ *                     private?: int|Param, // Private directory permissions // Default: 448
+ *                 },
+ *             },
+ *         },
+ *         memory?: false|array<mixed>,
+ *         sftp?: false|array{
+ *             host?: scalar|Param|null, // SFTP host
+ *             username?: scalar|Param|null, // SFTP username
+ *             password?: scalar|Param|null, // SFTP password (optional if using private key) // Default: null
+ *             privateKey?: scalar|Param|null, // Path to private key file or private key content // Default: null
+ *             passphrase?: scalar|Param|null, // Private key passphrase // Default: null
+ *             port?: int|Param, // SFTP port number // Default: 22
+ *             timeout?: int|Param, // Connection timeout in seconds // Default: 90
+ *             hostFingerprint?: scalar|Param|null, // Host fingerprint for verification // Default: null
+ *             connectivityChecker?: scalar|Param|null, // Connectivity checker service name // Default: null
+ *             preferredAlgorithms?: list<mixed>,
+ *             root?: scalar|Param|null, // SFTP root directory // Default: ""
+ *             permissions?: array{ // Unix permissions configuration for files and directories
+ *                 file?: array{ // File permissions
+ *                     public?: int|Param, // Public file permissions // Default: 420
+ *                     private?: int|Param, // Private file permissions // Default: 384
+ *                 },
+ *                 dir?: array{ // Directory permissions
+ *                     public?: int|Param, // Public directory permissions // Default: 493
+ *                     private?: int|Param, // Private directory permissions // Default: 448
+ *                 },
+ *             },
+ *         },
+ *         webdav?: false|array{
+ *             client?: scalar|Param|null, // The WebDAV client service name
+ *             prefix?: scalar|Param|null, // Optional path prefix to prepend to all paths // Default: ""
+ *             visibility_handling?: "throw"|"ignore"|Param, // How to handle visibility operations // Default: "throw"
+ *             manual_copy?: bool|Param, // Whether to handle copy operations manually // Default: false
+ *             manual_move?: bool|Param, // Whether to handle move operations manually // Default: false
+ *         },
+ *         bunnycdn?: false|array{
+ *             client?: scalar|Param|null, // The BunnyCDN client service name
+ *             pull_zone?: scalar|Param|null, // The BunnyCDN pull zone name // Default: ""
+ *         },
+ *         service?: scalar|Param|null, // Reference to a custom adapter service (alternative to registered adapter types)
+ *         visibility?: scalar|Param|null, // Default visibility for files // Default: null
+ *         directory_visibility?: scalar|Param|null, // Default visibility for directories // Default: null
+ *         retain_visibility?: scalar|Param|null, // Keeps the original file visibility (public/private) when copying or moving. // Default: null
+ *         case_sensitive?: bool|Param, // Deprecated: The "case_sensitive" option is deprecated and will be removed in 4.0. // Default: true
+ *         disable_asserts?: bool|Param, // Deprecated: The "disable_asserts" option is deprecated and will be removed in 4.0. // Default: false
+ *         public_url?: list<scalar|Param|null>,
+ *         path_normalizer?: scalar|Param|null, // Path normalizer service name (should implement League\Flysystem\PathNormalizer) // Default: null
+ *         public_url_generator?: scalar|Param|null, // For adapter that do not provide public URLs or override adapter capabilities and public_url option, a public URL generator service name can be configured in the main Filesystem configuration (should implement League\Flysystem\UrlGeneration\PublicUrlGenerator) // Default: null
+ *         temporary_url_generator?: scalar|Param|null, // For adapter that do not provide public URLs or override adapter capabilities, a temporary URL generator service name can be configured in the main Filesystem configuration (should implement League\Flysystem\UrlGeneration\TemporaryUrlGenerator) // Default: null
+ *         read_only?: bool|Param, // Converts a file system to read-only // Default: false
  *     }>,
- *     mongodb?: array<array{ // Default: []
- *         translatable?: scalar|Param|null, // Default: false
- *         timestampable?: scalar|Param|null, // Default: false
- *         blameable?: scalar|Param|null, // Default: false
- *         sluggable?: scalar|Param|null, // Default: false
- *         tree?: scalar|Param|null, // Default: false
- *         loggable?: scalar|Param|null, // Default: false
- *         ip_traceable?: scalar|Param|null, // Default: false
- *         sortable?: scalar|Param|null, // Default: false
- *         softdeleteable?: scalar|Param|null, // Default: false
- *         uploadable?: scalar|Param|null, // Default: false
- *         reference_integrity?: scalar|Param|null, // Default: false
- *     }>,
- *     class?: array{
- *         translatable?: scalar|Param|null, // Default: "Gedmo\\Translatable\\TranslatableListener"
- *         timestampable?: scalar|Param|null, // Default: "Gedmo\\Timestampable\\TimestampableListener"
- *         blameable?: scalar|Param|null, // Default: "Gedmo\\Blameable\\BlameableListener"
- *         sluggable?: scalar|Param|null, // Default: "Gedmo\\Sluggable\\SluggableListener"
- *         tree?: scalar|Param|null, // Default: "Gedmo\\Tree\\TreeListener"
- *         loggable?: scalar|Param|null, // Default: "Gedmo\\Loggable\\LoggableListener"
- *         sortable?: scalar|Param|null, // Default: "Gedmo\\Sortable\\SortableListener"
- *         softdeleteable?: scalar|Param|null, // Default: "Gedmo\\SoftDeleteable\\SoftDeleteableListener"
- *         uploadable?: scalar|Param|null, // Default: "Gedmo\\Uploadable\\UploadableListener"
- *         reference_integrity?: scalar|Param|null, // Default: "Gedmo\\ReferenceIntegrity\\ReferenceIntegrityListener"
- *     },
- *     softdeleteable?: array{
- *         handle_post_flush_event?: bool|Param, // Default: false
- *     },
- *     uploadable?: array{
- *         default_file_path?: scalar|Param|null, // Default: null
- *         mime_type_guesser_class?: scalar|Param|null, // Default: "Stof\\DoctrineExtensionsBundle\\Uploadable\\MimeTypeGuesserAdapter"
- *         default_file_info_class?: scalar|Param|null, // Default: "Stof\\DoctrineExtensionsBundle\\Uploadable\\UploadedFileInfo"
- *         validate_writable_directory?: bool|Param, // Default: true
- *     },
- *     default_locale?: scalar|Param|null, // Default: "en"
- *     translation_fallback?: bool|Param, // Default: false
- *     persist_default_translation?: bool|Param, // Default: false
- *     skip_translation_on_load?: bool|Param, // Default: false
- *     metadata_cache_pool?: scalar|Param|null, // Default: null
  * }
- * @psalm-type DebugConfig = array{
- *     max_items?: int|Param, // Max number of displayed items past the first level, -1 means no limit. // Default: 2500
- *     min_depth?: int|Param, // Minimum tree depth to clone all the items, 1 is default. // Default: 1
- *     max_string_length?: int|Param, // Max length of displayed strings, -1 means no limit. // Default: -1
- *     dump_destination?: scalar|Param|null, // A stream URL where dumps should be written to. // Resolved at compile time // Default: null
- *     theme?: "dark"|"light"|Param, // Changes the color of the dump() output when rendered directly on the templating. "dark" (default) or "light". // Default: "dark"
- * }
- * @psalm-type MakerConfig = array{
- *     root_namespace?: scalar|Param|null, // Default: "App"
- *     generate_final_classes?: bool|Param, // Default: true
- *     generate_final_entities?: bool|Param, // Default: false
- * }
- * @psalm-type MonologConfig = array{
- *     use_microseconds?: scalar|Param|null, // Default: true
- *     timezone?: string|Param|null, // The timezone used for the timestamp of every log record (e.g. "UTC" or "Europe/Paris"). Defaults to the PHP default timezone. // Default: null
- *     channels?: list<scalar|Param|null>,
- *     handlers?: array<array{ // Default: []
+ * @psalm-type HwiOauthConfig = array{
+ *     firewall_names?: list<scalar|Param|null>,
+ *     target_path_parameter?: scalar|Param|null, // Default: null
+ *     target_path_domains_whitelist?: list<scalar|Param|null>,
+ *     use_referer?: bool|Param, // Default: false
+ *     failed_use_referer?: bool|Param, // Default: false
+ *     failed_auth_path?: scalar|Param|null, // Default: "hwi_oauth_connect"
+ *     grant_rule?: scalar|Param|null, // Default: "IS_AUTHENTICATED_REMEMBERED"
+ *     connect?: array{
+ *         confirmation?: bool|Param, // Default: true
+ *         account_connector?: scalar|Param|null,
+ *         registration_form_handler?: scalar|Param|null,
+ *         registration_form?: scalar|Param|null,
+ *     },
+ *     resource_owners?: array<array{ // Default: []
+ *         base_url?: scalar|Param|null,
+ *         access_token_url?: scalar|Param|null,
+ *         authorization_url?: scalar|Param|null,
+ *         request_token_url?: scalar|Param|null,
+ *         revoke_token_url?: scalar|Param|null,
+ *         infos_url?: scalar|Param|null,
+ *         client_id?: scalar|Param|null,
+ *         client_secret?: scalar|Param|null,
+ *         realm?: scalar|Param|null,
+ *         scope?: scalar|Param|null,
+ *         user_response_class?: scalar|Param|null,
+ *         service?: scalar|Param|null,
+ *         class?: scalar|Param|null,
  *         type?: scalar|Param|null,
- *         id?: scalar|Param|null,
- *         enabled?: bool|Param, // Default: true
- *         priority?: scalar|Param|null, // Default: 0
- *         level?: scalar|Param|null, // Default: "DEBUG"
- *         bubble?: bool|Param, // Default: true
- *         interactive_only?: bool|Param, // Default: false
- *         app_name?: scalar|Param|null, // Default: null
- *         include_stacktraces?: bool|Param, // Default: false
- *         base_path?: scalar|Param|null, // Default: null
- *         process_psr_3_messages?: array{
- *             enabled?: bool|Param|null, // Default: null
- *             date_format?: scalar|Param|null,
- *             remove_used_context_fields?: bool|Param,
- *             ...<string, mixed>
- *         },
- *         path?: scalar|Param|null, // Default: "%kernel.logs_dir%/%kernel.environment%.log"
- *         file_permission?: scalar|Param|null, // Default: null
- *         use_locking?: bool|Param, // Default: false
- *         filename_format?: scalar|Param|null, // Default: "{filename}-{date}"
- *         date_format?: scalar|Param|null, // Default: "Y-m-d"
- *         ident?: scalar|Param|null, // Default: "php"
- *         logopts?: scalar|Param|null, // Default: 1
- *         facility?: scalar|Param|null, // Default: "user"
- *         max_files?: scalar|Param|null, // Default: 0
- *         action_level?: scalar|Param|null, // Default: "WARNING"
- *         activation_strategy?: scalar|Param|null, // Default: null
- *         stop_buffering?: bool|Param, // Default: true
- *         passthru_level?: scalar|Param|null, // Default: null
- *         excluded_http_codes?: list<array{ // Default: []
- *             code?: scalar|Param|null,
- *             urls?: list<scalar|Param|null>,
- *         }>,
- *         accepted_levels?: list<scalar|Param|null>,
- *         min_level?: scalar|Param|null, // Default: "DEBUG"
- *         max_level?: scalar|Param|null, // Default: "EMERGENCY"
- *         buffer_size?: scalar|Param|null, // Default: 0
- *         flush_on_overflow?: bool|Param, // Default: false
- *         handler?: scalar|Param|null,
- *         url?: scalar|Param|null,
- *         exchange?: scalar|Param|null,
- *         exchange_name?: scalar|Param|null, // Default: "log"
- *         channel?: scalar|Param|null, // Default: null
- *         bot_name?: scalar|Param|null, // Default: "Monolog"
- *         use_attachment?: scalar|Param|null, // Default: true
- *         use_short_attachment?: scalar|Param|null, // Default: false
- *         include_extra?: scalar|Param|null, // Default: false
- *         icon_emoji?: scalar|Param|null, // Default: null
- *         webhook_url?: scalar|Param|null,
- *         exclude_fields?: list<scalar|Param|null>,
- *         token?: scalar|Param|null,
- *         region?: scalar|Param|null,
- *         source?: scalar|Param|null,
- *         use_ssl?: bool|Param, // Default: true
- *         user?: mixed,
- *         title?: scalar|Param|null, // Default: null
- *         host?: scalar|Param|null, // Default: null
- *         port?: scalar|Param|null, // Default: 514
- *         rfc?: scalar|Param|null, // Default: 1
- *         config?: list<scalar|Param|null>,
- *         members?: list<scalar|Param|null>,
- *         connection_string?: scalar|Param|null,
- *         timeout?: scalar|Param|null,
- *         time?: scalar|Param|null, // Default: 60
- *         deduplication_level?: scalar|Param|null, // Default: 400
- *         store?: scalar|Param|null, // Default: null
- *         connection_timeout?: scalar|Param|null,
- *         persistent?: bool|Param,
- *         message_type?: scalar|Param|null, // Default: 0
- *         expand_newlines?: bool|Param, // Default: false
- *         parse_mode?: scalar|Param|null, // Default: null
- *         disable_webpage_preview?: bool|Param|null, // Default: null
- *         disable_notification?: bool|Param|null, // Default: null
- *         split_long_messages?: bool|Param, // Default: false
- *         delay_between_messages?: bool|Param, // Default: false
- *         topic?: int|Param|null, // Default: null
- *         factor?: int|Param, // Default: 1
- *         tags?: Param|string|list<scalar|Param|null>,
- *         console_formatter_options?: mixed, // Default: []
- *         formatter?: scalar|Param|null,
- *         nested?: bool|Param, // Default: false
- *         publisher?: Param|string|array{
- *             id?: scalar|Param|null,
- *             hostname?: scalar|Param|null,
- *             port?: scalar|Param|null, // Default: 12201
- *             chunk_size?: scalar|Param|null, // Default: 1420
- *             encoder?: "json"|"compressed_json"|Param,
- *         },
- *         mongodb?: Param|string|array{
- *             id?: scalar|Param|null, // ID of a MongoDB\Client service
- *             uri?: scalar|Param|null,
- *             username?: scalar|Param|null,
- *             password?: scalar|Param|null,
- *             database?: scalar|Param|null, // Default: "monolog"
- *             collection?: scalar|Param|null, // Default: "logs"
- *         },
- *         elasticsearch?: Param|string|array{
- *             id?: scalar|Param|null,
- *             hosts?: list<scalar|Param|null>,
- *             host?: scalar|Param|null,
- *             port?: scalar|Param|null, // Default: 9200
- *             transport?: scalar|Param|null, // Default: "Http"
- *             user?: scalar|Param|null, // Default: null
- *             password?: scalar|Param|null, // Default: null
- *         },
- *         index?: scalar|Param|null, // Default: "monolog"
- *         document_type?: scalar|Param|null, // Default: "logs"
- *         ignore_error?: scalar|Param|null, // Default: false
- *         redis?: Param|string|array{
- *             id?: scalar|Param|null,
- *             host?: scalar|Param|null,
- *             password?: scalar|Param|null, // Default: null
- *             port?: scalar|Param|null, // Default: 6379
- *             database?: scalar|Param|null, // Default: 0
- *             key_name?: scalar|Param|null, // Default: "monolog_redis"
- *         },
- *         predis?: Param|string|array{ // Deprecated: The "predis" option is deprecated and ignored, use the "redis" option to configure the Predis client.
- *             id?: scalar|Param|null,
- *             host?: scalar|Param|null,
- *         },
- *         from_email?: scalar|Param|null,
- *         to_email?: Param|string|list<scalar|Param|null>,
- *         subject?: scalar|Param|null,
- *         content_type?: scalar|Param|null, // Default: null
- *         headers?: list<scalar|Param|null>,
- *         parameters?: list<scalar|Param|null>,
- *         mailer?: scalar|Param|null, // Default: null
- *         email_prototype?: Param|string|array{
- *             id?: scalar|Param|null,
- *             method?: scalar|Param|null, // Default: null
- *         },
- *         verbosity_levels?: array{
- *             VERBOSITY_QUIET?: scalar|Param|null, // Default: "ERROR"
- *             VERBOSITY_NORMAL?: scalar|Param|null, // Default: "WARNING"
- *             VERBOSITY_VERBOSE?: scalar|Param|null, // Default: "NOTICE"
- *             VERBOSITY_VERY_VERBOSE?: scalar|Param|null, // Default: "INFO"
- *             VERBOSITY_DEBUG?: scalar|Param|null, // Default: "DEBUG"
- *         },
- *         channels?: Param|string|array{
- *             type?: scalar|Param|null,
- *             elements?: list<scalar|Param|null>,
- *             ...<string, mixed>
- *         },
+ *         use_authorization_to_get_token?: scalar|Param|null,
+ *         paths?: array<mixed>,
+ *         options?: array<scalar|Param|null>,
+ *         ...<string, mixed>
  *     }>,
- * }
- * @psalm-type CropperjsConfig = array{
- *     driver?: "gd"|"imagick"|"vips"|Param, // The Intervention Image driver used for server-side cropping. // Default: "gd"
- *     driver_service?: scalar|Param|null, // Service id of a custom Intervention\Image\Interfaces\DriverInterface. When set, it takes precedence over "driver". // Default: null
- * }
- * @psalm-type UxMapConfig = array{
- *     renderer?: scalar|Param|null, // Default: null
- *     google_maps?: array{
- *         default_map_id?: scalar|Param|null, // Default: null
- *     },
- * }
- * @psalm-type UxIconsConfig = array{
- *     icon_dir?: scalar|Param|null, // The local directory where icons are stored. // Default: "%kernel.project_dir%/assets/icons"
- *     default_icon_attributes?: array<scalar|Param|null>,
- *     icon_sets?: array<array{ // the icon set prefix (e.g. "acme") // Default: []
- *         path?: scalar|Param|null, // The local icon set directory path. (cannot be used with 'alias')
- *         alias?: scalar|Param|null, // The remote icon set identifier. (cannot be used with 'path')
- *         icon_attributes?: array<scalar|Param|null>,
- *         suffixes?: array<array{ // The suffix name (e.g. "solid", "20-solid") // Default: []
- *             icon_attributes?: array<scalar|Param|null>,
- *         }>,
- *     }>,
- *     aliases?: array<string|Param>,
- *     iconify?: bool|array{ // Configuration for the remote icon service.
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *         on_demand?: bool|Param, // Whether to download icons "on demand". // Default: true
- *         auto_lock?: bool|Param, // Persist "on demand" icons to the local icon directory (see "icon_dir"). Recommended in dev only. Requires "on_demand" to be enabled. // Default: false
- *         endpoint?: scalar|Param|null, // The endpoint for the Iconify icons API. // Default: "https://api.iconify.design"
- *     },
- *     ignore_not_found?: bool|Param, // Ignore error when an icon is not found. Set to 'true' to fail silently. // Default: false
- * }
- * @psalm-type UxInspectorConfig = array{
- *     enabled?: bool|Param, // Enable the inspector. It stays off when kernel.debug is false. // Default: true
- *     pull_tab?: bool|Param, // Display a small pull tab on the right edge of the screen to open the Inspector. // Default: true
- *     exclude_paths?: list<scalar|Param|null>,
- *     ignore_selectors?: list<scalar|Param|null>,
- * }
- * @psalm-type TwigComponentConfig = array{
- *     defaults?: array<Param|string|array{ // Default: []
- *         template_directory?: scalar|Param|null, // Default: "components"
- *         name_prefix?: scalar|Param|null, // Default: ""
- *     }>,
- *     anonymous_template_directory?: scalar|Param|null, // Defaults to `components`
- *     profiler?: bool|array{ // Enables the profiler for Twig Component
- *         enabled?: bool|Param, // Default: "%kernel.debug%"
- *         collect_components?: bool|Param, // Collect components instances // Default: true
- *     },
- * }
- * @psalm-type LiveComponentConfig = array{
- *     secret?: scalar|Param|null, // The secret used to compute fingerprints and checksums // Default: "%kernel.secret%"
- *     fetch_credentials?: "same-origin"|"include"|"omit"|Param, // The default fetch credentials mode for all Live Components ('same-origin', 'include', 'omit') // Default: "same-origin"
- * }
- * @psalm-type UxToolkitConfig = array{
- *     components?: array{ // Where "ux:install" installs the Twig components of recipes.
- *         dir?: scalar|Param|null, // The directory TwigComponent loads anonymous components from, relative to the project directory. It must match your configuration: the Twig "default_path" followed by the TwigComponent "anonymous_template_directory". // Default: "templates/components"
- *         subdirectory?: scalar|Param|null, // A subdirectory of "dir" to install the components in. Their names get it as a prefix, which the installer adds to the copied files, e.g. "<twig:ui:Button>" for "ui". // Default: null
- *     },
- *     controllers?: array{ // Where "ux:install" installs the Stimulus controllers of recipes.
- *         dir?: scalar|Param|null, // The directory your Stimulus setup loads controllers from, relative to the project directory. It must match your configuration: an entry of "stimulus.controller_paths" with AssetMapper, the "controllersDir" option with Reprise, or the directory passed to "require.context()" with Webpack Encore. // Default: "assets/controllers"
- *         subdirectory?: scalar|Param|null, // A subdirectory of "dir" to install the controllers in. Their identifiers get it as a prefix, which the installer adds to the copied files, e.g. "ui--dialog" for "ui". // Default: null
- *     },
- *     preview?: bool|array{ // Wires the preview assets of kits into AssetMapper, Tailwind and the importmap.
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         kits?: list<scalar|Param|null>,
- *     },
- * }
- * @psalm-type TurboConfig = array{
- *     broadcast?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *         entity_template_prefixes?: list<scalar|Param|null>,
- *         doctrine_orm?: bool|array{ // Enable the Doctrine ORM integration
- *             enabled?: bool|Param, // Resolved at compile time // Default: true
- *         },
- *     },
- *     default_transport?: scalar|Param|null, // Default: "default"
- *     mercure?: array{
- *         ignore_cookie_domain_errors?: bool|Param, // Render nothing and log a warning, instead of failing, when the authorization cookie of a private stream source cannot be created because the page is served on another domain than the hub // Default: false
- *     },
  * }
  * @psalm-type SymfonycastsResetPasswordConfig = array{
  *     request_password_repository?: scalar|Param|null, // A class that implements ResetPasswordRequestRepositoryInterface - usually your ResetPasswordRequestRepository.
@@ -3777,77 +3228,32 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     throttle_limit?: int|Param, // Another password reset cannot be made faster than this throttle time in seconds. // Default: 3600
  *     enable_garbage_collection?: bool|Param, // Enable/Disable automatic garbage collection. // Default: true
  * }
- * @psalm-type SymfonycastsSassConfig = array{
- *     root_sass?: list<scalar|Param|null>,
- *     binary?: scalar|Param|null, // The Sass binary to use // Default: null
- *     search_for_binary?: scalar|Param|null, // Whether to search for the Sass binary in the system PATH // Default: true
- *     sass_options?: array{
- *         style?: "compressed"|"expanded"|Param, // The style of the generated CSS: compressed or expanded. // Default: "expanded"
- *         charset?: bool|Param, // Whether to include the charset declaration in the generated Sass.
- *         error_css?: bool|Param, // Emit a CSS file when an error occurs.
- *         source_map?: bool|Param, // Whether to generate source maps. // Default: true
- *         embed_sources?: bool|Param, // Embed source file contents in source maps.
- *         embed_source_map?: bool|Param, // Embed source map contents in CSS. // Default: "%kernel.debug%"
- *         load_path?: list<scalar|Param|null>,
- *         quiet?: bool|Param, // Don't print warnings.
- *         quiet_deps?: bool|Param, // Don't print compiler warnings from dependencies.
- *         stop_on_error?: bool|Param, // Don't compile more files once an error is encountered.
- *         trace?: bool|Param, // Print full Dart stack traces for exceptions.
- *     },
- *     embed_sourcemap?: bool|Param|null, // Deprecated: Option "embed_sourcemap" at "symfonycasts_sass.embed_sourcemap" is deprecated. Use "sass_options.embed_source_map" instead". // Default: null
- * }
  * @psalm-type SymfonycastsVerifyEmailConfig = array{
  *     lifetime?: int|Param, // The length of time in seconds that a signed URI is valid for after it is created. // Default: 3600
  *     sign_without_host?: bool|Param, // Sign the path only, so that the signature does not cover the scheme and host. // Default: false
  * }
- * @psalm-type EasyLogConfig = array{
- *     log_path?: scalar|Param|null, // Path where readable log file will be located // Default: "%kernel.logs_dir%/%kernel.environment%-readable.log"
- *     max_line_length?: int|Param, // Max line length in log file // Default: 120
- *     prefix_length?: int|Param, // Prefix length in log file // Default: 2
- *     ignored_routes?: list<scalar|Param|null>,
- * }
- * @psalm-type ZenstruckFoundryConfig = array{
- *     auto_refresh_proxies?: bool|Param|null, // Deprecated: Since 2.0 auto_refresh_proxies defaults to true and this configuration has no effect. // Whether to auto-refresh proxies by default (https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#auto-refresh) // Default: null
- *     enable_auto_refresh_with_lazy_objects?: bool|Param|null, // Enable auto-refresh using PHP 8.4 lazy objects (cannot be enabled if PHP < 8.4). // Default: null
- *     faker?: array{ // Configure the faker used by your factories.
- *         locale?: scalar|Param|null, // The default locale to use for faker. // Default: null
- *         seed?: scalar|Param|null, // Deprecated: The "faker.seed" configuration is deprecated and will be removed in 3.0. Use environment variable "FOUNDRY_FAKER_SEED" instead. // Random number generator seed to produce the same fake values every run. // Default: null
- *         manage_seed?: bool|Param, // Automatically manage faker seed to ensure consistent data between test runs. // Default: true
- *         service?: scalar|Param|null, // Service id for custom faker instance. // Default: null
+ * @psalm-type MisdPhoneNumberConfig = array{
+ *     twig?: array{
+ *         enabled?: scalar|Param|null, // Default: true
+ *         default_region?: scalar|Param|null, // Default: "ZZ"
+ *         format?: \libphonenumber\PhoneNumberFormat::E164|\libphonenumber\PhoneNumberFormat::INTERNATIONAL|\libphonenumber\PhoneNumberFormat::NATIONAL|\libphonenumber\PhoneNumberFormat::RFC3966|Param, // Default: 0
+ *         ...<string, mixed>
  *     },
- *     instantiator?: array{ // Configure the default instantiator used by your object factories.
- *         use_constructor?: bool|Param, // Use the constructor to instantiate objects. // Default: true
- *         allow_extra_attributes?: bool|Param, // Whether or not to skip attributes that do not correspond to properties. // Default: false
- *         always_force_properties?: bool|Param, // Whether or not to skip setters and force set object properties (public/private/protected) directly. // Default: false
- *         service?: scalar|Param|null, // Service id of your custom instantiator. // Default: null
+ *     form?: array{
+ *         enabled?: scalar|Param|null, // Default: true
+ *         ...<string, mixed>
  *     },
- *     global_state?: list<scalar|Param|null>,
- *     persistence?: array{
- *         flush_once?: bool|Param, // Flush only once per call of `PersistentObjectFactory::create()` in userland. // Default: false
+ *     serializer?: array{
+ *         enabled?: scalar|Param|null, // Default: true
+ *         default_region?: scalar|Param|null, // Default: "ZZ"
+ *         format?: \libphonenumber\PhoneNumberFormat::E164|\libphonenumber\PhoneNumberFormat::INTERNATIONAL|\libphonenumber\PhoneNumberFormat::NATIONAL|\libphonenumber\PhoneNumberFormat::RFC3966|Param, // Default: 0
+ *         ...<string, mixed>
  *     },
- *     orm?: array{
- *         auto_persist?: bool|Param, // Deprecated: Since 2.4 auto_persist defaults to true and this configuration has no effect. // Automatically persist entities when created. // Default: true
- *         reset?: array{
- *             connections?: list<scalar|Param|null>,
- *             entity_managers?: list<scalar|Param|null>,
- *             mode?: null|\Zenstruck\Foundry\ORM\ResetDatabase\ResetDatabaseMode::SCHEMA|\Zenstruck\Foundry\ORM\ResetDatabase\ResetDatabaseMode::MIGRATE|\Zenstruck\Foundry\ORM\ResetDatabase\ResetDatabaseMode::AUTO|"schema"|"migrate"|"auto"|Param, // Reset mode to use with ResetDatabase trait ("auto" migrates if the app has migrations, otherwise resets the schema) // Default: null
- *             migrations?: array{
- *                 configurations?: list<scalar|Param|null>,
- *             },
- *         },
- *     },
- *     mongo?: array{
- *         auto_persist?: bool|Param, // Deprecated: Since 2.4 auto_persist defaults to true and this configuration has no effect. // Automatically persist documents when created. // Default: true
- *         reset?: array{
- *             document_managers?: list<scalar|Param|null>,
- *         },
- *     },
- *     make_factory?: array{
- *         default_namespace?: scalar|Param|null, // Default namespace where factories will be created by maker. // Default: "Factory"
- *         add_hints?: bool|Param, // Add "beginner" hints in the created factory. // Default: true
- *     },
- *     make_story?: array{
- *         default_namespace?: scalar|Param|null, // Default namespace where stories will be created by maker. // Default: "Story"
+ *     validator?: array{
+ *         enabled?: scalar|Param|null, // Default: true
+ *         default_region?: scalar|Param|null, // Default: "ZZ"
+ *         format?: \libphonenumber\PhoneNumberFormat::E164|\libphonenumber\PhoneNumberFormat::INTERNATIONAL|\libphonenumber\PhoneNumberFormat::NATIONAL|\libphonenumber\PhoneNumberFormat::RFC3966|Param, // Default: 1
+ *         ...<string, mixed>
  *     },
  * }
  * @psalm-type ConfigType = array{
@@ -3861,7 +3267,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     validation?: ValidationConfig,
  *     translation?: TranslationConfig,
  *     web_link?: WebLinkConfig,
- *     lock?: LockConfig,
  *     messenger?: MessengerConfig,
  *     workflow?: WorkflowConfig,
  *     type_info?: TypeInfoConfig,
@@ -3874,48 +3279,30 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     mailer?: MailerConfig,
  *     notifier?: NotifierConfig,
  *     framework?: FrameworkConfig,
- *     api_platform?: ApiPlatformConfig,
  *     doctrine?: DoctrineConfig,
- *     twig?: TwigConfig,
- *     fos_ck_editor?: FosCkEditorConfig,
- *     security?: SecurityConfig,
- *     hwi_oauth?: HwiOauthConfig,
- *     jbtronics_settings?: JbtronicsSettingsConfig,
- *     knp_menu?: KnpMenuConfig,
- *     knp_paginator?: KnpPaginatorConfig,
- *     flysystem?: FlysystemConfig,
- *     nelmio_api_doc?: NelmioApiDocConfig,
- *     nelmio_cors?: NelmioCorsConfig,
- *     twig_extra?: TwigExtraConfig,
- *     misd_phone_number?: MisdPhoneNumberConfig,
- *     pyrrah_gravatar?: PyrrahGravatarConfig,
- *     stimulus?: StimulusConfig,
- *     rekalogika_file?: RekalogikaFileConfig,
- *     scheb_two_factor?: SchebTwoFactorConfig,
- *     sensiolabs_minify?: SensiolabsMinifyConfig,
- *     sfs_translatable?: SfsTranslatableConfig,
- *     sfs_cms_sections?: SfsCmsSectionsConfig,
- *     sfs_twig_extra?: SfsTwigExtraConfig,
- *     sfs_mailer?: SfsMailerConfig,
- *     sfs_user?: SfsUserConfig,
- *     sfs_media?: SfsMediaConfig,
- *     sfs_account?: SfsAccountConfig,
- *     sfs_cms?: SfsCmsConfig,
- *     sfs_cms_blog?: SfsCmsBlogConfig,
  *     doctrine_migrations?: DoctrineMigrationsConfig,
- *     sonata_intl?: SonataIntlConfig,
- *     pwa?: PwaConfig,
- *     stof_doctrine_extensions?: StofDoctrineExtensionsConfig,
+ *     twig?: TwigConfig,
+ *     stimulus?: StimulusConfig,
+ *     turbo?: TurboConfig,
+ *     twig_extra?: TwigExtraConfig,
+ *     security?: SecurityConfig,
  *     monolog?: MonologConfig,
- *     cropperjs?: CropperjsConfig,
- *     ux_map?: UxMapConfig,
- *     ux_icons?: UxIconsConfig,
  *     twig_component?: TwigComponentConfig,
  *     live_component?: LiveComponentConfig,
- *     turbo?: TurboConfig,
- *     symfonycasts_reset_password?: SymfonycastsResetPasswordConfig,
+ *     ux_icons?: UxIconsConfig,
+ *     stof_doctrine_extensions?: StofDoctrineExtensionsConfig,
+ *     nelmio_cors?: NelmioCorsConfig,
+ *     api_platform?: ApiPlatformConfig,
+ *     nelmio_api_doc?: NelmioApiDocConfig,
+ *     jbtronics_settings?: JbtronicsSettingsConfig,
  *     symfonycasts_sass?: SymfonycastsSassConfig,
+ *     pyrrah_gravatar?: PyrrahGravatarConfig,
+ *     pwa?: PwaConfig,
+ *     flysystem?: FlysystemConfig,
+ *     hwi_oauth?: HwiOauthConfig,
+ *     symfonycasts_reset_password?: SymfonycastsResetPasswordConfig,
  *     symfonycasts_verify_email?: SymfonycastsVerifyEmailConfig,
+ *     misd_phone_number?: MisdPhoneNumberConfig,
  *     "when@dev"?: array{
  *         imports?: ImportsConfig,
  *         parameters?: ParametersConfig,
@@ -3927,7 +3314,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         validation?: ValidationConfig,
  *         translation?: TranslationConfig,
  *         web_link?: WebLinkConfig,
- *         lock?: LockConfig,
  *         messenger?: MessengerConfig,
  *         workflow?: WorkflowConfig,
  *         type_info?: TypeInfoConfig,
@@ -3940,60 +3326,41 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         mailer?: MailerConfig,
  *         notifier?: NotifierConfig,
  *         framework?: FrameworkConfig,
- *         api_platform?: ApiPlatformConfig,
  *         doctrine?: DoctrineConfig,
- *         twig?: TwigConfig,
- *         fos_ck_editor?: FosCkEditorConfig,
- *         security?: SecurityConfig,
- *         hwi_oauth?: HwiOauthConfig,
- *         doctrine_diagram?: DoctrineDiagramConfig,
- *         jbtronics_settings?: JbtronicsSettingsConfig,
- *         knp_menu?: KnpMenuConfig,
- *         knp_paginator?: KnpPaginatorConfig,
- *         kocal_biome_js?: KocalBiomeJsConfig,
- *         flysystem?: FlysystemConfig,
- *         optimization_advisor?: OptimizationAdvisorConfig,
- *         nelmio_api_doc?: NelmioApiDocConfig,
- *         nelmio_cors?: NelmioCorsConfig,
- *         twig_extra?: TwigExtraConfig,
- *         web_profiler?: WebProfilerConfig,
- *         nowo_twig_inspector?: NowoTwigInspectorConfig,
- *         misd_phone_number?: MisdPhoneNumberConfig,
- *         pyrrah_gravatar?: PyrrahGravatarConfig,
- *         stimulus?: StimulusConfig,
- *         rekalogika_file?: RekalogikaFileConfig,
- *         scheb_two_factor?: SchebTwoFactorConfig,
- *         sensiolabs_minify?: SensiolabsMinifyConfig,
- *         sfs_translatable?: SfsTranslatableConfig,
- *         sfs_cms_sections?: SfsCmsSectionsConfig,
- *         sfs_twig_extra?: SfsTwigExtraConfig,
- *         sfs_mailer?: SfsMailerConfig,
- *         sfs_user?: SfsUserConfig,
- *         sfs_media?: SfsMediaConfig,
- *         sfs_account?: SfsAccountConfig,
- *         sfs_cms?: SfsCmsConfig,
- *         sfs_cms_blog?: SfsCmsBlogConfig,
  *         doctrine_migrations?: DoctrineMigrationsConfig,
- *         sonata_intl?: SonataIntlConfig,
- *         ignition?: IgnitionConfig,
- *         pwa?: PwaConfig,
- *         stof_doctrine_extensions?: StofDoctrineExtensionsConfig,
  *         debug?: DebugConfig,
- *         maker?: MakerConfig,
+ *         twig?: TwigConfig,
+ *         web_profiler?: WebProfilerConfig,
+ *         stimulus?: StimulusConfig,
+ *         turbo?: TurboConfig,
+ *         twig_extra?: TwigExtraConfig,
+ *         security?: SecurityConfig,
  *         monolog?: MonologConfig,
- *         cropperjs?: CropperjsConfig,
- *         ux_map?: UxMapConfig,
+ *         maker?: MakerConfig,
+ *         twig_component?: TwigComponentConfig,
+ *         ux_toolkit?: UxToolkitConfig,
+ *         live_component?: LiveComponentConfig,
  *         ux_icons?: UxIconsConfig,
  *         ux_inspector?: UxInspectorConfig,
- *         twig_component?: TwigComponentConfig,
- *         live_component?: LiveComponentConfig,
- *         ux_toolkit?: UxToolkitConfig,
- *         turbo?: TurboConfig,
- *         symfonycasts_reset_password?: SymfonycastsResetPasswordConfig,
- *         symfonycasts_sass?: SymfonycastsSassConfig,
- *         symfonycasts_verify_email?: SymfonycastsVerifyEmailConfig,
+ *         stof_doctrine_extensions?: StofDoctrineExtensionsConfig,
+ *         kocal_biome_js?: KocalBiomeJsConfig,
+ *         optimization_advisor?: OptimizationAdvisorConfig,
+ *         nowo_twig_inspector?: NowoTwigInspectorConfig,
  *         easy_log?: EasyLogConfig,
+ *         ignition?: IgnitionConfig,
  *         zenstruck_foundry?: ZenstruckFoundryConfig,
+ *         nelmio_cors?: NelmioCorsConfig,
+ *         api_platform?: ApiPlatformConfig,
+ *         nelmio_api_doc?: NelmioApiDocConfig,
+ *         jbtronics_settings?: JbtronicsSettingsConfig,
+ *         symfonycasts_sass?: SymfonycastsSassConfig,
+ *         pyrrah_gravatar?: PyrrahGravatarConfig,
+ *         pwa?: PwaConfig,
+ *         flysystem?: FlysystemConfig,
+ *         hwi_oauth?: HwiOauthConfig,
+ *         symfonycasts_reset_password?: SymfonycastsResetPasswordConfig,
+ *         symfonycasts_verify_email?: SymfonycastsVerifyEmailConfig,
+ *         misd_phone_number?: MisdPhoneNumberConfig,
  *     },
  *     "when@prod"?: array{
  *         imports?: ImportsConfig,
@@ -4006,7 +3373,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         validation?: ValidationConfig,
  *         translation?: TranslationConfig,
  *         web_link?: WebLinkConfig,
- *         lock?: LockConfig,
  *         messenger?: MessengerConfig,
  *         workflow?: WorkflowConfig,
  *         type_info?: TypeInfoConfig,
@@ -4019,48 +3385,30 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         mailer?: MailerConfig,
  *         notifier?: NotifierConfig,
  *         framework?: FrameworkConfig,
- *         api_platform?: ApiPlatformConfig,
  *         doctrine?: DoctrineConfig,
- *         twig?: TwigConfig,
- *         fos_ck_editor?: FosCkEditorConfig,
- *         security?: SecurityConfig,
- *         hwi_oauth?: HwiOauthConfig,
- *         jbtronics_settings?: JbtronicsSettingsConfig,
- *         knp_menu?: KnpMenuConfig,
- *         knp_paginator?: KnpPaginatorConfig,
- *         flysystem?: FlysystemConfig,
- *         nelmio_api_doc?: NelmioApiDocConfig,
- *         nelmio_cors?: NelmioCorsConfig,
- *         twig_extra?: TwigExtraConfig,
- *         misd_phone_number?: MisdPhoneNumberConfig,
- *         pyrrah_gravatar?: PyrrahGravatarConfig,
- *         stimulus?: StimulusConfig,
- *         rekalogika_file?: RekalogikaFileConfig,
- *         scheb_two_factor?: SchebTwoFactorConfig,
- *         sensiolabs_minify?: SensiolabsMinifyConfig,
- *         sfs_translatable?: SfsTranslatableConfig,
- *         sfs_cms_sections?: SfsCmsSectionsConfig,
- *         sfs_twig_extra?: SfsTwigExtraConfig,
- *         sfs_mailer?: SfsMailerConfig,
- *         sfs_user?: SfsUserConfig,
- *         sfs_media?: SfsMediaConfig,
- *         sfs_account?: SfsAccountConfig,
- *         sfs_cms?: SfsCmsConfig,
- *         sfs_cms_blog?: SfsCmsBlogConfig,
  *         doctrine_migrations?: DoctrineMigrationsConfig,
- *         sonata_intl?: SonataIntlConfig,
- *         pwa?: PwaConfig,
- *         stof_doctrine_extensions?: StofDoctrineExtensionsConfig,
+ *         twig?: TwigConfig,
+ *         stimulus?: StimulusConfig,
+ *         turbo?: TurboConfig,
+ *         twig_extra?: TwigExtraConfig,
+ *         security?: SecurityConfig,
  *         monolog?: MonologConfig,
- *         cropperjs?: CropperjsConfig,
- *         ux_map?: UxMapConfig,
- *         ux_icons?: UxIconsConfig,
  *         twig_component?: TwigComponentConfig,
  *         live_component?: LiveComponentConfig,
- *         turbo?: TurboConfig,
- *         symfonycasts_reset_password?: SymfonycastsResetPasswordConfig,
+ *         ux_icons?: UxIconsConfig,
+ *         stof_doctrine_extensions?: StofDoctrineExtensionsConfig,
+ *         nelmio_cors?: NelmioCorsConfig,
+ *         api_platform?: ApiPlatformConfig,
+ *         nelmio_api_doc?: NelmioApiDocConfig,
+ *         jbtronics_settings?: JbtronicsSettingsConfig,
  *         symfonycasts_sass?: SymfonycastsSassConfig,
+ *         pyrrah_gravatar?: PyrrahGravatarConfig,
+ *         pwa?: PwaConfig,
+ *         flysystem?: FlysystemConfig,
+ *         hwi_oauth?: HwiOauthConfig,
+ *         symfonycasts_reset_password?: SymfonycastsResetPasswordConfig,
  *         symfonycasts_verify_email?: SymfonycastsVerifyEmailConfig,
+ *         misd_phone_number?: MisdPhoneNumberConfig,
  *     },
  *     "when@test"?: array{
  *         imports?: ImportsConfig,
@@ -4073,7 +3421,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         validation?: ValidationConfig,
  *         translation?: TranslationConfig,
  *         web_link?: WebLinkConfig,
- *         lock?: LockConfig,
  *         messenger?: MessengerConfig,
  *         workflow?: WorkflowConfig,
  *         type_info?: TypeInfoConfig,
@@ -4086,56 +3433,37 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         mailer?: MailerConfig,
  *         notifier?: NotifierConfig,
  *         framework?: FrameworkConfig,
- *         api_platform?: ApiPlatformConfig,
  *         doctrine?: DoctrineConfig,
- *         dama_doctrine_test?: DamaDoctrineTestConfig,
- *         twig?: TwigConfig,
- *         fos_ck_editor?: FosCkEditorConfig,
- *         security?: SecurityConfig,
- *         hwi_oauth?: HwiOauthConfig,
- *         doctrine_diagram?: DoctrineDiagramConfig,
- *         jbtronics_settings?: JbtronicsSettingsConfig,
- *         knp_menu?: KnpMenuConfig,
- *         knp_paginator?: KnpPaginatorConfig,
- *         flysystem?: FlysystemConfig,
- *         optimization_advisor?: OptimizationAdvisorConfig,
- *         nelmio_api_doc?: NelmioApiDocConfig,
- *         nelmio_cors?: NelmioCorsConfig,
- *         twig_extra?: TwigExtraConfig,
- *         web_profiler?: WebProfilerConfig,
- *         nowo_twig_inspector?: NowoTwigInspectorConfig,
- *         misd_phone_number?: MisdPhoneNumberConfig,
- *         pyrrah_gravatar?: PyrrahGravatarConfig,
- *         stimulus?: StimulusConfig,
- *         rekalogika_file?: RekalogikaFileConfig,
- *         scheb_two_factor?: SchebTwoFactorConfig,
- *         sensiolabs_minify?: SensiolabsMinifyConfig,
- *         sfs_translatable?: SfsTranslatableConfig,
- *         sfs_cms_sections?: SfsCmsSectionsConfig,
- *         sfs_twig_extra?: SfsTwigExtraConfig,
- *         sfs_mailer?: SfsMailerConfig,
- *         sfs_user?: SfsUserConfig,
- *         sfs_media?: SfsMediaConfig,
- *         sfs_account?: SfsAccountConfig,
- *         sfs_cms?: SfsCmsConfig,
- *         sfs_cms_blog?: SfsCmsBlogConfig,
  *         doctrine_migrations?: DoctrineMigrationsConfig,
- *         sonata_intl?: SonataIntlConfig,
- *         pwa?: PwaConfig,
- *         stof_doctrine_extensions?: StofDoctrineExtensionsConfig,
- *         monolog?: MonologConfig,
- *         cropperjs?: CropperjsConfig,
- *         ux_map?: UxMapConfig,
- *         ux_icons?: UxIconsConfig,
- *         twig_component?: TwigComponentConfig,
- *         live_component?: LiveComponentConfig,
- *         ux_toolkit?: UxToolkitConfig,
+ *         twig?: TwigConfig,
+ *         web_profiler?: WebProfilerConfig,
+ *         stimulus?: StimulusConfig,
  *         turbo?: TurboConfig,
- *         symfonycasts_reset_password?: SymfonycastsResetPasswordConfig,
- *         symfonycasts_sass?: SymfonycastsSassConfig,
- *         symfonycasts_verify_email?: SymfonycastsVerifyEmailConfig,
+ *         twig_extra?: TwigExtraConfig,
+ *         security?: SecurityConfig,
+ *         monolog?: MonologConfig,
+ *         twig_component?: TwigComponentConfig,
+ *         ux_toolkit?: UxToolkitConfig,
+ *         live_component?: LiveComponentConfig,
+ *         ux_icons?: UxIconsConfig,
+ *         stof_doctrine_extensions?: StofDoctrineExtensionsConfig,
+ *         dama_doctrine_test?: DamaDoctrineTestConfig,
+ *         optimization_advisor?: OptimizationAdvisorConfig,
+ *         nowo_twig_inspector?: NowoTwigInspectorConfig,
  *         easy_log?: EasyLogConfig,
  *         zenstruck_foundry?: ZenstruckFoundryConfig,
+ *         nelmio_cors?: NelmioCorsConfig,
+ *         api_platform?: ApiPlatformConfig,
+ *         nelmio_api_doc?: NelmioApiDocConfig,
+ *         jbtronics_settings?: JbtronicsSettingsConfig,
+ *         symfonycasts_sass?: SymfonycastsSassConfig,
+ *         pyrrah_gravatar?: PyrrahGravatarConfig,
+ *         pwa?: PwaConfig,
+ *         flysystem?: FlysystemConfig,
+ *         hwi_oauth?: HwiOauthConfig,
+ *         symfonycasts_reset_password?: SymfonycastsResetPasswordConfig,
+ *         symfonycasts_verify_email?: SymfonycastsVerifyEmailConfig,
+ *         misd_phone_number?: MisdPhoneNumberConfig,
  *     },
  *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias
  *         imports?: ImportsConfig,
