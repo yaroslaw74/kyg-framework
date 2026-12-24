@@ -77,7 +77,5 @@ services:
                 "windows_live": "windowsLiveUserId"
 
 imports:
-    - { resource: "locales.php" }
-    - { resource: "../modules/*/Resources/config/*.*" }
-    - { resource: "../public/additions/*/Resources/config/*.*" }
-    #- { resource: "../var/config/*.*" }
+    - { resource: "../modules/*/Resources/config/*.*", ignore_errors: true }
+    - { resource: "../public/additions/*/Resources/config/*.*", ignore_errors: true }
