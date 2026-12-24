@@ -15,41 +15,47 @@ declare(strict_types=1);
 namespace App\Tests\Controller;
 
 use App\Modules\Users\Entity\User;
+use Doctrine\ORM\EntityManager;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class LoginControllerTest extends WebTestCase
 {
     private KernelBrowser $client;
+
+    private EntityManager $em;
+
+    private UserPasswordHasherInterface $passwordHasher;
 
     #[\Override]
     protected function setUp(): void
     {
         $this->client = self::createClient();
         $container = self::getContainer();
-        $em = $container->get('doctrine.orm.entity_manager');
+        $this->em = $container->get('doctrine.orm.entity_manager');
         /**
          * @phpstan-ignore doctrine.noGetRepositoryOutsideService
          */
-        $userRepository = $em->getRepository(User::class);
+        $userRepository = $this->em->getRepository(User::class);
 
         // Remove any existing users from the test database
         foreach ($userRepository->findAll() as $user) {
-            $em->remove($user);
+            $this->em->remove($user);
         }
 
-        $em->flush();
+        $this->em->flush();
 
         // Create a User fixture
-        $passwordHasher = $container->get('security.user_password_hasher');
+        $this->passwordHasher = $container->get('security.user_password_hasher');
 
         $user = new User();
         $user->setEmail('email@example.com');
         $user->setUsername('username');
-        $user->setPassword($passwordHasher->hashPassword($user, 'password'));
+        $user->setPassword($this->passwordHasher->hashPassword($user, 'password'));
 
-        $em->persist($user);
-        $em->flush();
+        $this->em->persist($user);
+        $this->em->flush();
     }
 
     public function testLogin(): void
@@ -60,7 +66,7 @@ final class LoginControllerTest extends WebTestCase
 
         $this->client->submitForm('Sign in', [
             '_email' => 'doesNotExist@example.com',
-            '_username' => 'username',
+            '_username' => 'doesNotExist@example.com',
             '_password' => 'password',
         ]);
 
@@ -76,7 +82,7 @@ final class LoginControllerTest extends WebTestCase
 
         $this->client->submitForm('Sign in', [
             '_email' => 'email@example.com',
-            '_username' => 'bad-username',
+            '_username' => 'email@example.com',
             '_password' => 'bad-password',
         ]);
 
@@ -89,7 +95,7 @@ final class LoginControllerTest extends WebTestCase
         // Success - Login with valid credentials is allowed.
         $this->client->submitForm('Sign in', [
             '_email' => 'email@example.com',
-            '_username' => 'username',
+            '_username' => 'email@example.com',
             '_password' => 'password',
         ]);
 
