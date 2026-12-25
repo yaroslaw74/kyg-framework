@@ -2656,6 +2656,208 @@
                 },
                 "additionalProperties": false
             },
+            "doctrine_diagram": {
+                "$ref": "#/$defs/types/object_null_or_true",
+                "properties": {
+                    "er": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "properties": {
+                            "filename": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "%kernel.project_dir%/er"
+                            },
+                            "size": {
+                                "anyOf": [
+                                    {
+                                        "enum": [
+                                            "mini",
+                                            "midi",
+                                            "maxi"
+                                        ]
+                                    },
+                                    {
+                                        "$ref": "#/$defs/types/param"
+                                    }
+                                ],
+                                "default": "midi"
+                            },
+                            "theme": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "_none_"
+                            },
+                            "connection": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": null
+                            },
+                            "include": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/$defs/types/array_null_or_true",
+                                        "items": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        }
+                                    },
+                                    {
+                                        "$ref": "#/$defs/types/object_null_or_true",
+                                        "additionalProperties": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        }
+                                    }
+                                ]
+                            },
+                            "exclude": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/$defs/types/array_null_or_true",
+                                        "items": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        }
+                                    },
+                                    {
+                                        "$ref": "#/$defs/types/object_null_or_true",
+                                        "additionalProperties": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        "additionalProperties": false,
+                        "default": {
+                            "filename": "%kernel.project_dir%/er",
+                            "size": "midi",
+                            "theme": "_none_",
+                            "connection": null,
+                            "include": [],
+                            "exclude": []
+                        }
+                    },
+                    "class": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "properties": {
+                            "filename": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "%kernel.project_dir%/class"
+                            },
+                            "size": {
+                                "anyOf": [
+                                    {
+                                        "enum": [
+                                            "mini",
+                                            "midi",
+                                            "maxi"
+                                        ]
+                                    },
+                                    {
+                                        "$ref": "#/$defs/types/param"
+                                    }
+                                ],
+                                "default": "midi"
+                            },
+                            "theme": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "_none_"
+                            },
+                            "em": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": null
+                            },
+                            "include": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/$defs/types/array_null_or_true",
+                                        "items": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        }
+                                    },
+                                    {
+                                        "$ref": "#/$defs/types/object_null_or_true",
+                                        "additionalProperties": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        }
+                                    }
+                                ]
+                            },
+                            "exclude": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/$defs/types/array_null_or_true",
+                                        "items": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        }
+                                    },
+                                    {
+                                        "$ref": "#/$defs/types/object_null_or_true",
+                                        "additionalProperties": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        "additionalProperties": false,
+                        "default": {
+                            "filename": "%kernel.project_dir%/class",
+                            "size": "midi",
+                            "theme": "_none_",
+                            "em": null,
+                            "include": [],
+                            "exclude": []
+                        }
+                    },
+                    "convert": {
+                        "$ref": "#/$defs/types/object_null_or_true",
+                        "properties": {
+                            "format": {
+                                "anyOf": [
+                                    {
+                                        "enum": [
+                                            "puml",
+                                            "png",
+                                            "svg"
+                                        ]
+                                    },
+                                    {
+                                        "$ref": "#/$defs/types/param"
+                                    }
+                                ],
+                                "default": "svg"
+                            },
+                            "converter": {
+                                "anyOf": [
+                                    {
+                                        "enum": [
+                                            "auto",
+                                            "jar",
+                                            "server"
+                                        ]
+                                    },
+                                    {
+                                        "$ref": "#/$defs/types/param"
+                                    }
+                                ],
+                                "default": "auto"
+                            },
+                            "jar": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": null
+                            },
+                            "server": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "http://www.plantuml.com/plantuml"
+                            }
+                        },
+                        "additionalProperties": false,
+                        "default": {
+                            "format": "svg",
+                            "converter": "auto",
+                            "jar": null,
+                            "server": "http://www.plantuml.com/plantuml"
+                        }
+                    }
+                },
+                "additionalProperties": false
+            },
             "doctrine_migrations": {
                 "$ref": "#/$defs/types/object_null_or_true",
                 "properties": {
@@ -20408,6 +20610,9 @@
                 "doctrine": {
                     "$ref": "#/$defs/nodes/doctrine"
                 },
+                "doctrine_diagram": {
+                    "$ref": "#/$defs/nodes/doctrine_diagram"
+                },
                 "doctrine_migrations": {
                     "$ref": "#/$defs/nodes/doctrine_migrations"
                 },
@@ -20578,6 +20783,9 @@
                 },
                 "doctrine": {
                     "$ref": "#/$defs/nodes/doctrine"
+                },
+                "doctrine_diagram": {
+                    "$ref": "#/$defs/nodes/doctrine_diagram"
                 },
                 "doctrine_migrations": {
                     "$ref": "#/$defs/nodes/doctrine_migrations"
