@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4fcf421135840a0741c18ff27b77ea9a",
+    "content-hash": "2a9121362af774087003da9d9128b421",
     "packages": [
         {
             "name": "api-platform/doctrine-common",
@@ -5001,16 +5001,16 @@
         },
         {
             "name": "spomky-labs/pwa-bundle",
-            "version": "1.6.0",
+            "version": "1.6.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Spomky-Labs/pwa-bundle.git",
-                "reference": "827230d1ee774d1bb34656161f45f991abc0115c"
+                "reference": "4cd896444eb884468ef8827228d483612120cb39"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Spomky-Labs/pwa-bundle/zipball/827230d1ee774d1bb34656161f45f991abc0115c",
-                "reference": "827230d1ee774d1bb34656161f45f991abc0115c",
+                "url": "https://api.github.com/repos/Spomky-Labs/pwa-bundle/zipball/4cd896444eb884468ef8827228d483612120cb39",
+                "reference": "4cd896444eb884468ef8827228d483612120cb39",
                 "shasum": ""
             },
             "require": {
@@ -5094,7 +5094,7 @@
             ],
             "support": {
                 "issues": "https://github.com/Spomky-Labs/pwa-bundle/issues",
-                "source": "https://github.com/Spomky-Labs/pwa-bundle/tree/1.6.0"
+                "source": "https://github.com/Spomky-Labs/pwa-bundle/tree/1.6.1"
             },
             "funding": [
                 {
@@ -5110,8 +5110,8 @@
                     "type": "patreon"
                 }
             ],
-            "time": "2026-12-05T12:05:06+00:00",
-            "published-time": "2026-12-05T22:54:45+00:00"
+            "time": "2026-12-23T19:47:40+00:00",
+            "published-time": "2026-12-24T21:43:01+00:00"
         },
         {
             "name": "stof/doctrine-extensions-bundle",
@@ -14173,16 +14173,16 @@
         },
         {
             "name": "danog/advanced-json-rpc",
-            "version": "v3.2.5",
+            "version": "v3.2.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/danog/php-advanced-json-rpc.git",
-                "reference": "6e44ed1719dded8c3fdc7e06db8ff30470417a3e"
+                "reference": "3a0ee766a68810aa2c3d5f0c0c3886d6bf9a5751"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/danog/php-advanced-json-rpc/zipball/6e44ed1719dded8c3fdc7e06db8ff30470417a3e",
-                "reference": "6e44ed1719dded8c3fdc7e06db8ff30470417a3e",
+                "url": "https://api.github.com/repos/danog/php-advanced-json-rpc/zipball/3a0ee766a68810aa2c3d5f0c0c3886d6bf9a5751",
+                "reference": "3a0ee766a68810aa2c3d5f0c0c3886d6bf9a5751",
                 "shasum": ""
             },
             "require": {
@@ -14194,7 +14194,8 @@
                 "felixfbecker/php-advanced-json-rpc": "^3"
             },
             "require-dev": {
-                "phpunit/phpunit": "^9"
+                "phpunit/phpunit": "^9",
+                "rector/rector": "^2"
             },
             "type": "library",
             "autoload": {
@@ -14219,10 +14220,10 @@
             "description": "A more advanced JSONRPC implementation",
             "support": {
                 "issues": "https://github.com/danog/php-advanced-json-rpc/issues",
-                "source": "https://github.com/danog/php-advanced-json-rpc/tree/v3.2.5"
+                "source": "https://github.com/danog/php-advanced-json-rpc/tree/v3.2.6"
             },
-            "time": "2026-12-23T09:40:28+00:00",
-            "published-time": "2026-12-23T09:42:01+00:00"
+            "time": "2026-12-25T12:55:57+00:00",
+            "published-time": "2026-12-25T12:56:13+00:00"
         },
         {
             "name": "danog/ipc",
@@ -18352,16 +18353,16 @@
         },
         {
             "name": "phpunit/php-code-coverage",
-            "version": "14.7.0",
+            "version": "14.7.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/php-code-coverage.git",
-                "reference": "230cfdb723b368f9447e52d923ca5b87d5b8540e"
+                "reference": "022e3b1a89074124fb67c4f5fb64bfe93ba6b3b1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/php-code-coverage/zipball/230cfdb723b368f9447e52d923ca5b87d5b8540e",
-                "reference": "230cfdb723b368f9447e52d923ca5b87d5b8540e",
+                "url": "https://api.github.com/repos/sebastianbergmann/php-code-coverage/zipball/022e3b1a89074124fb67c4f5fb64bfe93ba6b3b1",
+                "reference": "022e3b1a89074124fb67c4f5fb64bfe93ba6b3b1",
                 "shasum": ""
             },
             "require": {
@@ -18379,7 +18380,7 @@
                 "sebastian/version": "^7.1.0"
             },
             "require-dev": {
-                "phpunit/phpunit": "^13.5.4"
+                "phpunit/phpunit": "^13.5.5"
             },
             "suggest": {
                 "ext-pcov": "PHP extension that provides line coverage",
@@ -18417,7 +18418,7 @@
             "support": {
                 "issues": "https://github.com/sebastianbergmann/php-code-coverage/issues",
                 "security": "https://github.com/sebastianbergmann/php-code-coverage/security/policy",
-                "source": "https://github.com/sebastianbergmann/php-code-coverage/tree/14.7.0"
+                "source": "https://github.com/sebastianbergmann/php-code-coverage/tree/14.7.2"
             },
             "funding": [
                 {
@@ -18433,8 +18434,8 @@
                     "type": "thanks_dev"
                 }
             ],
-            "time": "2026-12-22T12:25:22+00:00",
-            "published-time": "2026-12-22T12:28:51+00:00"
+            "time": "2026-12-25T11:13:58+00:00",
+            "published-time": "2026-12-25T11:15:41+00:00"
         },
         {
             "name": "phpunit/php-file-iterator",
@@ -18735,16 +18736,16 @@
         },
         {
             "name": "phpunit/phpunit",
-            "version": "13.5.5",
+            "version": "13.5.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/phpunit.git",
-                "reference": "a2cdcf8075540c754c30e74dfa1bb0d42713dca5"
+                "reference": "cec4af361fc0d39ea676e0320d8a74806c2730f7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/a2cdcf8075540c754c30e74dfa1bb0d42713dca5",
-                "reference": "a2cdcf8075540c754c30e74dfa1bb0d42713dca5",
+                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/cec4af361fc0d39ea676e0320d8a74806c2730f7",
+                "reference": "cec4af361fc0d39ea676e0320d8a74806c2730f7",
                 "shasum": ""
             },
             "require": {
@@ -18757,7 +18758,7 @@
                 "phar-io/manifest": "^2.0.4",
                 "phar-io/version": "^3.2.1",
                 "php": ">=8.4.1",
-                "phpunit/php-code-coverage": "^14.7.0",
+                "phpunit/php-code-coverage": "^14.7.2",
                 "phpunit/php-file-iterator": "^7.0.2",
                 "phpunit/php-invoker": "^7.0.0",
                 "phpunit/php-text-template": "^6.0.1",
@@ -18769,7 +18770,7 @@
                 "sebastian/exporter": "^8.2.1",
                 "sebastian/file-filter": "^1.0",
                 "sebastian/git-state": "^1.1",
-                "sebastian/global-state": "^9.0.1",
+                "sebastian/global-state": "^9.0.3",
                 "sebastian/object-enumerator": "^8.1.0",
                 "sebastian/recursion-context": "^8.0.1",
                 "sebastian/type": "^7.0.2",
@@ -18815,7 +18816,7 @@
             "support": {
                 "issues": "https://github.com/sebastianbergmann/phpunit/issues",
                 "security": "https://github.com/sebastianbergmann/phpunit/security/policy",
-                "source": "https://github.com/sebastianbergmann/phpunit/tree/13.5.5"
+                "source": "https://github.com/sebastianbergmann/phpunit/tree/13.5.6"
             },
             "funding": [
                 {
@@ -18823,21 +18824,21 @@
                     "type": "other"
                 }
             ],
-            "time": "2026-12-22T13:21:38+00:00",
-            "published-time": "2026-12-22T13:25:06+00:00"
+            "time": "2026-12-25T13:20:21+00:00",
+            "published-time": "2026-12-25T13:22:23+00:00"
         },
         {
             "name": "psalm/plugin-laravel",
-            "version": "v4.31.1",
+            "version": "v4.34.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/psalm/psalm-plugin-laravel.git",
-                "reference": "9b84c7733efa50dbaaeaafc874f1f65d20395b9d"
+                "reference": "006c5d8f1f8fcbfc8ea5c358028d41653698ab23"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/psalm/psalm-plugin-laravel/zipball/9b84c7733efa50dbaaeaafc874f1f65d20395b9d",
-                "reference": "9b84c7733efa50dbaaeaafc874f1f65d20395b9d",
+                "url": "https://api.github.com/repos/psalm/psalm-plugin-laravel/zipball/006c5d8f1f8fcbfc8ea5c358028d41653698ab23",
+                "reference": "006c5d8f1f8fcbfc8ea5c358028d41653698ab23",
                 "shasum": ""
             },
             "require": {
@@ -18849,7 +18850,7 @@
                 "psalm/psalm-plugin-api": "^0.4.5 || ^0.5",
                 "sebastian/diff": "^4.0 || ^5.0 || ^6.0 || ^7.0 || ^8.0 || ^9.0",
                 "symfony/console": "^6.4 || ^7.0 || ^8.0",
-                "vimeo/psalm": "^7.49.0@stable"
+                "vimeo/psalm": "^7.52.0@stable"
             },
             "conflict": {
                 "laravel/framework": "<12.27 || 13.0.0 || >=13.1 <13.20",
@@ -18916,8 +18917,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-23T21:45:50+00:00",
-            "published-time": "2026-12-23T21:47:01+00:00"
+            "time": "2026-12-25T15:21:46+00:00",
+            "published-time": "2026-12-25T15:34:09+00:00"
         },
         {
             "name": "psalm/plugin-mockery",
@@ -20596,26 +20597,26 @@
         },
         {
             "name": "sebastian/global-state",
-            "version": "9.0.1",
+            "version": "9.0.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/global-state.git",
-                "reference": "ba68ba79da690cf7eddefd3ce5b78b20b9ba9945"
+                "reference": "4ea9e9a1af3cdab9ed0129c6e96fe10af5e0a946"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/global-state/zipball/ba68ba79da690cf7eddefd3ce5b78b20b9ba9945",
-                "reference": "ba68ba79da690cf7eddefd3ce5b78b20b9ba9945",
+                "url": "https://api.github.com/repos/sebastianbergmann/global-state/zipball/4ea9e9a1af3cdab9ed0129c6e96fe10af5e0a946",
+                "reference": "4ea9e9a1af3cdab9ed0129c6e96fe10af5e0a946",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.4",
-                "sebastian/object-reflector": "^6.0",
-                "sebastian/recursion-context": "^8.0"
+                "sebastian/object-reflector": "^6.1.0",
+                "sebastian/recursion-context": "^8.0.1"
             },
             "require-dev": {
                 "ext-dom": "*",
-                "phpunit/phpunit": "^13.1.13"
+                "phpunit/phpunit": "^13.5.5"
             },
             "type": "library",
             "extra": {
@@ -20646,7 +20647,7 @@
             "support": {
                 "issues": "https://github.com/sebastianbergmann/global-state/issues",
                 "security": "https://github.com/sebastianbergmann/global-state/security/policy",
-                "source": "https://github.com/sebastianbergmann/global-state/tree/9.0.1"
+                "source": "https://github.com/sebastianbergmann/global-state/tree/9.0.3"
             },
             "funding": [
                 {
@@ -20660,14 +20661,10 @@
                 {
                     "url": "https://thanks.dev/u/gh/sebastianbergmann",
                     "type": "thanks_dev"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/sebastian/global-state",
-                    "type": "tidelift"
                 }
             ],
-            "time": "2026-06-01T15:11:33+00:00",
-            "published-time": "2026-06-01T15:20:45+00:00"
+            "time": "2026-12-25T11:13:07+00:00",
+            "published-time": "2026-12-25T11:15:26+00:00"
         },
         {
             "name": "sebastian/lines-of-code",
@@ -23467,16 +23464,16 @@
         },
         {
             "name": "vimeo/psalm",
-            "version": "7.51.0",
+            "version": "7.52.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/vimeo/psalm.git",
-                "reference": "1d7a2a79319fbfdeece1f197088d4c3279c40254"
+                "reference": "3faa0bb8e358d7d6ffbbbc497bf350ce1093364e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/vimeo/psalm/zipball/1d7a2a79319fbfdeece1f197088d4c3279c40254",
-                "reference": "1d7a2a79319fbfdeece1f197088d4c3279c40254",
+                "url": "https://api.github.com/repos/vimeo/psalm/zipball/3faa0bb8e358d7d6ffbbbc497bf350ce1093364e",
+                "reference": "3faa0bb8e358d7d6ffbbbc497bf350ce1093364e",
                 "shasum": ""
             },
             "require": {
@@ -23599,8 +23596,8 @@
                 "issues": "https://github.com/vimeo/psalm/issues",
                 "source": "https://github.com/vimeo/psalm"
             },
-            "time": "2026-12-24T15:44:03+00:00",
-            "published-time": "2026-12-24T15:53:08+00:00"
+            "time": "2026-12-25T10:44:23+00:00",
+            "published-time": "2026-12-25T11:33:15+00:00"
         },
         {
             "name": "vincentlanglet/twig-cs-fixer",
